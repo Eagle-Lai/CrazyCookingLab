@@ -1,0 +1,6 @@
+[
+  {"mechanismId":"MECH_001","name":"开放棋盘","trigger":"ON_LEVEL_START","handlerKey":"OPEN_BOARD","params":{"defaultLayer":0},"handlerContract":"初始化所有无阻挡实例。","status":"PROTOTYPE","designBasis":"设计建议"},
+  {"mechanismId":"MECH_002","name":"多层遮挡","trigger":"ON_LEVEL_START","handlerKey":"BLOCK_DAG","params":{"maxLayer":3},"handlerContract":"以 blockedBy 列表决定可点击性，校验无环。","status":"PROTOTYPE","designBasis":"设计建议"},
+  {"mechanismId":"MECH_003","name":"配方确认","trigger":"ON_TRAY_CHANGED","handlerKey":"RECIPE_OFFER","params":{"minInputs":2,"maxInputs":4},"handlerContract":"三同后检测配方，展示确认/取消。","status":"PROTOTYPE","designBasis":"设计建议"},
+  {"mechanismId":"PRELOAD_FUNGUS","name":"两片木耳入槽","trigger":"ON_LEVEL_START","handlerKey":"PRELOAD_TRAY","params":{"maxItems":2,"initialIngredientIds":["ING_DEB9ACD8CD","ING_DEB9ACD8CD"]},"handlerContract":"按单独初始槽实例表预置，立即三同和配方扫描。","status":"PROTOTYPE","designBasis":"p9 第5关"}
+]
