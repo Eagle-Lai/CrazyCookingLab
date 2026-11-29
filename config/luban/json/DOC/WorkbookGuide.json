@@ -1,0 +1,9 @@
+[
+  {"topic":"编辑","detail":"Datas 文件前三行依次为字段、Luban 类型、中文释义。第4行起编辑，稳定ID独立于排序。","basis":"V1.1 数据合同"},
+  {"topic":"导出","detail":"在根目录运行 export.py，再以相同参数加 --check。分组目录和命令见 README.md。","basis":"V1.1 数据合同"},
+  {"topic":"验收","detail":"运行 tools/check.ps1 -FullCoverage 和 audit_sources.py；QA路径记录引擎域逻辑输入实例与状态。","basis":"V1.1 数据合同"},
+  {"topic":"迁移","detail":"archive/V1.0.zip 保留旧表、定义与JSON，不参与导出。相同食材与主线槽位ID沿用；无依据的旧菜不迁移。","basis":"V1.1 数据合同"},
+  {"topic":"素材","detail":"ArtSource记录相对源路径与导入目的地，Art保存Kit键和分包路径；liveKey为空代表新图尚待导入。当前iconKey仅旧版实有图或通用占位。","basis":"V1.1 数据合同"},
+  {"topic":"编辑文案","detail":"菜单表格字段与PageNote为PDF原文；接单、题签、展开说明与比较链接为编辑稿，第30/31/34页的样张保留原意。","basis":"V1.1 数据合同"},
+  {"topic":"验证边界","detail":"104关按域逻辑验证。新入口、事件目标、独立收藏与奖励字段查看Integration。目标端加载与真人试玩另行验收。","basis":"V1.1 数据合同"}
+]
