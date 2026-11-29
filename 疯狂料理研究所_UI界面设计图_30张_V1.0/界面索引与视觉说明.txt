@@ -1,0 +1,42 @@
+疯狂料理研究所 UI设计图 V1.0
+30张750×1624px PNG，文件名和策划案逐页UI编号一致。
+写实美食、暖色背景、深青绿主要操作、紫色黑暗料理。
+截图为独立状态示例，实际数据绑定、行为及条件见配套策划案。右上胶囊仅为原生安全区示意。
+素材图为内置图像生成工具制作，本包PNG为页面设计参考，正式切图和完整食材资源需要独立生产。
+
+界面索引
+UI01  启动加载  BootScene
+UI02  游戏首页  HomeView
+UI03  玩法选择  ModeSelectView
+UI04  关卡选择  LevelSelectView
+UI05  关卡任务预览  LevelBriefView
+UI06  新手教学  TutorialOverlay
+UI07  局内主界面  GameScene / BoardView
+UI08  多配方确认  RecipeOfferSheet
+UI09  隐藏配方提示  HiddenRecipeSheet
+UI10  首次发现料理  DiscoveryRevealView
+UI11  食材特殊交互  InteractionOfferSheet
+UI12  食材状态与效果  BoardStatePresenter
+UI13  道具完整面板  ToolboxSheet
+UI14  自由实验  FreeLabView
+UI15  暂停菜单  PauseMenu
+UI16  胜利结算  WinResultView
+UI17  失败与救援  FailResultView
+UI18  料理图鉴  RecipeBookView
+UI19  已发现菜谱详情  RecipeDetailView
+UI20  未发现菜谱详情  UnknownRecipeView
+UI21  设置  SettingsView
+UI22  玩法帮助  HelpView
+UI23  退出与重开确认  ConfirmLeaveDialog
+UI24  恢复与加载中断  ResumeSessionView
+UI25  黑暗料理挑战关卡  DarkChallengeView
+UI26  道具目标选择  ToolTargetOverlay
+UI27  普通料理合成反馈  CraftToastPresenter
+UI28  关于研究所  AboutView
+UI29  资源加载失败  LoadErrorView
+UI30  食材与状态详情  IngredientDetailSheet
+
+美术生成提示摘要
+首图：暖色写实美食实验台，汉堡、草莓蛋糕、披萨和实验器皿，顶部预留品牌区。
+食材图：4×4等尺寸网格，暖白背景，真实单体食材；两组共32种预览食材。
+料理图：3×3与2×2等尺寸网格，写实成品、奶油甜点及黑暗料理的视觉反差。
