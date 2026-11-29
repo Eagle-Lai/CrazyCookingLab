@@ -1,0 +1,8 @@
+{
+  "__version__": "1.0.1",
+  "preview": {
+    "device": "Apple iPhone X; XS; 11 Pro; 12/13 Mini",
+    "rotate": false,
+    "simulator_orientation": "portrait"
+  }
+}
