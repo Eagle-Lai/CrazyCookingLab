@@ -1,0 +1,496 @@
+<?xml version='1.0' encoding='utf-8'?>
+<module name="">
+  <refgroup name="RecipeGroup" ref="NormalRecipe_普通配方,OddRecipe_奇葩配方,DarkRecipe_黑暗配方" />
+  <refgroup name="ItemGroup" ref="Ingredient_食材配置,Dish_料理成品" />
+  <bean name="OverviewRow" comment="总览记录">
+    <var name="metric" type="string!" comment="项目与规模" />
+    <var name="actual" type="string!" comment="实际数据，部分为Excel公式。Luban 输入使用 JSON 文本，导出后恢复原生 JSON 类型。" />
+    <var name="target" type="string!" comment="源文规划或数据口径。Luban 输入使用 JSON 文本，导出后恢复原生 JSON 类型。" />
+    <var name="notes" type="string!" comment="阅读与使用说明" />
+  </bean>
+  <table name="Overview_总览" value="OverviewRow" index="metric" mode="map" group="doc" input="Overview_总览.xlsx" output="Overview" comment="总览" />
+  <bean name="WorkbookGuideRow" comment="使用说明记录">
+    <var name="topic" type="string!" comment="主题" />
+    <var name="detail" type="string!" comment="中文实施／维护说明" />
+    <var name="basis" type="string!" comment="出处或适用范围" />
+  </bean>
+  <table name="WorkbookGuide_使用说明" value="WorkbookGuideRow" index="topic" mode="map" group="doc" input="WorkbookGuide_使用说明.xlsx" output="WorkbookGuide" comment="使用说明" />
+  <bean name="GlobalSettingRow" comment="全局参数记录">
+    <var name="key" type="string!" comment="稳定参数键" />
+    <var name="valueType" type="string!#set=string,int,boolean" comment="值类型" />
+    <var name="value" type="string!" comment="配置值（按 valueType 转型）。Luban 输入使用 JSON 文本，导出后恢复原生 JSON 类型。" />
+    <var name="description" type="string!" comment="说明" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="GlobalSetting_全局参数" value="GlobalSettingRow" index="key" mode="map" group="run" input="GlobalSetting_全局参数.xlsx" output="GlobalSetting" comment="全局参数" />
+  <bean name="IngredientRow" comment="食材配置记录">
+    <var name="id" type="string!" comment="食材主键" />
+    <var name="name" type="string!" comment="中文显示名" />
+    <var name="itemType" type="string!#set=INGREDIENT,DISH" comment="ItemType 枚举" />
+    <var name="category" type="string!#ref=Tag_标签定义" comment="基础分类标签" />
+    <var name="matchGroup" type="string!" comment="三同分组键" />
+    <var name="defaultStates" type="list,(string#ref=State_状态定义)" comment="初始状态ID数组" />
+    <var name="canTripleMatch" type="bool" comment="是否参与三同" />
+    <var name="canBeRecipeInput" type="bool" comment="能否作配方输入" />
+    <var name="sweet" type="int" comment="甜味等级0–5" />
+    <var name="umami" type="int" comment="鲜咸等级0–5" />
+    <var name="spicy" type="int" comment="辣味等级0–5" />
+    <var name="sour" type="int" comment="酸味等级0–5" />
+    <var name="unlockLevel" type="int" comment="建议首次可见关卡" />
+    <var name="iconKey" type="string!" comment="Cocos 图标资源键" />
+    <var name="visualBrief" type="string!" comment="写实资源制作说明" />
+    <var name="enabled" type="bool" comment="启用" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+    <var name="artId" type="string!#ref=Art_资源键" comment="交付图引用" />
+    <var name="acquisition" type="string!#set=BASE,CONFIRM" comment="取得方式" />
+    <var name="collection" type="string!#set=BASE,PREP,FORMAL,ODD,DARK" comment="收藏归属" />
+    <var name="inspectText" type="string!" comment="长按辨材标签" />
+  </bean>
+  <table name="Ingredient_食材配置" value="IngredientRow" index="id" mode="map" group="run" input="Ingredient_食材配置.xlsx" output="Ingredient" comment="食材配置" />
+  <bean name="TagRow" comment="标签定义记录">
+    <var name="tagId" type="string!" comment="标签唯一键" />
+    <var name="name" type="string!" comment="中文标签" />
+    <var name="description" type="string!" comment="程序语义" />
+    <var name="recipeSelectable" type="bool" comment="可用于 TAG selector" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="Tag_标签定义" value="TagRow" index="tagId" mode="map" group="run" input="Tag_标签定义.xlsx" output="Tag" comment="标签定义" />
+  <bean name="IngredientTagRow" comment="食材标签记录">
+    <var name="ingredientId" type="string!#ref=Ingredient_食材配置" comment="食材配置外键" />
+    <var name="tagId" type="string!#ref=Tag_标签定义" comment="标签定义外键" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="IngredientTag_食材标签" value="IngredientTagRow" index="ingredientId+tagId" mode="list" group="run" input="IngredientTag_食材标签.xlsx" output="IngredientTag" comment="食材标签" />
+  <bean name="StateRow" comment="状态定义记录">
+    <var name="stateId" type="string!" comment="状态主键" />
+    <var name="name" type="string!" comment="中文显示名" />
+    <var name="exclusiveGroup" type="string!#set=PREPARATION,TEMPERATURE,QUALITY" comment="互斥组" />
+    <var name="allowBoardClick" type="bool" comment="是否允许棋盘选择" />
+    <var name="allowRecipe" type="bool" comment="是否允许匹配配方" />
+    <var name="inMatchKey" type="bool" comment="参与三同匹配键" />
+    <var name="description" type="string!" comment="状态语义" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="State_状态定义" value="StateRow" index="stateId" mode="map" group="run" input="State_状态定义.xlsx" output="State" comment="状态定义" />
+  <bean name="StateTransitionRow" comment="状态变化记录">
+    <var name="transitionId" type="string!" comment="状态规则ID" />
+    <var name="fromState" type="string!#set=NORMAL,RAW,COOKED,CHILLED,FROZEN,SPOILED,MUTATED,*" comment="起始状态；*任意有效状态" />
+    <var name="toState" type="string!#set=NORMAL,RAW,COOKED,CHILLED,FROZEN,SPOILED,MUTATED,REMOVE" comment="新状态或 REMOVE" />
+    <var name="trigger" type="string!#set=ON_CRAFT,ON_PAIR_CONFIRM,ON_LEVEL_EVENT,ON_MATCH,ON_TOOL_USE" comment="EffectTrigger 枚举" />
+    <var name="effectId" type="string!#ref=DishEffect_料理效果" comment="料理效果外键" />
+    <var name="targetScope" type="string!#set=BOARD_OR_TRAY,PAIR_TARGET,BOARD" comment="事件目标范围" />
+    <var name="guard" type="string!" comment="前置与互斥条件，具体参数见效果" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="StateTransition_状态变化" value="StateTransitionRow" index="transitionId" mode="map" group="run" input="StateTransition_状态变化.xlsx" output="StateTransition" comment="状态变化" />
+  <bean name="DishRow" comment="料理成品记录">
+    <var name="id" type="string!" comment="料理主键" />
+    <var name="name" type="string!" comment="中文料理名" />
+    <var name="itemType" type="string!#set=INGREDIENT,DISH" comment="固定 DISH" />
+    <var name="category" type="string!#set=NORMAL,ODD,DARK" comment="DishCategory" />
+    <var name="rarity" type="string!#set=COMMON,UNCOMMON,RARE,EPIC" comment="Rarity 枚举" />
+    <var name="canBeRecipeInput" type="bool" comment="是否允许作后续输入" />
+    <var name="canTripleMatch" type="bool" comment="默认不三同" />
+    <var name="defaultStates" type="list,(string#ref=State_状态定义)" comment="初始状态数组" />
+    <var name="effectIds" type="list,(string#ref=DishEffect_料理效果)" comment="合成效果ID数组" />
+    <var name="iconKey" type="string!" comment="写实成品资源键" />
+    <var name="animationKey" type="string!" comment="合成动画键" />
+    <var name="score" type="int" comment="合成基础分；黑暗仍为有效合成" />
+    <var name="recipeId" type="string!#ref=RecipeGroup" comment="唯一生成配方ID" />
+    <var name="visualBrief" type="string!" comment="写实构图说明" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+    <var name="artId" type="string!#ref=Art_资源键" comment="交付图引用" />
+    <var name="acquisition" type="string!#set=BASE,CONFIRM" comment="取得方式" />
+    <var name="collection" type="string!#set=BASE,PREP,FORMAL,ODD,DARK" comment="收藏归属" />
+  </bean>
+  <table name="Dish_料理成品" value="DishRow" index="id" mode="map" group="run" input="Dish_料理成品.xlsx" output="Dish" comment="料理成品" />
+  <bean name="NormalRecipeRow" comment="普通配方记录">
+    <var name="recipeId" type="string!" comment="配方唯一主键" />
+    <var name="outputDishId" type="string!#ref=Dish_料理成品" comment="成品外键" />
+    <var name="name" type="string!" comment="配方中文名" />
+    <var name="category" type="string!#set=NORMAL,ODD,DARK" comment="DishCategory" />
+    <var name="scope" type="string!#set=CORE,EXPANSION" comment="CORE 首期；EXPANSION 扩展建议" />
+    <var name="matchType" type="string!#set=EXACT,ATTRIBUTE" comment="EXACT 或 ATTRIBUTE 主匹配类型" />
+    <var name="inputCount" type="int" comment="实际消耗实例数2–4" />
+    <var name="priority" type="int" comment="仅推荐排序；同分按 recipeId" />
+    <var name="isHidden" type="bool" comment="初始是否隐藏" />
+    <var name="hiddenHint" type="string?" comment="未发现模糊提示；可见配方可空" />
+    <var name="consumeMode" type="string!#set=EXACT" comment="精确消费手动选择的输入子集" />
+    <var name="outputCount" type="int" comment="固定1" />
+    <var name="forbiddenTags" type="list,(string#ref=Tag_标签定义)" comment="选择集合不能含这些基础标签" />
+    <var name="effectIds" type="list,(string#ref=DishEffect_料理效果)" comment="与料理成品一致；只入队一次" />
+    <var name="exampleInputIds" type="list,(string#ref=ItemGroup)" comment="一个可达组合的输入ID数组" />
+    <var name="enabled" type="bool" comment="开关" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="NormalRecipe_普通配方" value="NormalRecipeRow" index="recipeId" mode="map" group="run" input="NormalRecipe_普通配方.xlsx" output="NormalRecipe" comment="普通配方" />
+  <bean name="OddRecipeRow" comment="奇葩配方记录">
+    <var name="recipeId" type="string!" comment="配方唯一主键" />
+    <var name="outputDishId" type="string!#ref=Dish_料理成品" comment="成品外键" />
+    <var name="name" type="string!" comment="配方中文名" />
+    <var name="category" type="string!#set=NORMAL,ODD,DARK" comment="DishCategory" />
+    <var name="scope" type="string!#set=CORE,EXPANSION" comment="CORE 首期；EXPANSION 扩展建议" />
+    <var name="matchType" type="string!#set=EXACT,ATTRIBUTE" comment="EXACT 或 ATTRIBUTE 主匹配类型" />
+    <var name="inputCount" type="int" comment="实际消耗实例数2–4" />
+    <var name="priority" type="int" comment="仅推荐排序；同分按 recipeId" />
+    <var name="isHidden" type="bool" comment="初始是否隐藏" />
+    <var name="hiddenHint" type="string?" comment="未发现模糊提示；可见配方可空" />
+    <var name="consumeMode" type="string!#set=EXACT" comment="精确消费手动选择的输入子集" />
+    <var name="outputCount" type="int" comment="固定1" />
+    <var name="forbiddenTags" type="list,(string#ref=Tag_标签定义)" comment="选择集合不能含这些基础标签" />
+    <var name="effectIds" type="list,(string#ref=DishEffect_料理效果)" comment="与料理成品一致；只入队一次" />
+    <var name="exampleInputIds" type="list,(string#ref=ItemGroup)" comment="一个可达组合的输入ID数组" />
+    <var name="enabled" type="bool" comment="开关" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="OddRecipe_奇葩配方" value="OddRecipeRow" index="recipeId" mode="map" group="run" input="OddRecipe_奇葩配方.xlsx" output="OddRecipe" comment="奇葩配方" />
+  <bean name="DarkRecipeRow" comment="黑暗配方记录">
+    <var name="recipeId" type="string!" comment="配方唯一主键" />
+    <var name="outputDishId" type="string!#ref=Dish_料理成品" comment="成品外键" />
+    <var name="name" type="string!" comment="配方中文名" />
+    <var name="category" type="string!#set=NORMAL,ODD,DARK" comment="DishCategory" />
+    <var name="scope" type="string!#set=CORE,EXPANSION" comment="CORE 首期；EXPANSION 扩展建议" />
+    <var name="matchType" type="string!#set=EXACT,ATTRIBUTE" comment="EXACT 或 ATTRIBUTE 主匹配类型" />
+    <var name="inputCount" type="int" comment="实际消耗实例数2–4" />
+    <var name="priority" type="int" comment="仅推荐排序；同分按 recipeId" />
+    <var name="isHidden" type="bool" comment="初始是否隐藏" />
+    <var name="hiddenHint" type="string?" comment="未发现模糊提示；可见配方可空" />
+    <var name="consumeMode" type="string!#set=EXACT" comment="精确消费手动选择的输入子集" />
+    <var name="outputCount" type="int" comment="固定1" />
+    <var name="forbiddenTags" type="list,(string#ref=Tag_标签定义)" comment="选择集合不能含这些基础标签" />
+    <var name="effectIds" type="list,(string#ref=DishEffect_料理效果)" comment="与料理成品一致；只入队一次" />
+    <var name="exampleInputIds" type="list,(string#ref=ItemGroup)" comment="一个可达组合的输入ID数组" />
+    <var name="enabled" type="bool" comment="开关" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="DarkRecipe_黑暗配方" value="DarkRecipeRow" index="recipeId" mode="map" group="run" input="DarkRecipe_黑暗配方.xlsx" output="DarkRecipe" comment="黑暗配方" />
+  <bean name="RecipeInputRow" comment="配方输入记录">
+    <var name="recipeId" type="string!#ref=RecipeGroup" comment="配方ID外键" />
+    <var name="slotIndex" type="int" comment="输入槽从1开始，非有序匹配" />
+    <var name="selectorType" type="string!#set=ID,TAG" comment="ID或TAG" />
+    <var name="selector" type="string!" comment="ID 主选；TAG 标签键" />
+    <var name="alternativeIds" type="list,(string#ref=ItemGroup)" comment="同槽允许替代ID；不继承类别替代" />
+    <var name="count" type="int" comment="每行消费独立1个实例" />
+    <var name="requiredStates" type="list,(string#ref=State_状态定义)" comment="所选实例必须包含所有这些状态" />
+    <var name="forbiddenStates" type="list,(string#ref=State_状态定义)" comment="所选实例存在任一状态则禁止" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="RecipeInput_配方输入" value="RecipeInputRow" index="recipeId+slotIndex" mode="list" group="run" input="RecipeInput_配方输入.xlsx" output="RecipeInput" comment="配方输入" />
+  <bean name="ConflictRuleRow" comment="兼容冲突规则记录">
+    <var name="ruleId" type="string!" comment="规则唯一键" />
+    <var name="order" type="int" comment="阶段内优先处理值" />
+    <var name="phase" type="string!#set=ALL,INPUT,SELECTION,CANDIDATES,CONFIRM,PAIR,FALLBACK,RESULT,EFFECT" comment="执行阶段" />
+    <var name="condition" type="string!" comment="判定条件" />
+    <var name="decision" type="string!#set=TRIPLE,BLOCK,EXACT,ALTERNATIVE,SUPPRESS_ATTRIBUTE,ATTRIBUTE,HIDDEN,CHOOSE,RECHECK,KEEP,CRAFT,INTERACTION,CONTINUE,WIN,FAIL,CAP" comment="规则处理动作" />
+    <var name="resolution" type="string!" comment="程序处理结果" />
+    <var name="feedback" type="string!" comment="玩家反馈" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="ConflictRule_兼容冲突规则" value="ConflictRuleRow" index="ruleId" mode="map" group="run" input="ConflictRule_兼容冲突规则.xlsx" output="ConflictRule" comment="兼容冲突规则" />
+  <bean name="IngredientInteractionRow" comment="食材交互记录">
+    <var name="interactionId" type="string!" comment="交互唯一键" />
+    <var name="sourceId" type="string!#ref=Ingredient_食材配置" comment="作用来源食材" />
+    <var name="targetId" type="string!#ref=Ingredient_食材配置" comment="作用目标食材" />
+    <var name="name" type="string!" comment="交互中文名" />
+    <var name="actionType" type="string!#set=HINT,MUTATE,CHILL,BUBBLE" comment="PairAction 枚举" />
+    <var name="effectId" type="string?#ref=DishEffect_料理效果" comment="执行效果，可空" />
+    <var name="trigger" type="string!#set=ON_CRAFT,ON_PAIR_CONFIRM,ON_LEVEL_EVENT,ON_MATCH,ON_TOOL_USE" comment="触发事件" />
+    <var name="consumesInput" type="bool" comment="是否消耗输入" />
+    <var name="maxUsePerPair" type="int" comment="每局实例对次数上限" />
+    <var name="blockedStates" type="list,(string#ref=State_状态定义)" comment="任一输入状态命中则禁止" />
+    <var name="feedback" type="string!" comment="提示及结果" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="IngredientInteraction_食材交互" value="IngredientInteractionRow" index="interactionId" mode="map" group="run" input="IngredientInteraction_食材交互.xlsx" output="IngredientInteraction" comment="食材交互" />
+  <bean name="DishEffectRow" comment="料理效果记录">
+    <var name="effectId" type="string!" comment="效果唯一ID" />
+    <var name="name" type="string!" comment="中文效果名" />
+    <var name="triggerTypes" type="list,(string#set=ON_CRAFT,ON_PAIR_CONFIRM,ON_LEVEL_EVENT,ON_MATCH,ON_TOOL_USE)" comment="允许触发事件数组" />
+    <var name="effectType" type="string!#set=CLEAR_AREA,CLEAR_ROW,FREEZE,CHAIN_MATCH,SCORE,TRANSFORM,UNFREEZE,COOK,BOARD_REVEAL,TRAY_REMOVE,SHUFFLE,UNDO,EXPAND,HINT,MOVE_ADD,DELIVER_DISH,STATE_GUARD" comment="EffectType 枚举" />
+    <var name="targetMode" type="string!#set=SOURCE_CELL,FIRST_SELECTABLE,PAIR_TARGET,TRAY_MATCHABLE,BOARD_SELECTABLE,PLAYER_CHOSEN,GLOBAL" comment="TargetMode；目标选择策略" />
+    <var name="params" type="string!" comment="效果参数对象，按 effectType 解析。Luban 输入使用 JSON 文本，导出后恢复原生 JSON 类型。" />
+    <var name="maxTriggerPerLevel" type="int" comment="每局有效触发上限" />
+    <var name="handlerContract" type="string!" comment="纯逻辑处理器行为与无目标处理" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="DishEffect_料理效果" value="DishEffectRow" index="effectId" mode="map" group="run" input="DishEffect_料理效果.xlsx" output="DishEffect" comment="料理效果" />
+  <bean name="ToolRow" comment="道具表记录">
+    <var name="toolId" type="string!" comment="道具主键" />
+    <var name="name" type="string!" comment="中文名" />
+    <var name="effectId" type="string!#ref=DishEffect_料理效果" comment="效果外键" />
+    <var name="maxUsePerLevel" type="int" comment="建议每局次数" />
+    <var name="precondition" type="string!" comment="使用前置条件；否则不扣道具" />
+    <var name="targetMode" type="string!#set=SOURCE_CELL,FIRST_SELECTABLE,PAIR_TARGET,TRAY_MATCHABLE,BOARD_SELECTABLE,PLAYER_CHOSEN,GLOBAL" comment="目标模式" />
+    <var name="initialStock" type="int" comment="每局默认库存" />
+    <var name="consumeOnSuccess" type="bool" comment="成功事务后扣1库存" />
+    <var name="iconKey" type="string!" comment="Cocos资源键" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="Tool_道具表" value="ToolRow" index="toolId" mode="map" group="run" input="Tool_道具表.xlsx" output="Tool" comment="道具表" />
+  <bean name="LevelMechanismRow" comment="关卡机制记录">
+    <var name="mechanismId" type="string!" comment="机制唯一键" />
+    <var name="name" type="string!" comment="机制中文名" />
+    <var name="trigger" type="string!#set=ON_LEVEL_START,ON_TRAY_CHANGED,ON_RECIPE_OFFER,ON_CRAFT,ON_PLAYER_CLICK,ON_VALID_CLICK,ON_PAIR_CONFIRM,ON_PLAYER_ACTION,ON_TICK,ON_ITEM_COLLECTED,ON_CHAIN_END,ON_EFFECT_RESOLVE,ON_MATCH,ON_BOARD_EMPTY,ON_STATE_CHANGED" comment="机制触发点" />
+    <var name="handlerKey" type="string!#set=OPEN_BOARD,BLOCK_DAG,RECIPE_OFFER,HIDDEN_HINT,EFFECT_QUEUE,FROZEN_ITEM,REVEAL_BOX,CONVEYOR,SPOIL_TIMER,CHILL_PAIR,MUTATE_PAIR,BUBBLE_PAIR,HEAT_STATION,RESTORE_STATION,WARM_ZONE,RESET_MUTATION,SET_CAPACITY,MOVE_LIMIT,TIME_LIMIT,MULTI_OBJECTIVE,CATEGORY_GOAL,COLLECT_GOAL,CHAIN_GOAL,PROTECT_GOAL_ITEM,LOCKED_ITEM,MATCH_GROUP_LOCK,RECIPE_GATE,WAVE_SPAWN,SECTION_GATE,ROTATE_BOARD,ALTERNATE_ZONE,ORDERED_GOAL,TOOL_RESTRICT,DELIVER_STATION,INGREDIENT_QUOTA,CHAIN_BONUS,STATE_GOAL,PRELOAD_TRAY" comment="TypeScript 机制注册键" />
+    <var name="params" type="string!" comment="机制默认参数 JSON。Luban 输入使用 JSON 文本，导出后恢复原生 JSON 类型。" />
+    <var name="handlerContract" type="string!" comment="触发与效果实现语义" />
+    <var name="status" type="string!#set=PROTOTYPE,PROPOSED" comment="原型样例使用 / 待开发" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="LevelMechanism_关卡机制" value="LevelMechanismRow" index="mechanismId" mode="map" group="run" input="LevelMechanism_关卡机制.xlsx" output="LevelMechanism" comment="关卡机制" />
+  <bean name="LevelRow" comment="关卡配置记录">
+    <var name="levelId" type="string!" comment="关卡唯一键" />
+    <var name="sortIndex" type="int" comment="展示顺序" />
+    <var name="name" type="string!" comment="关卡名" />
+    <var name="trayCapacity" type="int" comment="收集槽容量" />
+    <var name="boardMode" type="string!#set=OPEN,LAYERED" comment="OPEN/LAYERED" />
+    <var name="mechanismIds" type="list,(string#ref=LevelMechanism_关卡机制)" comment="启用机制ID列表" />
+    <var name="moveLimit" type="int" comment="0表示不限步" />
+    <var name="timeLimitSeconds" type="int" comment="0表示不限时" />
+    <var name="requireBoardEmpty" type="bool" comment="额外胜利条件" />
+    <var name="seed" type="int" comment="确定性随机种子" />
+    <var name="boardItemCount" type="int" comment="棋盘初始实例数" />
+    <var name="toolStocks" type="map,(string#ref=Tool_道具表),int" comment="关卡覆写道具初始库存；0表示禁用" />
+    <var name="ingredientPool" type="list,(string#ref=Ingredient_食材配置)" comment="本关确切食材ID集合" />
+    <var name="status" type="string!#set=PROTOTYPE,PROPOSED" comment="LevelStatus" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+    <var name="mode" type="string!#ref=Mode_玩法模式" comment="模式" />
+    <var name="cuisineId" type="string?#ref=Cuisine_菜系" comment="所属菜系" />
+    <var name="routeId" type="string?#ref=Route_地方路线" comment="所属路线" />
+    <var name="position" type="int" comment="模式或路线内顺序" />
+    <var name="openAfter" type="string?#ref=Level_关卡配置" comment="前置通关ID" />
+    <var name="orderText" type="string!" comment="接单提示" />
+    <var name="source" type="string!" comment="PDF页与段落" />
+    <var name="rewardJournalId" type="string?#ref=Journal_寻艺手记" comment="首过奖励" />
+  </bean>
+  <table name="Level_关卡配置" value="LevelRow" index="levelId" mode="map" group="run" input="Level_关卡配置.xlsx" output="Level" comment="关卡配置" />
+  <bean name="LevelObjectiveRow" comment="关卡目标记录">
+    <var name="levelId" type="string!#ref=Level_关卡配置" comment="关卡外键" />
+    <var name="objectiveId" type="string!" comment="目标唯一键" />
+    <var name="type" type="string!#set=CLEAR_ITEM,CRAFT_DISH,CRAFT_DARK_DISH,COLLECT_ITEM,CHAIN_CRAFT,CLEAR_BOARD" comment="ObjectiveType" />
+    <var name="targetId" type="string?#ref=ItemGroup" comment="指定食材或料理ID；链目标可空" />
+    <var name="count" type="int" comment="目标次数或数量阈值" />
+    <var name="required" type="bool" comment="是否必选" />
+    <var name="eventTypes" type="list,(string#set=MatchResolved,EffectCleared,ItemCollected,CraftResolved,BoardCleared,ChainEnded,StateChanged,PairConfirmed,ToolUsed)" comment="监听事件类型数组" />
+    <var name="countMode" type="string!#set=INSTANCE,CUMULATIVE,MAX_PER_CHAIN" comment="统计模式" />
+    <var name="description" type="string!" comment="统计口径" />
+    <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+  </bean>
+  <table name="LevelObjective_关卡目标" value="LevelObjectiveRow" index="objectiveId" mode="map" group="run" input="LevelObjective_关卡目标.xlsx" output="LevelObjective" comment="关卡目标" />
+  <bean name="BoardInstanceRow" comment="棋盘实例记录">
+    <var name="levelId" type="string!#ref=Level_关卡配置" comment="所属关卡" />
+    <var name="instanceId" type="string!" comment="本关唯一棋盘实例ID" />
+    <var name="configId" type="string!#ref=ItemGroup" comment="食材外键" />
+    <var name="layer" type="int" comment="层级0–2，高层可遮挡低层" />
+    <var name="x" type="int" comment="棋盘列" />
+    <var name="y" type="int" comment="棋盘行" />
+    <var name="blockedBy" type="list,string" comment="遮挡实例ID数组" />
+    <var name="stateIds" type="list,(string#ref=State_状态定义)" comment="初始状态ID数组" />
+    <var name="locked" type="bool" comment="显式锁定" />
+    <var name="protected" type="bool" comment="效果清除保护标记" />
+  </bean>
+  <table name="BoardInstance_棋盘实例" value="BoardInstanceRow" index="levelId+instanceId" mode="list" group="run" input="BoardInstance_棋盘实例.xlsx" output="BoardInstance" comment="棋盘实例" />
+  <bean name="LevelWitnessRow" comment="关卡路径记录">
+    <var name="levelId" type="string!#ref=Level_关卡配置" comment="关卡外键" />
+    <var name="stepIndex" type="int" comment="操作顺序" />
+    <var name="action" type="string!#set=CLICK,CRAFT,STROKE" comment="CLICK 或 CRAFT" />
+    <var name="target" type="string!" comment="CLICK=实例ID；CRAFT=配方ID|输入实例ID JSON" />
+    <var name="chainId" type="int" comment="本局链编号：有效点击+1；无新点击的确认沿用" />
+    <var name="trayAfter" type="int" comment="结算后槽位占用" />
+    <var name="expected" type="string!" comment="期望结果" />
+  </bean>
+  <table name="LevelWitness_关卡路径" value="LevelWitnessRow" index="levelId+stepIndex" mode="list" group="qa" input="LevelWitness_关卡路径.xlsx" output="LevelWitness" comment="关卡路径" />
+  <bean name="LevelCheckRow" comment="关卡校验记录">
+    <var name="levelId" type="string!#ref=Level_关卡配置" comment="关卡外键" />
+    <var name="clicks" type="int" comment="见证路径有效点击数" />
+    <var name="peakTray" type="int" comment="包含点击瞬间的峰值槽位数" />
+    <var name="capacity" type="int" comment="关卡容量" />
+    <var name="objectives" type="int" comment="必选目标数量" />
+    <var name="maxChainCraft" type="int" comment="同链最大不同配方数" />
+    <var name="status" type="string!#set=PASS,FAIL,TO_TEST" comment="PASS/FAIL" />
+    <var name="detail" type="string!" comment="静态路径验证结果与说明" />
+  </bean>
+  <table name="LevelCheck_关卡校验" value="LevelCheckRow" index="levelId" mode="map" group="qa" input="LevelCheck_关卡校验.xlsx" output="LevelCheck" comment="关卡校验" />
+  <bean name="FieldEnumRow" comment="字段枚举记录">
+    <var name="enumName" type="string!" comment="枚举类型" />
+    <var name="value" type="string!" comment="枚举值" />
+    <var name="name" type="string!" comment="中文名称" />
+    <var name="description" type="string!" comment="语义说明" />
+  </bean>
+  <table name="FieldEnum_字段枚举" value="FieldEnumRow" index="enumName+value" mode="list" group="doc" input="FieldEnum_字段枚举.xlsx" output="FieldEnum" comment="字段枚举" />
+  <bean name="DataDictionaryRow" comment="数据字典记录">
+    <var name="sheet" type="string!" comment="工作表名称" />
+    <var name="role" type="string!#set=RUN,QA,DOC" comment="RUN运行时 / QA生成验证 / DOC说明" />
+    <var name="fieldName" type="string!" comment="机器字段键" />
+    <var name="type" type="string!" comment="TypeScript/Excel 类型" />
+    <var name="required" type="bool" comment="是否必填" />
+    <var name="description" type="string!" comment="字段含义与约束" />
+    <var name="example" type="string?" comment="当前数据一条示例。V1.0 有 17 个空值，允许保留原始空格。" />
+    <var name="keyRole" type="string!" comment="主键或复合主键分量" />
+    <var name="reference" type="string?" comment="关联表、引用组或条件引用目标" />
+    <var name="enumValues" type="list,string" comment="允许枚举值" />
+  </bean>
+  <table name="DataDictionary_数据字典" value="DataDictionaryRow" index="sheet+fieldName" mode="list" group="doc" input="DataDictionary_数据字典.xlsx" output="DataDictionary" comment="数据字典" />
+  <bean name="ArtRow" comment="资源键记录">
+    <var name="artId" type="string!" comment="资源身份" />
+    <var name="label" type="string!" comment="中文显示名称" />
+    <var name="bundle" type="string!#set=food-art,dish-art,resources" comment="目标分包" />
+    <var name="plannedKey" type="string!" comment="Kit.frame预定输入键" />
+    <var name="loadKey" type="string!" comment="分包内实际加载地址含spriteFrame后缀" />
+    <var name="liveKey" type="string?" comment="已导入且路径验证后的Kit键" />
+  </bean>
+  <table name="Art_资源键" value="ArtRow" index="artId" mode="map" group="run" input="Art_资源键.xlsx" output="Art" comment="资源键" />
+  <bean name="ArtSourceRow" comment="美术源文件记录">
+    <var name="artId" type="string!#ref=Art_资源键" comment="资源外键" />
+    <var name="sourcePath" type="string!" comment="资源根相对路径" />
+    <var name="category" type="string!" comment="交付分类" />
+    <var name="width" type="int" comment="像素宽" />
+    <var name="height" type="int" comment="像素高" />
+    <var name="colorMode" type="string!#set=RGB,RGBA" comment="通道模式" />
+    <var name="sha256" type="string!" comment="PNG文件摘要" />
+    <var name="targetPath" type="string!" comment="工程目标路径" />
+    <var name="importStatus" type="string!" comment="导入状态" />
+    <var name="loadTest" type="string!" comment="引擎实测状态" />
+  </bean>
+  <table name="ArtSource_美术源文件" value="ArtSourceRow" index="artId" mode="map" group="doc" input="ArtSource_美术源文件.xlsx" output="ArtSource" comment="美术源文件" />
+  <bean name="CuisineRow" comment="菜系记录">
+    <var name="id" type="string!" comment="菜系主键" />
+    <var name="name" type="string!" comment="菜系名" />
+    <var name="sortIndex" type="int" comment="菜系顺序" />
+    <var name="sealArtId" type="string!#ref=Art_资源键" comment="席印" />
+    <var name="sealCount" type="int" comment="正菜授印阈值" />
+    <var name="folioCount" type="int" comment="寻艺合页阈值" />
+  </bean>
+  <table name="Cuisine_菜系" value="CuisineRow" index="id" mode="map" group="run" input="Cuisine_菜系.xlsx" output="Cuisine" comment="菜系" />
+  <bean name="RouteRow" comment="地方路线记录">
+    <var name="id" type="string!" comment="路线主键" />
+    <var name="cuisineId" type="string!#ref=Cuisine_菜系" comment="菜系" />
+    <var name="name" type="string!" comment="第5页路线全称" />
+    <var name="sortIndex" type="int" comment="菜系内顺序" />
+    <var name="openAfter" type="string!#ref=Level_关卡配置" comment="首次完成此关后四桌均可进入" />
+    <var name="coverArtId" type="string!#ref=Art_资源键" comment="横封面" />
+  </bean>
+  <table name="Route_地方路线" value="RouteRow" index="id" mode="map" group="run" input="Route_地方路线.xlsx" output="Route" comment="地方路线" />
+  <bean name="JournalRow" comment="寻艺手记记录">
+    <var name="id" type="string!" comment="手记ID" />
+    <var name="dishId" type="string!#ref=Dish_料理成品" comment="亲手确认后揭盖" />
+    <var name="unknownArtId" type="string!#ref=Art_资源键" comment="未知盖碗" />
+    <var name="craftArtId" type="string!#ref=Art_资源键" comment="工艺静帧" />
+    <var name="pageArtId" type="string!#ref=Art_资源键" comment="手记底页" />
+    <var name="emblemArtId" type="string!#ref=Art_资源键" comment="寻艺纹章" />
+    <var name="rewardLevelId" type="string!#ref=Level_关卡配置" comment="首次完成此关独立领图" />
+    <var name="riddle" type="string!" comment="初次打开可见谜面" />
+    <var name="clue" type="string!" comment="免费追加提示" />
+    <var name="reveal" type="string!" comment="完整备料含前置步骤" />
+    <var name="recipeId" type="string!#ref=RecipeGroup" comment="可展开备料配方" />
+    <var name="discoverEvent" type="string!#set=CraftResolved" comment="确认产物并按dishId去重" />
+    <var name="rewardEvent" type="string!#set=FirstLevelWin" comment="按手记ID幂等领取" />
+  </bean>
+  <table name="Journal_寻艺手记" value="JournalRow" index="id" mode="map" group="run" input="Journal_寻艺手记.xlsx" output="Journal" comment="寻艺手记" />
+  <bean name="MenuCardRow" comment="正式菜卡记录">
+    <var name="dishId" type="string!#ref=Dish_料理成品" comment="正菜外键" />
+    <var name="cuisineId" type="string!#ref=Cuisine_菜系" comment="菜系外键" />
+    <var name="routeId" type="string?#ref=Route_地方路线" comment="地方路线或留空" />
+    <var name="tier" type="string!#set=日常家味,地方招牌,高端宴席" comment="本作上桌档次" />
+    <var name="discovery" type="string!#set=明单,寻艺" comment="发现方式" />
+    <var name="tierArtId" type="string!#ref=Art_资源键" comment="档次图标配合中文标签" />
+    <var name="setting" type="string!" comment="地点与上桌场景" />
+    <var name="feature" type="string!" comment="成菜识别特征" />
+    <var name="request" type="string!" comment="接单话术" />
+    <var name="caption" type="string!" comment="首次题签" />
+    <var name="description" type="string!" comment="展开说明" />
+    <var name="relatedDishId" type="string!#ref=Dish_料理成品" comment="比较菜" />
+    <var name="sourceIds" type="list,string" comment="本页代表资料索引" />
+    <var name="localVersion" type="string!" comment="本作选取的地方版本" />
+    <var name="tableScene" type="string!" comment="上桌场景" />
+    <var name="comparison" type="string!" comment="关联菜可观察的异同" />
+  </bean>
+  <table name="MenuCard_正式菜卡" value="MenuCardRow" index="dishId" mode="map" group="run" input="MenuCard_正式菜卡.xlsx" output="MenuCard" comment="正式菜卡" />
+  <bean name="MenuEvidenceRow" comment="菜单逐行对照记录">
+    <var name="dishId" type="string!#ref=Dish_料理成品" comment="正菜外键" />
+    <var name="page" type="int" comment="PDF页码" />
+    <var name="row" type="int" comment="表内数据行序从1起" />
+    <var name="nameCell" type="string!" comment="原菜品与地点单元格" />
+    <var name="tierCell" type="string!" comment="原档次单元格" />
+    <var name="materialNames" type="list,string" comment="末次确认原文料名顺序" />
+    <var name="featureCell" type="string!" comment="原识别特征" />
+    <var name="review" type="string!" comment="审稿边界与文案来源" />
+  </bean>
+  <table name="MenuEvidence_菜单逐行对照" value="MenuEvidenceRow" index="dishId" mode="map" group="doc" input="MenuEvidence_菜单逐行对照.xlsx" output="MenuEvidence" comment="菜单逐行对照" />
+  <bean name="CultureSourceRow" comment="文化出处记录">
+    <var name="id" type="string!" comment="来源主键" />
+    <var name="page" type="int" comment="PDF页码" />
+    <var name="position" type="int" comment="页底链接序号" />
+    <var name="title" type="string!" comment="PDF锚文本" />
+    <var name="url" type="string!" comment="PDF链接批注URI" />
+    <var name="scope" type="string!" comment="资料覆盖范围" />
+  </bean>
+  <table name="CultureSource_文化出处" value="CultureSourceRow" index="id" mode="map" group="doc" input="CultureSource_文化出处.xlsx" output="CultureSource" comment="文化出处" />
+  <bean name="ModeRow" comment="玩法模式记录">
+    <var name="id" type="string!#set=MAIN,LOCAL,DARK,LAB" comment="模式键" />
+    <var name="name" type="string!" comment="入口标签" />
+    <var name="entry" type="string!" comment="进入规则" />
+  </bean>
+  <table name="Mode_玩法模式" value="ModeRow" index="id" mode="map" group="run" input="Mode_玩法模式.xlsx" output="Mode" comment="玩法模式" />
+  <bean name="BackdropRow" comment="界面底图记录">
+    <var name="id" type="string!" comment="界面标识" />
+    <var name="artId" type="string!#ref=Art_资源键" comment="底图" />
+    <var name="label" type="string!" comment="中文标签" />
+  </bean>
+  <table name="Backdrop_界面底图" value="BackdropRow" index="id" mode="map" group="run" input="Backdrop_界面底图.xlsx" output="Backdrop" comment="界面底图" />
+  <bean name="EventGoalRow" comment="三同组目标记录">
+    <var name="levelId" type="string!#ref=Level_关卡配置" comment="所属关卡" />
+    <var name="event" type="string!#set=MatchResolved" comment="消除三同事件" />
+    <var name="groups" type="int" comment="按事件组数计" />
+    <var name="handler" type="string!#set=PENDING" comment="待接程序" />
+  </bean>
+  <table name="EventGoal_三同组目标" value="EventGoalRow" index="levelId" mode="map" group="run" input="EventGoal_三同组目标.xlsx" output="EventGoal" comment="三同组目标" />
+  <bean name="AlbumRuleRow" comment="图鉴回访记录">
+    <var name="id" type="string!" comment="规则主键" />
+    <var name="collection" type="string!" comment="计数归属" />
+    <var name="requiredCount" type="int" comment="不同寻艺正菜数量" />
+    <var name="reward" type="string!" comment="开放入口" />
+  </bean>
+  <table name="AlbumRule_图鉴回访" value="AlbumRuleRow" index="id" mode="map" group="run" input="AlbumRule_图鉴回访.xlsx" output="AlbumRule" comment="图鉴回访" />
+  <bean name="ContentNoteRow" comment="内容处理记录记录">
+    <var name="id" type="string!" comment="记录主键" />
+    <var name="original" type="string!" comment="原文或旧ID" />
+    <var name="target" type="string!" comment="对应业务或资源ID" />
+    <var name="reason" type="string!" comment="依据与影响" />
+    <var name="status" type="string!" comment="处理状态" />
+  </bean>
+  <table name="ContentNote_内容处理记录" value="ContentNoteRow" index="id" mode="map" group="doc" input="ContentNote_内容处理记录.xlsx" output="ContentNote" comment="内容处理记录" />
+  <bean name="IntegrationRow" comment="接入合同记录">
+    <var name="id" type="string!" comment="接口ID" />
+    <var name="fields" type="string!" comment="读写字段" />
+    <var name="event" type="string!" comment="触发时机" />
+    <var name="expected" type="string!" comment="处理结果" />
+    <var name="levels" type="list,(string#ref=Level_关卡配置)" comment="受影响关卡" />
+    <var name="consumer" type="string!" comment="程序接入位置" />
+  </bean>
+  <table name="Integration_接入合同" value="IntegrationRow" index="id" mode="map" group="doc" input="Integration_接入合同.xlsx" output="Integration" comment="接入合同" />
+  <bean name="CandidateIndexRow" comment="精确候选索引记录">
+    <var name="recipeId" type="string!#ref=RecipeGroup" comment="配方" />
+    <var name="inputKey" type="string!" comment="默认状态下排序后的输入多重集合" />
+    <var name="size" type="int" comment="总件数" />
+  </bean>
+  <table name="CandidateIndex_精确候选索引" value="CandidateIndexRow" index="recipeId" mode="map" group="qa" input="CandidateIndex_精确候选索引.xlsx" output="CandidateIndex" comment="精确候选索引" />
+  <bean name="CoverageSummaryRow" comment="覆盖范围记录">
+    <var name="size" type="int" comment="无序输入件数" />
+    <var name="pool" type="int" comment="所有可入配方牌数含中间产物" />
+    <var name="universe" type="long" comment="可重复取同牌的理论多重集合数" />
+    <var name="positive" type="int" comment="整组精确匹配的不同集合数" />
+    <var name="recipes" type="int" comment="该件数配方数" />
+    <var name="samplePool" type="list,(string#ref=ItemGroup)" comment="独立穷举子池" />
+    <var name="sampleCount" type="int" comment="小池无序可重组合数" />
+    <var name="scope" type="string!" comment="覆盖算法边界" />
+  </bean>
+  <table name="CoverageSummary_覆盖范围" value="CoverageSummaryRow" index="size" mode="map" group="qa" input="CoverageSummary_覆盖范围.xlsx" output="CoverageSummary" comment="覆盖范围" />
+  <bean name="PageNoteRow" comment="食单原文记录">
+    <var name="page" type="int" comment="PDF页码" />
+    <var name="orders" type="string!" comment="本页食单正文与摆盘建议" />
+    <var name="journal" type="string!" comment="寻艺手记原文" />
+    <var name="chapter" type="string!" comment="章标题" />
+  </bean>
+  <table name="PageNote_食单原文" value="PageNoteRow" index="page" mode="map" group="doc" input="PageNote_食单原文.xlsx" output="PageNote" comment="食单原文" />
+</module>
