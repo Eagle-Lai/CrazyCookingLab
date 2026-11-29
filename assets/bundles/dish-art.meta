@@ -1,0 +1,16 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "ae4dc0c4-c856-41c7-b9d9-7541f2854de8",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "compressionType": {},
+    "bundleConfigID": "wechat-local",
+    "bundleName": "dish-art",
+    "isRemoteBundle": false,
+    "priority": 1
+  }
+}
