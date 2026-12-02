@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Config, TABLES } = require('../temp/domain/Config');
 const { Game } = require('../temp/domain/Game');
-const { Progress } = require('../temp/domain/Progress');
+const { Progress, PROFILE_KEY } = require('../temp/domain/Progress');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const staging = process.argv[2];
 const raw = staging ? read(path.join(staging, 'data.json')) : {};
@@ -14,15 +14,40 @@ function table(name, group = 'run') {
     return read(path.join(folder, name + '.json'));
 }
 const config = new Config(Object.fromEntries(TABLES.map(name => [name, table(name)])));
+const negative = (name, change, message) => {
+    const tables = Object.fromEntries(TABLES.map(key => [key, structuredClone(table(key))]));
+    change(tables[name], tables);
+    assert.throws(() => new Config(tables), message);
+};
+negative('Mode', (_, tables) => { delete tables.Mode; }, /Mode/);
+negative('Art', rows => { rows[1].liveKey = rows[0].plannedKey; }, /Art/);
+negative('Art', rows => { rows[0].bundle = 'resources'; }, /Art/);
+negative('Ingredient', rows => { rows[0].artId = 'missing'; }, /Ingredient/);
+negative('Level', rows => { rows[0].openAfter = rows[1].levelId; }, /主线顺序或前置/);
+negative('Journal', rows => { rows[0].rewardLevelId = 'LEVEL_001'; }, /Journal/);
 const plans = staging ? read(path.join(staging, 'plans.json')) : null;
 const witness = staging ? [] : table('LevelWitness', 'qa');
 const checks = staging ? [] : table('LevelCheck', 'qa');
 const byName = new Map([...config.items.values()].map(item => [item.name, item]));
 const groupGoals = table('EventGoal');
-const progress = new Progress({ getItem() { return null; }, setItem() {} }, config);
-function replay(level, steps, generate) {
+function storage() {
+    const files = new Map();
+    return { files, writes: 0, fail: false,
+        getItem(key) { return files.get(key) ?? null; },
+        setItem(key, value) {
+            if (this.fail) { this.fail = false; throw Error('test write failure'); }
+            this.writes++;
+            files.set(key, value);
+        },
+    };
+}
+const disk = storage();
+const progress = new Progress(disk, config);
+const observations = [];
+function replay(level, steps, generate, profile = progress, suffix = '') {
     const id = level.levelId;
-    const game = new Game(config, id, id);
+    const game = profile.newGame(id, id + suffix);
+    let commit;
     let groups = 0, clicks = 0, maxChainCraft = 0, freezing = 0;
     for (const [i, step] of steps.entries()) {
         const action = generate ? step[0] : step.action;
@@ -54,7 +79,9 @@ function replay(level, steps, generate) {
         const record = { levelId:id, stepIndex:i+1, action, target, chainId:game.data.chainId,
             trayAfter:game.data.tray.length, expected:events.join(' / ') || game.data.state };
         if (generate) witness.push(record);
-        else assert.deepEqual(record, step);
+        else if (!suffix && process.env.UPDATE_CUISINE_WITNESS) observations.push(record);
+        else if (!suffix) assert.deepEqual(record, step);
+        commit = profile.commit(game);
     }
     assert.equal(game.data.state, 'WIN', id);
     assert.ok(Object.values(game.data.toolUses).every(n => n === 0));
@@ -62,15 +89,50 @@ function replay(level, steps, generate) {
     if (level.requireBoardEmpty) assert.equal(game.remainingBoard.length, 0);
     const goal = groupGoals.find(g => g.levelId === id);
     if (goal) assert.ok(groups >= goal.groups, id + ' MatchResolved');
-    if (id === 'DARK_03') assert.equal(freezing, 1);
+    if (id === 'DARK_03' && !suffix) assert.equal(freezing, 1);
     const result = {levelId:id,clicks,peakTray:game.data.peak,capacity:game.data.capacity,
         objectives:game.objectives.length + Number(!!goal),maxChainCraft,status:'PASS',
         detail:`域逻辑WIN；${groups}组三同；${game.data.moves-game.data.extraMoves}步，0道具，${progress.stars(game)}星。含新合同的关卡另按实际事件验收。`};
     if (generate) checks.push(result);
-    else assert.deepEqual(result, checks.find(r=>r.levelId===id));
-    return game;
+    else if (!suffix) assert.deepEqual(result, checks.find(r=>r.levelId===id));
+    return { game, commit };
 }
-for (const level of config.levels) replay(level, staging ? plans[level.levelId] : witness.filter(r => r.levelId === level.levelId), !!staging);
+const stepsFor = id => staging ? plans[id] : witness.filter(row => row.levelId === id);
+assert.deepEqual(config.baseIngredients.length, 348);
+assert.equal(progress.current.levelId, 'LEVEL_001');
+assert.equal(progress.darkLevels.length, 4);
+assert.ok(progress.darkLevels.every(level => progress.isUnlocked(level.levelId, 'DARK')));
+assert.ok([...config.routes.values()].every(route => !progress.routeUnlocked(route)));
+assert.throws(() => progress.newGame('LEVEL_002', 'locked'));
+let opened = 0;
+for (const level of progress.mainLevels) {
+    const { commit } = replay(level, stepsFor(level.levelId), !!staging);
+    const expected = [...config.routes.values()].filter(route => route.openAfter === level.levelId);
+    assert.deepEqual(commit.openedRoutes, expected);
+    for (const route of expected) {
+        opened++;
+        assert.ok(config.levelsByRoute.get(route.id).every(table => progress.isUnlocked(table.levelId, 'LOCAL')));
+    }
+}
+assert.equal(opened, 16);
+assert.ok(progress.mainComplete);
+for (const route of config.routes.values()) {
+    const [one, two, three, four] = config.levelsByRoute.get(route.id);
+    const first = replay(four, stepsFor(four.levelId), !!staging);
+    assert.deepEqual(first.commit.journals, [four.rewardJournalId]);
+    assert.ok(!progress.discoveredDish(config.journals.get(four.rewardJournalId).dishId));
+    assert.ok(!progress.profile.completedLevels[one.levelId]);
+    for (const level of [one, two, three]) replay(level, stepsFor(level.levelId), !!staging);
+}
+for (const level of progress.darkLevels) replay(level, stepsFor(level.levelId), !!staging);
+assert.equal(Object.keys(progress.profile.completedLevels).length, 104);
+assert.equal(Object.keys(progress.profile.journalRewards).length, 24);
+assert.equal(new Progress(disk, config).profile.completedLevels.RT_XIANG_1_04.mode, 'LOCAL');
+if (process.env.UPDATE_CUISINE_WITNESS) {
+    const order = new Map(witness.map((row, i) => [row.levelId + ':' + row.stepIndex, i]));
+    observations.sort((a, b) => order.get(a.levelId + ':' + a.stepIndex) - order.get(b.levelId + ':' + b.stepIndex));
+    fs.writeFileSync(process.env.UPDATE_CUISINE_WITNESS, JSON.stringify(observations, null, 2));
+}
 assert.equal(config.levels.length,104);
 assert.equal(checks.length,104);
 function craftName(game, name) {
@@ -99,47 +161,172 @@ for(const n of ['鲤鱼','淀粉','糖醋汁','淀粉','糖醋汁','花刀鳜鱼
 assert.equal(shared.data.peak,6);
 craftName(shared,'松鼠鳜鱼');craftName(shared,'糖醋鲤鱼');
 assert.equal(shared.data.state,'WIN');
-// Reference ledger for the unimplemented collection/reward interface, fed by real craft events.
-const lab=new Game(config,null,'yan');
-const discovered=new Set(), granted=new Set(), completed=new Set();
-const grant = id => {
-    const l=config.levelIndex.get(id);
-    assert.ok(!l.openAfter || completed.has(l.openAfter));
-    completed.add(id);
-    if (l.rewardJournalId) granted.add(l.rewardJournalId);
-};
-for(let round=0;round<2;round++){
-    lab.clearLab();
-    const tray=[lab.data.tray.length];
-    for(const n of ['猪瘦肉','地瓜粉']) assert.ok(lab.addIngredient(byName.get(n).id));
-    tray.push(lab.data.tray.length);
-    assert.equal(lab.addIngredient(byName.get('手打燕皮').id),false);
-    craftName(lab,'手打燕皮');tray.push(lab.data.tray.length);
-    function record() {
-        const e=lab.events.find(e=>e.type==='CraftResolved');
-        const item=config.item(e.items[0].configId);
-        if(item.collection==='FORMAL') discovered.add(item.id);
+
+function labProduce(profile, game, dishId) {
+    const recipe = config.recipesByDish.get(dishId);
+    for (const slot of config.slots.get(recipe.recipeId)) {
+        if (config.items.get(slot.selector).collection === 'PREP') labProduce(profile, game, slot.selector);
+        else for (let i = 0; i < slot.count; i++) assert.ok(game.addIngredient(slot.selector));
     }
-    record();assert.equal(discovered.size,round);
-    for(const n of ['鲜肉馅','清汤']) assert.ok(lab.addIngredient(byName.get(n).id));
-    tray.push(lab.data.tray.length);craftName(lab,'福州肉燕');record();tray.push(lab.data.tray.length);
-    assert.deepEqual(tray,[0,2,1,3,1]);assert.equal(discovered.size,1);
+    craftName(game, config.item(dishId).name);
+    return profile.commit(game).discoveries;
 }
-assert.equal(granted.size,0);
-assert.throws(()=>grant('RT_XIANG_1_04'));
-grant('LEVEL_001');
-grant('RT_XIANG_1_04');
-assert.ok(!completed.has('RT_XIANG_1_01') && granted.size===1);
-for(let i=2;i<=32;i++) grant('LEVEL_'+String(i).padStart(3,'0'));
-const count=granted.size;
-grant('LEVEL_032');assert.equal(granted.size,count);
-assert.ok(granted.has(table('Journal').find(j=>j.dishId===byName.get('福州肉燕').id).id));
-grant('RT_XIANG_1_04');
-assert.equal(granted.size,count);
-assert.equal(discovered.size,1);
-lab.clearLab();
-for (const n of ['蒜瓣','糖霜']) assert.ok(lab.addIngredient(byName.get(n).id));
-craftName(lab,'糖霜蒜山');assert.equal(config.item(lab.data.tray[0].configId).collection,'DARK');
+
+const lab = progress.newGame(null, 'yan');
+const journal = config.journalsByDish.get('DISH_MIN_04');
+assert.equal(progress.received(journal.id), true);
+assert.equal(progress.discoveredDish(journal.dishId), false);
+progress.reveal(journal.id, 1);
+assert.equal(progress.hint(journal.id), 1);
+progress.reveal(journal.id, 2);
+const stateBefore = disk.files.get(PROFILE_KEY);
+const seasonings = ['鲜肉馅', '清汤'];
+for (const name of ['澄面饺皮', ...seasonings]) assert.ok(lab.addIngredient(byName.get(name).id));
+assert.ok(!lab.candidates().some(candidate => candidate.recipeId === journal.recipeId));
+for (let round = 0; round < 2; round++) {
+    lab.clearLab();
+    const tray = [lab.data.tray.length];
+    for (const n of ['猪瘦肉','地瓜粉']) assert.ok(lab.addIngredient(byName.get(n).id));
+    tray.push(lab.data.tray.length);
+    assert.equal(lab.addIngredient(byName.get('手打燕皮').id), false);
+    craftName(lab,'手打燕皮');
+    assert.deepEqual(progress.commit(lab).discoveries, round ? [] : ['PREP_48948F9253']);
+    tray.push(lab.data.tray.length);
+    for (const n of seasonings) assert.ok(lab.addIngredient(byName.get(n).id));
+    tray.push(lab.data.tray.length);
+    const candidate = lab.candidates().find(c => c.recipeId === journal.recipeId);
+    assert.ok(candidate);
+    lab.cancelOffer();
+    assert.equal(lab.data.tray.length, 3);
+    const before = disk.files.get(PROFILE_KEY);
+    assert.ok(lab.craft(candidate));
+    assert.equal(lab.craft(candidate), false);
+    if (!round) {
+        disk.fail = true;
+        assert.throws(() => progress.commit(lab), /test write failure/);
+        assert.equal(disk.files.get(PROFILE_KEY), before);
+        assert.equal(progress.discoveredDish(journal.dishId), false);
+    }
+    assert.deepEqual(progress.commit(lab).discoveries, round ? [] : [journal.dishId]);
+    tray.push(lab.data.tray.length);
+    assert.deepEqual(tray, [0,2,1,3,1]);
+}
+assert.notEqual(disk.files.get(PROFILE_KEY), stateBefore);
+const restarted = new Progress(disk, config);
+assert.ok(restarted.received(journal.id) && restarted.discoveredDish(journal.dishId));
+assert.equal(restarted.hint(journal.id), 2);
+const old = storage();
+const key = 'crazy-cooking.profile.v1';
+const legacy = JSON.stringify({ schemaVersion: 1, selectedTab: 'book', completedLevels: {
+    LEVEL_001: { bestStars: 3, bestScore: 210 }
+}, discoveredRecipeIds: ['R_DISH_MIN_04'], tutorialFlags: { triple: 'done' },
+processedResultIds: ['old-session'], settings: { musicOn: false, masterVolume: .26, highContrast: true },
+active: { configVersion: 'V1.0-dead', levelId: 'LEVEL_001', sessionId: 'old-session' } });
+old.files.set(key, legacy);
+const upgraded = new Progress(old, config);
+assert.equal(upgraded.profile.selectedTab, 'book');
+assert.equal(upgraded.profile.settings.masterVolume, .26);
+assert.equal(upgraded.profile.settings.highContrast, true);
+assert.equal(upgraded.profile.legacyActive, true);
+assert.deepEqual(upgraded.profile.completedLevels, {});
+assert.deepEqual(upgraded.profile.discoveredDishIds, []);
+assert.equal(old.files.get(key), legacy);
+const corrupt = storage();
+corrupt.files.set(key, '{broken');
+assert.equal(new Progress(corrupt, config).readError, true);
+assert.equal(corrupt.files.has(PROFILE_KEY), false);
+
+const live = storage();
+const newPlayer = new Progress(live, config);
+const early = newPlayer.newGame('DARK_01', 'monster-early');
+for (const id of ['ING_SHRIMP']) assert.equal(early.addIngredient(id), false);
+for (const name of ['蒜瓣', '糖霜']) {
+    const item = early.selectable.find(chip => chip.configId === byName.get(name).id);
+    assert.ok(item && early.click(item.instanceId));
+    newPlayer.commit(early);
+}
+craftName(early, '糖霜蒜山');
+assert.ok(early.open);
+assert.equal(early.data.matchCount, 0);
+assert.deepEqual(newPlayer.commit(early).discoveries, ['LAB_03']);
+const persisted = live.files.get(PROFILE_KEY);
+const profile = new Progress(live, config);
+const fromDisk = profile.restore(profile.profile.active);
+assert.equal(fromDisk.data.levelId, 'DARK_01');
+assert.equal(fromDisk.data.progress.DARK_01_O1, 1);
+assert.equal(fromDisk.data.matchCount, 0);
+assert.deepEqual(profile.commit(profile.newGame(null, 'other-lab')).discoveries, []);
+assert.equal(live.files.get(PROFILE_KEY), persisted);
+const firstTea = profile.newGame(null, 'tea-lab');
+assert.deepEqual(labProduce(profile, firstTea, 'LAB_05'), ['LAB_05']);
+assert.ok(!firstTea.events.some(event => event.effectId === 'FX_TEA_FIRST'));
+assert.equal(profile.profile.active.sessionId, early.data.sessionId);
+profile.update(next => { next.active = null; });
+const afterLab = replay(config.levelIndex.get('DARK_03'), stepsFor('DARK_03'), false, profile, '-after-lab');
+assert.ok(!afterLab.game.data.effectUses.FX_TEA_FIRST);
+assert.equal(profile.current.levelId, 'LEVEL_001');
+
+const fresh = storage();
+const freezeProgress = new Progress(fresh, config);
+const freezeLevel = config.levelIndex.get('DARK_03');
+const freeze = freezeProgress.newGame(freezeLevel.levelId, 'tea');
+for (const step of stepsFor(freezeLevel.levelId)) {
+    const action = step.action ?? step[0], target = step.target ?? step[1];
+    if (action === 'CRAFT') {
+        craftName(freeze, '葱香茶雪');
+        freezeProgress.commit(freeze);
+        break;
+    }
+    assert.equal(action, 'CLICK');
+    assert.ok(freeze.click(target));
+    freezeProgress.commit(freeze);
+}
+const snapshot = new Progress(fresh, config).profile.active;
+const restored = freezeProgress.restore(snapshot);
+const frozen = restored.remainingBoard.find(item => item.freeze === 2);
+assert.ok(frozen);
+assert.equal(restored.click(frozen.instanceId), false);
+assert.equal(frozen.freeze, 2);
+for (const remaining of [1, 0]) {
+    assert.ok(restored.click(restored.selectable[0].instanceId));
+    assert.equal(frozen.freeze, remaining);
+    freezeProgress.commit(restored);
+}
+assert.ok(frozen.stateIds.includes('CHILLED'));
+freezeProgress.update(next => { next.active = null; });
+assert.ok(!replay(freezeLevel, stepsFor(freezeLevel.levelId), false, freezeProgress, '-retry').game.data.effectUses.FX_TEA_FIRST);
+const fourth = config.levelIndex.get('RT_XIANG_1_04');
+const repeat = replay(fourth, stepsFor(fourth.levelId), false, progress, '-repeat');
+assert.deepEqual(repeat.commit.journals, []);
+const writes = disk.writes;
+assert.equal(progress.commit(repeat.game).firstWin, false);
+assert.equal(disk.writes, writes);
+const discoveredFirst = new Progress(storage(), config);
+const sugarJournal = config.journals.get(fourth.rewardJournalId);
+assert.deepEqual(labProduce(discoveredFirst, discoveredFirst.newGame(null, 'sugar-lab'), sugarJournal.dishId), [sugarJournal.dishId]);
+assert.ok(!discoveredFirst.received(sugarJournal.id));
+replay(config.levelIndex.get('LEVEL_001'), stepsFor('LEVEL_001'), false, discoveredFirst, '-discover-first');
+const later = replay(fourth, stepsFor(fourth.levelId), false, discoveredFirst, '-discover-first');
+assert.deepEqual(later.commit.journals, [sugarJournal.id]);
+assert.ok(discoveredFirst.discoveredDish(sugarJournal.dishId) && discoveredFirst.received(sugarJournal.id));
+
+const thresholds = new Progress(storage(), config);
+const kitchen = thresholds.newGame(null, 'seals');
+for (const row of [...config.menu.values()].filter(card => card.cuisineId === 'XIANG')) {
+    kitchen.clearLab();
+    if (thresholds.cuisineCounts('XIANG').found === 19) assert.equal(thresholds.cuisineCounts('XIANG').seal, false);
+    if (thresholds.cuisineCounts('XIANG').rare === 2) assert.equal(thresholds.cuisineCounts('XIANG').folio, false);
+    labProduce(thresholds, kitchen, row.dishId);
+}
+assert.equal(thresholds.cuisineCounts('XIANG').seal, true);
+assert.equal(thresholds.cuisineCounts('XIANG').folio, true);
+for (const row of [...config.journals.values()].filter(row => !thresholds.discoveredDish(row.dishId))) {
+    kitchen.clearLab();
+    if (thresholds.rareCount === 23) assert.equal(thresholds.revisit, false);
+    labProduce(thresholds, kitchen, row.dishId);
+}
+assert.equal(thresholds.revisit, true);
+
 if(staging) fs.writeFileSync(path.join(staging,'replay.json'),JSON.stringify({LevelWitness:witness,LevelCheck:checks}));
-console.log(`104 domain replays, ${witness.length} actions. Two opening orders, full-tray fish, tea freeze, two-confirm lab and independent reward reference ledger passed.`);
+console.log(`104 domain replays, ${witness.length} actions. Two opening orders, full-tray fish, tea freeze, two-confirm lab and actual profile writes, migration, recovery, idempotent rewards and collection thresholds passed.`);
 

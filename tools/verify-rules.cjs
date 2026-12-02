@@ -1,13 +1,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { Config, TABLES } = require('../temp/domain/Config');
+const { Config, LEGACY_TABLES } = require('../temp/domain/Config');
 const { EffectQueue } = require('../temp/domain/Effects');
 const { Game } = require('../temp/domain/Game');
 const { Progress } = require('../temp/domain/Progress');
 
-const tables = Object.fromEntries(TABLES.map(name => [name,
+const tables = Object.fromEntries(LEGACY_TABLES.map(name => [name,
     JSON.parse(fs.readFileSync('assets/resources/config/' + name + '.json', 'utf8'))]));
-const config = new Config(tables);
+const config = new Config(tables, true);
 const qa = name => JSON.parse(fs.readFileSync('config/luban/json/QA/' + name + '.json', 'utf8'));
 function lab(ids, insert = true) {
     const g = new Game(config, null, 'lab');
@@ -33,7 +33,7 @@ function fixture(ids, overrides = {}) {
         BoardInstance: [...tables.BoardInstance, ...items.map(item => ({ ...item, levelId }))],
         LevelObjective: [...tables.LevelObjective, { ...tables.LevelObjective[0], levelId, objectiveId: 'TEST_GOAL',
             count: 99, ...overrides.goal }],
-    });
+    }, true);
     return new Game(cfg, levelId, 'test');
 }
 const cases = [
@@ -118,7 +118,7 @@ assert.ok(g.useTool('TOOL_THAW', 'i0'));
 assert.equal(g.data.toolStocks.TOOL_THAW, 0);
 assert.ok(g.remainingBoard[0].stateIds.includes('CHILLED'));
 const machine = new Map();
-const store = new Progress({ getItem: k => machine.get(k), setItem: (k,v) => machine.set(k,v) }, g.config);
+const store = new Progress({ getItem: k => machine.get(k) ?? null, setItem: (k,v) => machine.set(k,v) }, g.config);
 assert.ok(g.click('i1')); store.commit(g);
 const resumed = new Game(g.config, g.level.levelId, 'test', store.profile.active);
 assert.ok(!resumed.click('i1')); assert.ok(resumed.click('i2')); assert.ok(resumed.click('i3'));

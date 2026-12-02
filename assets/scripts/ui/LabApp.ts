@@ -2,22 +2,25 @@ import {
     _decorator, AudioClip, AudioSource, Component, EventKeyboard, input, Input, JsonAsset,
     KeyCode, Node, Prefab, profiler, ResolutionPolicy, resources, view,
 } from 'cc';
-import { Config, Level, Objective, Recipe, TABLES, TableName } from '../domain/Config';
+import { Config, Level, ModeId, Objective, Recipe, TABLES, TableName } from '../domain/Config';
 import { Game, GameEvent, LevelMode, Snapshot } from '../domain/Game';
-import { Progress } from '../domain/Progress';
+import { CommitResult, Progress } from '../domain/Progress';
 import { Kit, View } from './Kit';
 import { platform } from './Platform';
 import { bindNavigation, fitFrontPage, renderPage } from './Pages';
 import { renderGame } from './GameView';
 import { renderSheet } from './Sheets';
+import { cultureSources } from './CultureSources';
 
 const { ccclass, property } = _decorator;
 export type PageId = 'UI01' | 'UI02' | 'UI03' | 'UI04' | 'UI05' | 'UI07' | 'UI14' | 'UI16' |
     'UI18' | 'UI19' | 'UI20' | 'UI21' | 'UI22' | 'UI24' | 'UI25' | 'UI28' | 'UI29';
 export type SheetId = 'UI06' | 'UI08' | 'UI09' | 'UI10' | 'UI11' | 'UI13' | 'UI15' | 'UI17' | 'UI23' | 'UI26' | 'UI30';
-export interface Route { id: PageId; key?: string; levelMode?: LevelMode; }
+export interface Route {
+    id: PageId; key?: string; mode?: ModeId;
+    result?: { game: Game; victory: CommitResult; discoveryCount: number };
+}
 export interface Overlay { id: SheetId; key?: string; action?: () => void; }
-import { categories } from './Presentation';
 const load = <T extends JsonAsset | Prefab | AudioClip>(path: string, type: new () => T): Promise<T> =>
     new Promise((resolve, reject) => resources.load(path, type, (error, asset) => error ? reject(error) : resolve(asset)));
 
@@ -34,13 +37,18 @@ export class LabApp extends Component {
     pages: Route[] = [{ id: 'UI01' }];
     sheets: Overlay[] = [];
     chapter = 0;
+    localChapter = 0;
     bookCategory = '';
+    bookTier = '';
+    bookCuisine = '';
+    bookRare = false;
     bookSearch = '';
     bookScroll = 0;
     labCategory = '';
     labSearch = '';
     labScroll = 0;
     labFocus = new Set<string>();
+    labDish = '';
     candidate = '';
     pair = '';
     toolTarget = '';
@@ -51,6 +59,8 @@ export class LabApp extends Component {
     animateItem = '';
     discovery: string[] = [];
     discoveryCount = 0;
+    victory: CommitResult | null = null;
+    private replacingSession: string;
     loading = false;
     loadedCount = 0;
     errorMessage = '';
@@ -103,19 +113,35 @@ export class LabApp extends Component {
         this.render();
         try {
             const tables = await Promise.all(TABLES.map(async name => {
-                const asset = await load('config/' + name, JsonAsset);
+                const asset = await load('config/' + name, JsonAsset).catch(error => {
+                    throw new Error('读取配置表 ' + name + ' 失败 · ' + error.message);
+                });
                 this.loadedCount++;
                 if (this.page.id === 'UI01') renderPage(this);
                 return [name, asset.json];
             }));
             this.config = new Config(Object.fromEntries(tables) as Record<TableName, unknown[]>);
+            for (const card of this.config.menu.values())
+                for (const id of card.sourceIds)
+                    if (!cultureSources.has(id)) throw new Error('MenuCard ' + card.dishId + ' 引用了未登记的来源 ' + id);
+            this.kit.setArt(this.config.arts);
+            this.applyBackdrop();
             await this.kit.load();
+            this.loadedCount++;
             this.progress = new Progress(platform.storage, this.config);
+            if (this.progress.readError) {
+                this.error('无法读取本地档案。旧记录仍保留，请重试读取。', () => void this.boot());
+                return;
+            }
             this.pages = [{ id: this.progress.profile.selectedTab === 'book' ? 'UI18' : 'UI02' }];
+            this.restoredError = '';
             if (this.progress.profile.active) {
                 const s = this.progress.profile.active;
-                try { new Game(this.config, s.levelId, s.sessionId, s); }
+                try { this.progress.restore(s); }
                 catch { this.restoredError = '本次实验记录和当前版本不兼容。'; }
+                this.pages.push({ id: 'UI24' });
+            } else if (this.progress.profile.legacyActive) {
+                this.restoredError = '旧版食单已更换。可以放弃旧局并返回研究所。';
                 this.pages.push({ id: 'UI24' });
             }
             for (const key of ['tap', 'match', 'craft', 'discover', 'ambient']) {
@@ -161,6 +187,7 @@ export class LabApp extends Component {
         this.kit.motion = !this.progress?.profile.settings.reducedMotion;
         this.kit.reset();
         this.screen = this.kit.mount(this.page.id);
+        this.applyBackdrop();
         if (this.page.id === 'UI02' || this.page.id === 'UI18') bindNavigation(this);
         this.refit();
         if (this.page.id === 'UI07' || this.page.id === 'UI14') renderGame(this);
@@ -168,14 +195,34 @@ export class LabApp extends Component {
         if (['UI05', 'UI07', 'UI14', 'UI24'].includes(this.page.id)) {
             for (const sheet of this.sheets) renderSheet(this, sheet);
         }
+        if (this.progress?.profile.settings.highContrast) this.kit.contrast();
     }
 
-    go(id: PageId, key?: string, levelMode?: LevelMode): void {
-        this.pages.push({ id, key, levelMode });
+    private applyBackdrop(): void {
+        const id = ({ UI01: 'VIEW_56A1FF1DA3', UI02: 'VIEW_B886156587', UI18: 'VIEW_21BE5578E8',
+            UI07: 'VIEW_0D24A0F235' })[this.page.id];
+        const art = this.config?.backdrops.get(id);
+        const key = this.config?.artKey(art?.artId);
+        if (!key) return;
+        if (this.page.id === 'UI07') this.screen.image('', key, '');
+        else this.screen.image('Backdrop/Artwork', key, '', () => this.refit());
+    }
+
+    private route(id: PageId, key?: string, mode?: ModeId | LevelMode): Route {
+        if (id === 'UI05' || id === 'UI07' || id === 'UI16') {
+            const level = this.config.levelIndex.get(key);
+            return { id, key, mode: level?.mode };
+        }
+        return { id, key, mode: mode === 'campaign' ? 'MAIN' : mode === 'dark' ? 'DARK' : mode };
+    }
+
+    go(id: PageId, key?: string, mode?: ModeId | LevelMode): void {
+        if (this.savePending || (id === 'UI05' && !this.progress.isUnlocked(key, mode))) return;
+        this.pages.push(this.route(id, key, mode));
         this.render();
     }
-    replace(id: PageId, key?: string, levelMode?: LevelMode): void {
-        this.pages[this.pages.length - 1] = { id, key, levelMode };
+    replace(id: PageId, key?: string, mode?: ModeId | LevelMode): void {
+        this.pages[this.pages.length - 1] = this.route(id, key, mode);
         this.render();
     }
     open(id: SheetId, key?: string, action?: () => void): void {
@@ -201,6 +248,7 @@ export class LabApp extends Component {
         this.render();
     }
     back(): void {
+        if (this.page.id === 'UI29') return;
         const top = this.sheets[this.sheets.length - 1];
         if (['UI05', 'UI24'].includes(this.page.id) && top?.id === 'UI23') { this.close(); return; }
         // Settings and help can sit above a paused game.
@@ -216,17 +264,24 @@ export class LabApp extends Component {
             if (top.id === 'UI08' || top.id === 'UI09') { this.dismissOffer(); return; }
             this.close();
         } else if (this.page.id === 'UI16') this.leave();
-        else this.confirm('退出当前实验？', () => this.leave());
+        else this.confirm(this.session?.level ? '退出当前实验？' : '离开自由实验？', () => this.leave());
     }
 
-    startLevel(levelId: string, snapshot?: Snapshot, mode: LevelMode = snapshot?.levelMode ?? this.page.levelMode ?? 'campaign'): void {
+    startLevel(levelId: string, snapshot?: Snapshot, mode?: ModeId | LevelMode, replaceActive = false): void {
+        if (this.savePending) return;
         if (!this.progress.isUnlocked(levelId, mode)) return;
+        const active = this.progress.profile.active;
+        if (active && active.sessionId !== snapshot?.sessionId && !replaceActive) {
+            this.confirm('重新开始实验？', () => this.startLevel(levelId, snapshot, mode, true));
+            return;
+        }
         try {
-            this.session = new Game(this.config, levelId, snapshot?.sessionId ?? this.sessionId(), snapshot);
-            this.session.data.levelMode = mode;
+            this.session = snapshot ? this.progress.restore(snapshot) : this.progress.newGame(levelId, this.sessionId());
+            this.replacingSession = replaceActive ? active?.sessionId : undefined;
             this.sheets = [];
             this.discoveryCount = 0;
             this.discovery = [];
+            this.victory = null;
             this.guideKey = '';
             this.restoredError = '';
             this.feedback = '';
@@ -234,23 +289,25 @@ export class LabApp extends Component {
             this.replace('UI07', levelId);
             this.finishOperation();
             const guide = this.guideFor(levelId);
-            if (!snapshot && guide && this.settings.tutorialEnabled && !this.progress.profile.tutorialFlags[guide]) {
+            if (!snapshot && !this.savePending && guide && this.settings.tutorialEnabled && !this.progress.profile.tutorialFlags[guide]) {
                 this.guideKey = guide;
                 this.open('UI06', guide);
             }
         } catch (error) {
             console.error(error);
-            this.error('无法准备此关卡，请重新加载。', () => this.startLevel(levelId, snapshot, mode));
+            this.error('无法准备此关卡，请重新加载。', () => {
+                this.pages.pop();
+                this.startLevel(levelId, snapshot, mode, replaceActive);
+            });
         }
     }
 
     beginLevel(levelId: string): void {
-        if (this.progress.profile.active) this.confirm('重新开始实验？', () => this.startLevel(levelId));
-        else this.startLevel(levelId);
+        this.startLevel(levelId, undefined, this.page.mode);
     }
 
     guideFor(levelId: string): string {
-        return ({ LEVEL_001: 'triple', LEVEL_005: 'recipe', LEVEL_027: 'hidden' })[levelId] ?? '';
+        return ({ LEVEL_001: 'triple', LEVEL_005: 'recipe' })[levelId] ?? '';
     }
 
     markGuide(result: 'done' | 'skipped'): void {
@@ -262,39 +319,55 @@ export class LabApp extends Component {
         } catch { this.notify('引导记录保存失败'); }
     }
 
-    lab(focus: string[] = []): void {
-        this.session = new Game(this.config, null, this.sessionId());
+    lab(dishId = ''): void {
+        this.session = this.progress.newGame(null, this.sessionId());
         this.labCategory = '';
         this.labSearch = '';
         this.labScroll = 0;
-        this.labFocus = new Set(focus);
+        this.labDish = dishId;
+        this.labFocus = new Set();
         this.discoveryCount = 0;
         this.feedback = '';
         this.craftFeedback = null;
         this.guideKey = '';
-        this.go('UI14');
+        this.go('UI14', dishId, 'LAB');
     }
 
     restart(): void {
-        const id = this.session?.level?.levelId ?? this.progress.profile.active?.levelId;
-        if (id) this.startLevel(id, undefined, this.session?.data.levelMode ?? this.progress.profile.active?.levelMode);
+        const game = this.page.result?.game ?? this.session;
+        const id = game?.level?.levelId ?? this.progress.profile.active?.levelId;
+        if (id) this.startLevel(id, undefined, game?.data.mode ?? this.progress.profile.active?.mode, true);
+    }
+
+    openRouteFromResult(routeId: string): void {
+        const route = this.config.routes.get(routeId);
+        if (!route || !this.progress.routeUnlocked(route)) return;
+        this.localChapter = this.config.orderedCuisines.findIndex(cuisine => cuisine.id === route.cuisineId);
+        this.session = null;
+        this.sheets = [];
+        this.pages = [{ id: 'UI02' }, { id: 'UI04', mode: 'LOCAL' }, { id: 'UI04', mode: 'LOCAL', key: routeId }];
+        this.render();
     }
 
     leave(): void {
-        if (this.session?.level && this.session.open) {
+        if (this.session?.level && this.progress.profile.active?.sessionId === this.session.data.sessionId) {
             try { this.progress.update(profile => { profile.active = null; }); }
             catch { this.notify('无法清除本局记录，请重试'); return; }
         }
-        const level = this.session?.level;
-        const list: PageId = this.session?.data.levelMode === 'dark' ? 'UI25' : 'UI04';
-        if (level) this.chapter = Math.floor(this.config.levels.indexOf(level) / 12);
+        const level = (this.page.result?.game ?? this.session)?.level;
+        const list: PageId = level?.mode === 'DARK' ? 'UI25' : 'UI04';
+        if (level?.mode === 'MAIN') this.chapter = level.cuisineId ?
+            this.config.orderedCuisines.findIndex(row => row.id === level.cuisineId) : this.config.cuisines.size;
         this.session = null;
         this.sheets = [];
         this.discovery = [];
         this.guideKey = '';
-        this.pages.pop();
-        if (this.page.id === 'UI24') this.pages.pop();
-        if (level && this.page.id !== list) this.pages.push({ id: list });
+        if (this.pages.length > 1) this.pages.pop();
+        if (this.page.id === 'UI24' && this.pages.length > 1) this.pages.pop();
+        if (level && (this.page.id !== list || (level.mode === 'LOCAL' && this.page.key !== level.routeId))) {
+            if (level.mode === 'LOCAL' && this.page.id !== 'UI04') this.pages.push({ id: 'UI04', mode: 'LOCAL' });
+            this.pages.push({ id: list, key: level.routeId ?? undefined, mode: level.mode });
+        }
         this.render();
     }
 
@@ -312,13 +385,13 @@ export class LabApp extends Component {
         if (!g) return;
         this.sheets = [];
         const events = [...g.events];
-        g.events.length = 0;
-        let recipes: string[];
+        let result: CommitResult;
         try {
-            recipes = this.progress.commit(g);
+            result = this.progress.commit(g, this.replacingSession);
             this.savePending = false;
+            this.replacingSession = undefined;
+            g.events.length = 0;
         } catch {
-            g.events.push(...events);
             this.savePending = true;
             this.error('本地记录暂未保存。请重试保存本次实验。', () => {
                 this.pages.pop();
@@ -326,6 +399,8 @@ export class LabApp extends Component {
             });
             return;
         }
+        const recipes = result.discoveries.map(id => this.config.recipesByDish.get(id).recipeId);
+        if (g.data.state === 'WIN') this.victory = result;
         this.discoveryCount += recipes.length;
         const craft = events.find(event => event.type === 'CraftResolved');
         this.animateItem = (craft ?? events.find(event => event.type === 'ItemCollected'))?.items?.[0]?.instanceId ?? '';
@@ -355,7 +430,12 @@ export class LabApp extends Component {
     }
 
     private showOutcome(): void {
-        if (this.session.data.state === 'WIN') this.replace('UI16', this.session.level.levelId);
+        if (this.session.data.state === 'WIN') {
+            const route = this.route('UI16', this.session.level.levelId);
+            route.result = { game: this.session, victory: this.victory, discoveryCount: this.discoveryCount };
+            this.pages[this.pages.length - 1] = route;
+            this.render();
+        }
         else if (this.session.data.state === 'FAIL') this.open('UI17');
         else this.render();
     }
@@ -375,35 +455,49 @@ export class LabApp extends Component {
             return;
         }
         this.session.cancelOffer();
-        this.persist();
-        this.close();
+        this.finishOperation();
     }
 
     resumeSnapshot(s: Snapshot): void {
-        if (!this.restoredError) this.startLevel(s.levelId, s);
+        if (s && !this.restoredError) this.startLevel(s.levelId, s, s.mode);
     }
 
     discardActive(): void {
         try {
-            this.progress.update(profile => { profile.active = null; });
+            this.progress.update(profile => { profile.active = null; profile.legacyActive = false; });
             this.restoredError = '';
-            this.home();
+            this.back();
         } catch { this.notify('实验记录无法清除'); }
     }
 
-    hidden(recipe: Recipe): boolean { return recipe.isHidden && !this.progress.discovered(recipe.recipeId); }
+    hidden(recipe: Recipe): boolean {
+        return (recipe.isHidden || this.config.journalsByDish.has(recipe.outputDishId)) &&
+            !this.progress.discovered(recipe.recipeId);
+    }
+
+    unknownArt(dishId: string): string {
+        return this.config.artKey(this.config.journalsByDish.get(dishId)?.unknownArtId, 'unknown');
+    }
+
+    reveal(journalId: string, layer: 1 | 2): void {
+        try {
+            this.progress.reveal(journalId, layer);
+            this.render();
+        } catch {
+            this.error('线索暂未保存。请重试。', () => {
+                this.pages.pop();
+                this.reveal(journalId, layer);
+            });
+        }
+    }
 
     levelTitle(level: Level): string {
-        const targets = this.config.objectives.get(level.levelId).map(goal =>
-            this.config.recipes.get(this.config.items.get(goal.targetId)?.recipeId));
-        const unknown = targets.find(recipe => recipe && this.hidden(recipe));
-        return unknown ? '未知' + categories[unknown.category] + '订单' : level.name;
+        return level.name;
     }
 
     objective(goal: Objective): string {
         const target = this.config.items.get(goal.targetId);
-        const recipe = this.config.recipes.get(target?.recipeId);
-        const name = recipe && this.hidden(recipe) ? '未知' + categories[recipe.category] : target?.name;
+        const name = target?.name;
         switch (goal.type) {
         case 'STATE_GOAL': return '使食材变为' + this.config.states.get(goal.targetId).name;
         case 'CLEAR_BOARD': return '清空棋盘';
@@ -462,15 +556,16 @@ export class LabApp extends Component {
     }
 
     private persist(): void {
-        if (!this.session) return;
-        try { this.progress.commit(this.session); }
-        catch { this.notify('本地实验记录未能保存'); }
+        if (!this.session?.open || this.savePending) return;
+        this.finishOperation();
     }
     private hide(): void {
         this.frozen = true;
         this.music.pause();
-        this.persist();
-        if (this.session?.open && !this.sheets.length && ['UI07', 'UI14'].includes(this.page.id)) this.open('UI15');
+        if (!this.sheets.length && ['UI07', 'UI14'].includes(this.page.id)) {
+            this.persist();
+            if (this.session?.open && !this.savePending) this.open('UI15');
+        }
     }
     private show(): void {
         this.frozen = false;

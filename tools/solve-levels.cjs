@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { Config, TABLES } = require('../temp/domain/Config');
+const { Config, LEGACY_TABLES } = require('../temp/domain/Config');
 const { Game } = require('../temp/domain/Game');
-const config = new Config(Object.fromEntries(TABLES.map(name => [name,
-    JSON.parse(fs.readFileSync('assets/resources/config/' + name + '.json', 'utf8'))])));
+const config = new Config(Object.fromEntries(LEGACY_TABLES.map(name => [name,
+    JSON.parse(fs.readFileSync('assets/resources/config/' + name + '.json', 'utf8'))])), true);
 
 // Search the released prototype levels without the workbook witness or temporary rescue stocks.
 function solve(level) {

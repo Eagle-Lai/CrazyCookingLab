@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { Config, TABLES } = require('../temp/domain/Config');
+const { Config, LEGACY_TABLES } = require('../temp/domain/Config');
 const { Recipes } = require('../temp/domain/Recipes');
-const config = new Config(Object.fromEntries(TABLES.map(name => [name,
-    JSON.parse(fs.readFileSync('assets/resources/config/' + name + '.json', 'utf8'))])));
+const config = new Config(Object.fromEntries(LEGACY_TABLES.map(name => [name,
+    JSON.parse(fs.readFileSync('assets/resources/config/' + name + '.json', 'utf8'))])), true);
 const recipes = new Recipes(config);
 const base = Array.from(config.items.values()).filter(item => item.enabled !== false && item.itemType === 'INGREDIENT');
 const pairs = new Set(config.interactions.map(row => [row.sourceId, row.targetId].sort().join('+')));

@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from validate import validate
@@ -19,6 +20,7 @@ OUTPUTS = {
     "qa": ROOT / "json" / "QA",
     "doc": ROOT / "json" / "DOC",
 }
+CULTURE_INDEX = ROOT.parent.parent / "assets" / "scripts" / "ui" / "CultureSources.ts"
 JSON_FIELDS = {
     "Overview": {"actual", "target"},
     "GlobalSetting": {"value"},
@@ -288,6 +290,21 @@ def run(args):
                     staging.replace(target)
                 filename = f'{table["output"]}.json'
                 write_rows(OUTPUTS[table["group"]] / filename, exported[table["name"]])
+        culture = []
+        culture_name = next(table["name"] for table in tables if table["output"] == "CultureSource")
+        for row in exported[culture_name]:
+            url = urlsplit(row["url"])
+            if url.scheme not in {"http", "https"} or not url.hostname or url.username or url.password:
+                raise ValueError(f"禁止外部来源地址 {row['id']}")
+            culture.append([row["id"], {"title": row["title"], "uri": row["url"]}])
+        content = ("// Generated from Luban CultureSource by config/luban/export.py.\n"
+                   "export const cultureSources = new Map<string, { title: string; uri: string }>(" +
+                   json.dumps(culture, ensure_ascii=False, indent=4) + ");\n")
+        if args.check:
+            if CULTURE_INDEX.read_text(encoding="utf-8") != content:
+                raise ValueError("客户端文化来源白名单与 Luban 不一致")
+        else:
+            CULTURE_INDEX.write_text(content, encoding="utf-8")
         print(f"Verified {len(exported)} tables, {sum(map(len, exported.values()))} records")
 
 

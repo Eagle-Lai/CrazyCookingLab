@@ -3,6 +3,7 @@ import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
 import { palette } from './Kit';
+import { ingredients } from './Cookbook';
 
 const states: Record<string, [string, string]> = {
     FROZEN: ['冰封', '#CDECF4'],
@@ -34,7 +35,7 @@ export function tile(
     card.root.name = (state ? 'UI12 ' + state[0] + ' ' : 'FoodTile ') + item.instanceId;
     card.tint('', options.selected ? palette.gold : options.dim ? '#CDBE9F' : (state?.[1] ?? palette.paper));
     const cfg = app.config.item(item.configId);
-    card.image('Artwork', cfg.iconKey, cfg.itemType === 'DISH' ? 'plate' : 'ingredient');
+    card.image('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
     card.text('Name', cfg.name);
     if (state) {
         const badge = app.kit.mount('UI12', card.at('Status'));
@@ -75,13 +76,17 @@ export function renderGame(app: LabApp): void {
             highlight.add(item.instanceId);
     }
     v.button('Back', () => app.back());
-    v.button('Menu', () => (lab ? app.go('UI22') : app.open('UI15')));
-    v.text('Title', lab ? '自由实验' : '第 ' + g.level.sortIndex + ' 关');
-    v.text('Subtitle', lab ? '独立实验槽' : app.levelTitle(g.level));
+    v.button('Menu', () => (lab ? app.go('UI22', app.labDish ? 'lab' : undefined) : app.open('UI15')));
+    const route = app.config.routes.get(g.level?.routeId);
+    const trial = app.config.recipesByDish.get(app.labDish);
+    v.text('Title', lab ? '自由实验' : route ? '委托 · 第 ' + g.level.position + ' 桌' :
+        g.level.mode === 'DARK' ? '黑暗挑战' : '第 ' + g.level.position + ' 关');
+    v.text('Subtitle', lab ? trial ? (app.hidden(trial) ? '寻艺盖碗 · 点右上查看线索' : trial.name + ' · 点右上看备料') :
+        '基础备料全年可取' : app.levelTitle(g.level));
     if (lab) labBoard(app);
     else levelBoard(app, highlight);
     const candidates = g.candidates(),
-        pairs = g.pairs(),
+        pairs = g.pairs().filter(row => row.config.actionType !== 'HINT'),
         offer = candidates.length ? () => app.offer() : undefined;
     v.show('Offer', !pairs.length);
     v.show('OfferWithPair', !!pairs.length);
@@ -90,7 +95,8 @@ export function renderGame(app: LabApp): void {
     v.button(
         'Offer',
         offer,
-        candidates.length ? '发现 ' + candidates.length + ' 个可合成配方  ›' : '暂无可合成配方',
+        candidates.length ? g.level?.levelId === 'LEVEL_001' && !g.data.discoveries.length ?
+            '留青椒和肉片 · 确认做菜  ›' : '发现 ' + candidates.length + ' 个可合成配方  ›' : '暂无可合成配方',
         tone,
     );
     v.button('OfferWithPair', offer, candidates.length ? candidates.length + ' 个配方' : '暂无配方', tone);
@@ -159,12 +165,19 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             Number.isFinite(g.secondsLeft) ? Math.ceil(g.secondsLeft) + ' 秒' : '不限时',
         ].join('  ·  '),
     );
-    const list = v.list('Orders/Goals', g.objectives.length * 24);
+    kit.tap(v.at('Orders/Heading'), () => app.go('UI22', 'order'));
+    v.text('Orders/Heading', '食单  ›');
+    const list = v.list('Orders/Goals', (g.objectives.length + Number(!!g.eventGoal)) * 24);
     g.objectives.forEach((goal, i) => {
         const row = kit.mount('GoalLine', list.content, 0, i * 24);
         row.text('Name', app.objective(goal));
         row.text('Count', Math.min(goal.count, g.data.progress[goal.objectiveId]) + '/' + goal.count);
     });
+    if (g.eventGoal) {
+        const row = kit.mount('GoalLine', list.content, 0, g.objectives.length * 24);
+        row.text('Name', '完成三同');
+        row.text('Count', g.data.matchCount + '/' + g.eventGoal.groups + ' 组');
+    }
     const station = g.rules.stationMechanisms.find((s) => g.rules.stationTargets(s).length),
         section = g.mechanism('SECTION_GATE');
     v.show('BoardHint', !station && !section);
@@ -238,7 +251,9 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         started = 0,
         revision = 0,
         moved = false,
-        pointer = -1;
+        pointer = -1,
+        invalid = false,
+        hovered: Item | undefined;
     let origin = new Vec2();
     const hit = (e: EventTouch) => {
         const point = e.getLocation();
@@ -249,8 +264,13 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
     const colors = new Map<Node, Color>();
     const append = (e: EventTouch) => {
         const entry = hit(e);
-        if (!entry || path.includes(entry) || path.length >= g.config.number('maxRecipeInputs')) return;
-        if (path.length && !g.available(entry.item)) return;
+        if (!entry || entry.item === hovered) return;
+        hovered = entry.item;
+        if (path.includes(entry) || path.length >= g.config.number('maxRecipeInputs') ||
+            (path.length && !g.available(entry.item))) {
+            invalid = true;
+            return;
+        }
         path.push(entry);
         const sprite = entry.node.getComponent(Sprite);
         colors.set(entry.node, sprite.color.clone());
@@ -261,6 +281,7 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         colors.clear();
         path = [];
         pointer = -1;
+        hovered = undefined;
     };
     host.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
         if (pointer !== -1) return;
@@ -269,6 +290,7 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         started = Date.now();
         revision = g.data.revision;
         moved = false;
+        invalid = false;
         append(e);
     });
     host.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
@@ -295,13 +317,13 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         }
         if (!g.config.enabled('prepSwipeEnabled')) return;
         const ids = chosen.map((entry) => entry.item.instanceId);
-        if (!g.collectStroke(ids, revision)) {
+        if (invalid || app.frozen || app.savePending || !g.collectStroke(ids, revision)) {
             app.notify('连划相邻的表层食材，凑成三同或一份可确认的配方');
             return;
         }
         app.finishOperation();
         if (
-            g.open &&
+            g.open && !app.savePending &&
             !app.sheets.length &&
             g.candidates().some((row) => ids.every((id) => row.instanceIds.includes(id)))
         ) {
@@ -316,9 +338,11 @@ function labBoard(app: LabApp): void {
         app.labScroll = 0;
         app.render();
     });
-    const all = Array.from(config.items.values()).filter(
-        (i) => i.itemType === 'INGREDIENT' && i.enabled !== false,
-    );
+    const recipe = config.recipesByDish.get(app.labDish);
+    const journal = config.journalsByDish.get(app.labDish);
+    app.labFocus = new Set(recipe && (!app.hidden(recipe) || (journal && app.progress.hint(journal.id) === 2)) ?
+        ingredients(config, recipe).baseIds : []);
+    const all = config.baseIngredients;
     const filters = ['', ...Array.from(new Set(all.map((i) => i.category)))],
         tabs = v.list('Filters', filters.length * 70, true);
     filters.forEach((cat, i) =>
@@ -371,7 +395,7 @@ function labBoard(app: LabApp): void {
                 65,
                 65,
                 () => app.operate(() => g.addIngredient(cfg.id)),
-                () => app.notify(cfg.name + ' · ' + (ingredientCats[cfg.category] ?? cfg.category)),
+                () => app.notify(cfg.inspectText ?? cfg.name, 3),
                 { selected: app.labFocus.has(cfg.id) },
             );
         },

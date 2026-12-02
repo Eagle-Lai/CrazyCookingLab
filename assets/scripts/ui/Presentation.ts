@@ -9,7 +9,7 @@ export function drawFeedback(app: LabApp): void {
     view.show('Message', !!recipe);
     view.show('Toast', !recipe);
     if (recipe) {
-        view.image('Artwork', app.config.item(recipe.outputDishId).iconKey);
+        view.image('Artwork', app.config.itemArt(recipe.outputDishId), app.config.item(recipe.outputDishId).iconKey);
         view.text('Message', recipe.name + ' · +' + event.amount + ' 分 · 腾出 ' + event.released + ' 格');
     } else view.text('Toast', app.feedback);
 }

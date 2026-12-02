@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const root = 'output/八大菜系_明亮日光美术资源_V1.1';
 const read = name => JSON.parse(fs.readFileSync(name, 'utf8'));
-const art = read('assets/resources/config/Art.json');
+const art = new Map(read('assets/resources/config/Art.json').map(row => [row.artId, row]));
 const sources = read('config/luban/json/DOC/ArtSource.json');
 function* files(dir) {
     for(const entry of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -23,6 +23,7 @@ function location(key) {
 function frame(file){
     const meta=read(file+'.meta');
     assert.ok(meta.imported && Object.values(meta.subMetas).some(m=>m.importer==='sprite-frame' && m.name==='spriteFrame'),file);
+    return Object.values(meta.subMetas).find(m=>m.importer==='sprite-frame').userData;
 }
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const imported = new Map();
@@ -40,7 +41,7 @@ for(const a of sources){
     assert.equal(sha(data),a.sha256,a.sourcePath);
     assert.ok(!paths.has(a.sourcePath),a.sourcePath);
     paths.add(a.sourcePath);
-    const record=art.find(r=>r.artId===a.artId);
+    const record=art.get(a.artId);
     const loc=location(record.plannedKey);
     assert.equal(record.bundle,loc.bundle);
     assert.equal(record.loadKey,loc.loadKey);
@@ -50,11 +51,20 @@ for(const a of sources){
         assert.ok(!fs.existsSync(a.targetPath),a.targetPath+' 已落盘，须重新核对导入');
         assert.ok(!imported.has(a.sha256),'已存在相同源文件 '+imported.get(a.sha256));
     }else{
-        assert.ok(record.liveKey);
+        assert.equal(record.liveKey,record.plannedKey);
         const live=location(record.liveKey);
         assert.equal(live.file,a.targetPath);
         assert.ok(fs.existsSync(live.file),live.file);
-        frame(live.file);
+        const target = fs.readFileSync(live.file);
+        assert.ok(target.length < data.length,live.file);
+        assert.ok(target.subarray(0,8).equals(data.subarray(0,8)),live.file);
+        const width = target.readUInt32BE(16), height = target.readUInt32BE(20);
+        assert.ok(width > 0 && height > 0 && Math.abs(width / height - a.width / a.height) < .01,live.file);
+        assert.equal(target[25],3,live.file + ' should be an indexed PNG');
+        if (a.colorMode === 'RGBA') assert.ok(target.includes(Buffer.from('tRNS')),live.file + ' lost its alpha channel');
+        const sprite=frame(live.file);
+        assert.deepEqual([sprite.rawWidth,sprite.rawHeight],[width,height],live.file);
+        assert.match(a.loadTest,/Web Mobile SpriteFrame 实测通过/u);
     }
     count[category]=(count[category]||0)+1;
 }
@@ -67,5 +77,5 @@ for(const bundle of ['food-art','dish-art']){
 }
 const keys=new Set(['Ingredient','Dish','Tool'].flatMap(name=>read('assets/resources/config/'+name+'.json').map(row=>row.iconKey)));
 for(const key of keys) frame(location(key).file);
-console.log(`${sources.length} PNG source hashes, dimensions, dual mappings and ${keys.size} distinct current spriteFrame metadata paths passed. ${sources.filter(r=>r.importStatus==='待导入').length} masters pending import.`);
+console.log(`${sources.length} source hashes, PNG renditions, live keys and imported SpriteFrames; ${keys.size} legacy keys checked.`);
 

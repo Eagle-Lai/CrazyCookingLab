@@ -21,6 +21,7 @@ import {
     Vec2,
     Vec3,
 } from 'cc';
+import type { Art } from '../domain/Config';
 
 export const palette = {
     paper: '#FFF9ED',
@@ -58,14 +59,16 @@ export class View {
     bar(path: string, fraction: number): void {
         this.at(path + '/Fill').setScale(Math.max(0, Math.min(1, fraction)), 1, 1);
     }
-    image(path: string, key: string, fallback = 'plate'): void {
+    image(path: string, key: string, fallback = 'plate', applied?: () => void): void {
         const target = this.at(path).getComponent(Sprite);
         const old = this.kit.imageRequests.get(target) ?? 0;
         this.kit.imageRequests.set(target, old + 1);
         void this.kit.frame(key).then(async (frame) => {
             if (!frame && fallback !== key) frame = await this.kit.frame(fallback);
-            if (frame && isValid(target, true) && this.kit.imageRequests.get(target) === old + 1)
+            if (frame && isValid(target, true) && this.kit.imageRequests.get(target) === old + 1) {
                 target.spriteFrame = frame;
+                applied?.();
+            }
         });
     }
     button(path: string, action?: () => void, caption?: string, tone?: string): void {
@@ -148,6 +151,8 @@ export class Kit {
     private readonly pooled = new Set<Node>();
     private readonly bundles = new Map<string, Promise<AssetManager.Bundle>>();
     private readonly sprites = new Map<string, Promise<SpriteFrame | null>>();
+    private readonly art = new Map<string, Art>();
+    private readonly failed = new Set<string>();
     constructor(root: Node, initial: Prefab[]) {
         this.root = root;
         initial.forEach((p) => this.prefabs.set(p.name, p));
@@ -164,6 +169,11 @@ export class Kit {
             resources.loadDir('prefabs', Prefab, (error, list) => (error ? reject(error) : resolve(list))),
         );
         all.forEach((asset) => this.prefabs.set(asset.name, asset));
+        const screens = Array.from({ length: 30 }, (_, i) => 'UI' + String(i + 1).padStart(2, '0'));
+        const items = ['FoodTile', 'ChapterTab', 'DarkLevelCard', 'FactRow', 'FilterTab', 'GoalLine', 'HelpRow',
+            'LevelCard', 'Navigation', 'OfferRow', 'OrderRow', 'PairChoice', 'RecipeCard', 'SlotRow', 'ToolRow', 'TraySlot'];
+        for (const name of [...screens, ...items])
+            if (!this.prefabs.has(name)) throw new Error('缺少必需的 Prefab ' + name);
     }
     mount(name: string, parent = this.root, x?: number, y?: number): View {
         const asset = this.prefabs.get(name);
@@ -178,6 +188,9 @@ export class Kit {
     release(node: Node): void {
         if (this.pooled.delete(node)) {
             Tween.stopAllByTarget(node);
+            const artwork = node.getChildByName('Artwork').getComponent(Sprite);
+            artwork.spriteFrame = null;
+            this.imageRequests.set(artwork, (this.imageRequests.get(artwork) ?? 0) + 1);
             for (const e of [
                 Node.EventType.TOUCH_START,
                 Node.EventType.TOUCH_END,
@@ -232,26 +245,45 @@ export class Kit {
             .start();
     }
     frame(key: string): Promise<SpriteFrame | null> {
+        if (!key) return Promise.resolve(null);
         if (!this.sprites.has(key)) {
             const [group, name] = key.split('/');
-            const bundleName = group === 'food' ? 'food-art' : group === 'dish' ? 'dish-art' : '';
-            const target = bundleName ? name : 'art/' + key;
-            const asset = (bundleName ? this.bundle(bundleName) : Promise.resolve(resources))
+            const row = this.art.get(key);
+            const bundleName = row?.bundle ?? (group === 'food' ? 'food-art' : group === 'dish' ? 'dish-art' : 'resources');
+            const target = row?.loadKey ?? (bundleName === 'resources' ? 'art/' + key : name) + '/spriteFrame';
+            const asset = (bundleName === 'resources' ? Promise.resolve(resources) : this.bundle(bundleName))
                 .then(
                     (bundle) =>
                         new Promise<SpriteFrame>((resolve, reject) => {
-                            bundle.load(target + '/spriteFrame', SpriteFrame, (error, frame) =>
+                            bundle.load(target, SpriteFrame, (error, frame) =>
                                 error ? reject(error) : resolve(frame),
                             );
                         }),
                 )
-                .catch(() => {
+                .catch(error => {
                     this.sprites.delete(key);
+                    if (row && !this.failed.has(key)) {
+                        this.failed.add(key);
+                        console.warn('美术资源加载失败', row.artId, row.bundle, row.loadKey, error);
+                    }
                     return null;
                 });
             this.sprites.set(key, asset);
         }
         return this.sprites.get(key);
+    }
+    setArt(rows: ReadonlyMap<string, Art>): void {
+        this.art.clear();
+        for (const row of rows.values()) if (row.liveKey) this.art.set(row.liveKey, row);
+    }
+    contrast(): void {
+        for (const label of this.root.getComponentsInChildren(Label)) {
+            const { r, g, b } = label.color;
+            label.color = (r + g + b) / 3 < 160 ? new Color(25, 19, 13) : Color.WHITE;
+            label.enableOutline = true;
+            label.outlineColor = (r + g + b) / 3 < 160 ? new Color(255, 250, 231) : new Color(50, 28, 15);
+            label.outlineWidth = 1;
+        }
     }
     private bundle(name: string): Promise<AssetManager.Bundle> {
         if (!this.bundles.has(name))

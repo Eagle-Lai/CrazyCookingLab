@@ -25,8 +25,8 @@ pwsh -File tools/check.ps1 -FullCoverage
 
 - `Dish.recipeId` 对应三个 Recipe 表中的唯一配方。`RecipeInput(recipeId,slotIndex)` 指向同一个物品身份，每槽消耗一个不同实例。制成备料用 Dish 表示，可继续作输入。
 - 正式册以 `MenuCard.dishId` 计数。菜卡的中文档次、发现方式与料理类别独立。`LevelObjective` 引用委托要做的菜。`Level.rewardJournalId` 引用领图手记，`Journal.dishId` 引用亲手发现的成品。
-- `ArtSource.sourcePath` 相对于 `output/八大菜系_明亮日光美术资源_V1.1`。`Art.plannedKey` 是预定 Kit 输入，`loadKey` 是包内加载地址。`liveKey` 留空表示母稿尚未上线。运行时物品牌上的 `iconKey` 是已验过的旧图或通用占位。
-- 程序当前主动列举 19 张基础表。另 9 张 RUN 表可由 Creator 加载，模式、收藏、首过奖励、素材切换等消费端按 Integration 接入。QA/DOC 放在工程非运行时目录。
+- `ArtSource.sourcePath` 相对于 `output/八大菜系_明亮日光美术资源_V1.1`。运行图用 `tools/import-cuisine-art.py` 从带 SHA-256 的母稿生成。`Art.loadKey` 是包内加载地址，`liveKey` 登记通过引擎加载验证的业务键，`iconKey` 用于掉图时降级。改图后复跑 Creator 构建与逐图探针。
+- 启动主动加载 28 张 RUN 表。QA/DOC 放在运行时目录之外；导出从 `CultureSource` 同步客户端白名单，仅保留 ID、题名和 URI。
 
 ## 表清单
 

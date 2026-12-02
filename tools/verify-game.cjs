@@ -1,11 +1,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { Config, TABLES } = require('../temp/domain/Config');
+const { Config, LEGACY_TABLES } = require('../temp/domain/Config');
 const { Game } = require('../temp/domain/Game');
 
-const tables = Object.fromEntries(TABLES.map(name => [name,
+const tables = Object.fromEntries(LEGACY_TABLES.map(name => [name,
     JSON.parse(fs.readFileSync('assets/resources/config/' + name + '.json', 'utf8'))]));
-const config = new Config(tables);
+const config = new Config(tables, true);
 const qa = (name) => JSON.parse(fs.readFileSync('config/luban/json/QA/' + name + '.json', 'utf8'));
 const witness = qa('LevelWitness_关卡路径');
 let actions = 0;

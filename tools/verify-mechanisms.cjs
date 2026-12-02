@@ -1,10 +1,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { Config, TABLES } = require('../temp/domain/Config');
+const { Config, LEGACY_TABLES } = require('../temp/domain/Config');
 const { Game } = require('../temp/domain/Game');
 const { EffectQueue } = require('../temp/domain/Effects');
 
-const tables = Object.fromEntries(TABLES.map(name => [name,
+const tables = Object.fromEntries(LEGACY_TABLES.map(name => [name,
     JSON.parse(fs.readFileSync('assets/resources/config/' + name + '.json', 'utf8'))]));
 function prepare(ids, mechanisms, options = {}, alter = () => {}) {
     const levelId = 'SMOKE_EXTRA';
@@ -24,7 +24,7 @@ function prepare(ids, mechanisms, options = {}, alter = () => {}) {
         BoardInstance: [...tables.BoardInstance, ...board],
         LevelObjective: [...tables.LevelObjective, { ...tables.LevelObjective[0], levelId, objectiveId: 'EXTRA_GOAL',
             count: 999, ...options.goal }],
-    });
+    }, true);
     return new Game(config, levelId, 'fixture');
 }
 

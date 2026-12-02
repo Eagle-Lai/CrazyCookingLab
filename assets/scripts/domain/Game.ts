@@ -1,4 +1,4 @@
-import { Config, Interaction, Level, Mechanism, Objective, requireConfig } from './Config';
+import { Config, EventGoal, Interaction, Level, Mechanism, ModeId, Objective, requireConfig } from './Config';
 import { Candidate, Item, Recipes } from './Recipes';
 import { EffectQueue, executeEffect, targetEligible } from './Effects';
 import { Mechanics } from './Mechanics';
@@ -7,7 +7,7 @@ export type State = 'PREPARING' | 'PLAYER_INPUT' | 'ITEM_MOVING' | 'RESOLVING_MA
     'RECIPE_OFFER' | 'CRAFTING' | 'EFFECT_RESOLVING' | 'CHECK_RESULT' | 'WIN' | 'FAIL';
 export interface GameEvent {
     type: string; id: string; chainId: number; items?: Item[]; recipeId?: string;
-    amount?: number; effectId?: string; message?: string; released?: number;
+    dishId?: string; amount?: number; effectId?: string; message?: string; released?: number;
 }
 export interface Pair {
     id: string; sourceId: string; targetId: string; config: Interaction; revision: number;
@@ -16,7 +16,7 @@ interface Undo { instanceId: string; anchor: Item | null; }
 export type LevelMode = 'campaign' | 'dark';
 export interface Snapshot {
     configVersion: string; sessionId: string; levelId: string | null;
-    levelMode?: LevelMode;
+    mode?: ModeId; routeId?: string | null; levelMode?: LevelMode;
     board: Item[]; tray: Item[]; capacity: number; revision: number; sequence: number;
     moves: number; extraMoves: number; elapsed: number; peak: number; score: number; chainId: number;
     chainRecipes: string[]; chainClosed: boolean; effectUses: Record<string, number>;
@@ -34,6 +34,7 @@ export class Game {
     readonly recipes: Recipes;
     readonly level: Level | null;
     readonly objectives: Objective[];
+    readonly eventGoal: EventGoal | undefined;
     readonly mechanisms: Mechanism[];
     readonly rules: Mechanics;
     readonly events: GameEvent[] = [];
@@ -41,9 +42,12 @@ export class Game {
     private candidatesAt = -1;
     private cachedCandidates: Candidate[] = [];
 
-    constructor(readonly config: Config, levelId: string | null, sessionId: string, snapshot?: Snapshot) {
-        this.level = levelId ? config.levels.find(level => level.levelId === levelId) : null;
+    constructor(readonly config: Config, levelId: string | null, sessionId: string, snapshot?: Snapshot,
+        private readonly wasDiscovered: (dishId: string) => boolean = () => false) {
+        const level = config.levelIndex.get(levelId);
+        this.level = level && config.levels.includes(level) ? level : null;
         requireConfig(!levelId || this.level, '关卡不可用 ' + levelId);
+        this.eventGoal = config.eventGoals.get(levelId);
         this.mechanisms = (this.level?.mechanismIds ?? []).map(id => config.mechanisms.get(id));
         this.rules = new Mechanics(this);
         this.objectives = this.rules.objectives(config.objectives.get(levelId) ?? []);
@@ -51,6 +55,7 @@ export class Game {
         this.queue = new EffectQueue(this);
         this.data = {
             configVersion: config.version, sessionId, levelId,
+            mode: this.level?.mode ?? (this.level ? undefined : 'LAB'), routeId: this.level?.routeId ?? null,
             board: (config.seeds.get(levelId) ?? []).map(item => ({ ...copy(item), removed: false, sequence: 0 })),
             tray: [], capacity: this.level?.trayCapacity ?? config.number('trayCapacity'), revision: 0, sequence: 0,
             moves: 0, extraMoves: 0, elapsed: 0, peak: 0, score: 0, chainId: 0, chainRecipes: [], chainClosed: false,
@@ -62,7 +67,8 @@ export class Game {
             this.level ? (this.level.toolStocks[tool.toolId] ?? tool.initialStock) : 0;
         for (const goal of this.objectives) this.data.progress[goal.objectiveId] = 0;
         if (snapshot) {
-            const migrated = { turns: snapshot.moves, matchCount: 0, wave: 1, section: 0, mechanismUses: {}, ...snapshot };
+            const migrated = config.contentVersion === 'V1.0' ?
+                { turns: snapshot.moves, matchCount: 0, wave: 1, section: 0, mechanismUses: {}, ...snapshot } : snapshot;
             this.validateSnapshot(migrated);
             this.data = copy(migrated);
         } else {
@@ -77,17 +83,29 @@ export class Game {
         requireConfig(s.configVersion === this.config.version && s.levelId === this.data.levelId &&
             s.sessionId === this.data.sessionId && typeof s.sessionId === 'string' && s.sessionId &&
             ['PLAYER_INPUT', 'RECIPE_OFFER', 'WIN', 'FAIL'].includes(s.state) &&
+            (this.config.contentVersion === 'V1.0' || (s.mode === this.data.mode && s.routeId === this.data.routeId)) &&
+            Array.isArray(s.tray) && Array.isArray(s.board) &&
             Number.isInteger(s.capacity) && s.capacity >= this.data.capacity &&
             s.capacity <= this.config.number('maxTrayCapacity') && s.tray.length <= s.capacity, '存档版本或槽位错误');
         const seeds = new Map(this.data.board.map(item => [item.instanceId, item]));
         requireConfig(s.board.length === seeds.size, '存档棋盘数量错误');
         this.config.validateBoard(s.board);
         const seen = new Set<string>();
+        const validTimer = (item: Item) => {
+            const max = Math.max(0, ...Array.from(this.config.effects.values())
+                .filter(effect => effect.effectType === 'FREEZE').map(effect => effect.params.durationTurns ?? 0));
+            const turns = item.freeze ?? 0;
+            return Number.isSafeInteger(turns) && turns >= 0 && turns <= max &&
+                (!turns || item.stateIds.includes('FROZEN')) &&
+                Number.isSafeInteger(item.guard ?? 0) && (item.guard ?? 0) >= 0;
+        };
         for (const item of s.board) {
             const seed = seeds.get(item.instanceId);
             requireConfig(seed && seed.configId === item.configId && seed.layer === item.layer &&
                 JSON.stringify(seed.blockedBy) === JSON.stringify(item.blockedBy) &&
-                typeof item.removed === 'boolean', '存档棋盘实例错误');
+                typeof item.removed === 'boolean' && validTimer(item) &&
+                (this.config.contentVersion === 'V1.0' || (seed.x === item.x && seed.y === item.y &&
+                    seed.protected === item.protected)), '存档棋盘实例错误 ' + item.instanceId);
         }
         for (const item of s.tray) {
             const existing = s.board.find(board => board.instanceId === item.instanceId);
@@ -95,7 +113,7 @@ export class Game {
             this.config.validateStates(item.stateIds);
             requireConfig(!seen.has(item.instanceId) && !item.removed && (!existing ||
                 (existing.removed && existing.configId === item.configId)) && item.sequence > 0 &&
-                item.sequence <= s.sequence, '存档槽位实例错误');
+                item.sequence <= s.sequence && validTimer(item), '存档槽位实例错误 ' + item.instanceId);
             seen.add(item.instanceId);
         }
         for (const value of [s.revision, s.sequence, s.moves, s.extraMoves, s.peak, s.score, s.chainId, s.eventNumber])
@@ -103,14 +121,23 @@ export class Game {
         requireConfig([s.turns, s.matchCount, s.wave, s.section].every(value => Number.isSafeInteger(value) && value >= 0) &&
             s.wave >= 1 && s.wave <= (this.mechanism('WAVE_SPAWN')?.params.waves ?? 1) && !!s.mechanismUses,
             '存档机制进度错误');
-        requireConfig(Number.isFinite(s.elapsed) && s.elapsed >= 0 && s.peak <= s.capacity &&
+        requireConfig(Number.isFinite(s.elapsed) && s.elapsed >= 0 && s.peak <= s.capacity && s.matchCount <= s.eventNumber &&
+            (this.config.contentVersion === 'V1.0' || s.peak >= s.tray.length) &&
+            (this.config.contentVersion === 'V1.0' || !this.level?.moveLimit ||
+                s.moves <= this.level.moveLimit + s.extraMoves) &&
+            Array.isArray(s.chainRecipes) && Array.isArray(s.discoveries) &&
+            new Set(s.discoveries).size === s.discoveries.length &&
             s.chainRecipes.every(id => this.config.recipes.has(id)) &&
             s.discoveries.every(id => this.config.recipes.has(id)), '存档链或计时错误');
         for (const goal of this.objectives) requireConfig(Number.isInteger(s.progress[goal.objectiveId]) &&
             s.progress[goal.objectiveId] >= 0, '存档订单错误');
-        for (const tool of this.config.tools.values())
+        for (const tool of this.config.tools.values()) {
+            const uses = s.toolUses[tool.toolId] ?? 0;
+            const initial = this.data.toolStocks[tool.toolId];
             requireConfig(Number.isInteger(s.toolStocks[tool.toolId]) && s.toolStocks[tool.toolId] >= 0 &&
-                (s.toolUses[tool.toolId] ?? 0) <= tool.maxUsePerLevel, '存档道具错误');
+                Number.isInteger(uses) && uses >= 0 && uses <= tool.maxUsePerLevel &&
+                (this.config.contentVersion === 'V1.0' || s.toolStocks[tool.toolId] <= initial), '存档道具错误 ' + tool.toolId);
+        }
     }
 
     get open(): boolean { return this.data.state === 'PLAYER_INPUT' || this.data.state === 'RECIPE_OFFER'; }
@@ -207,7 +234,7 @@ export class Game {
             if (Math.abs(surface[i].x - surface[i - 1].x) + Math.abs(surface[i].y - surface[i - 1].y) !== 1) return false;
         }
         // Resolve against a copy so a blocked slot, a state change, or an invalid combination never takes half a gesture.
-        const trial = new Game(this.config, this.level.levelId, this.data.sessionId, this.data);
+        const trial = new Game(this.config, this.level.levelId, this.data.sessionId, this.data, this.wasDiscovered);
         const refund = this.level.moveLimit ? this.config.number('prepSwipeMoveRefund') : 0;
         trial.data.extraMoves += refund;
         const events: GameEvent[] = [];
@@ -269,7 +296,7 @@ export class Game {
 
     addIngredient(id: string): boolean {
         if (this.level || !this.open || this.data.tray.length >= this.data.capacity ||
-            this.config.items.get(id)?.itemType !== 'INGREDIENT' || this.config.item(id).enabled === false) return false;
+            !this.config.isBase(id)) return false;
         this.begin('ITEM_MOVING');
         this.startChain();
         this.data.tray.push(this.createItem(id));
@@ -307,16 +334,18 @@ export class Game {
         this.removeTray(actual.instanceIds);
         const dish = this.createItem(recipe.outputDishId);
         const definition = this.config.item(dish.configId);
+        const first = !this.data.discoveries.includes(recipe.recipeId) && !this.wasDiscovered(dish.configId);
         const inTray = this.config.enabled('dishOccupiesSlot');
         if (inTray) this.data.tray.push(dish);
         this.data.score += definition.score ?? 0;
         if (!this.data.discoveries.includes(recipe.recipeId)) this.data.discoveries.push(recipe.recipeId);
         if (!this.data.chainRecipes.includes(recipe.recipeId)) this.data.chainRecipes.push(recipe.recipeId);
-        this.emit('CraftResolved', { recipeId: recipe.recipeId, items: [dish], amount: definition.score,
+        this.emit('CraftResolved', { recipeId: recipe.recipeId, dishId: dish.configId, items: [dish], amount: definition.score,
             released: actual.instanceIds.length - (inTray ? 1 : 0) });
         this.rules.craft(recipe.recipeId);
-        for (const id of new Set([...(definition.effectIds ?? []), ...recipe.effectIds]))
-            this.queue.enqueue(id, 'ON_CRAFT', dish.instanceId);
+        for (const id of new Set([...(definition.effectIds ?? []), ...recipe.effectIds])) {
+            if (id !== 'FX_TEA_FIRST' || first) this.queue.enqueue(id, 'ON_CRAFT', dish.instanceId);
+        }
         this.resolveQueue();
         this.settle();
         return true;
@@ -524,9 +553,17 @@ export class Game {
         }
     }
 
+    private showPairHint(): void {
+        const pair = this.pairs().find(row => row.config.actionType === 'HINT');
+        if (!pair) return;
+        this.data.pairUses[pair.id] = (this.data.pairUses[pair.id] ?? 0) + 1;
+        this.emit('PairHint', { message: pair.config.feedback });
+    }
+
     private settle(): void {
         this.data.state = 'RESOLVING_MATCH';
         this.resolveTriples();
+        if (this.config.contentVersion === 'V1.1') this.showPairHint();
         this.data.state = 'CHECK_RESULT';
         if (!this.level) {
             this.data.state = this.candidates().length ? 'RECIPE_OFFER' : 'PLAYER_INPUT';
@@ -540,6 +577,7 @@ export class Game {
             this.data.progress[goal.objectiveId] < goal.count && this.data.chainRecipes.length >= goal.count))
             this.endChain();
         if (this.objectives.every(goal => !goal.required || this.data.progress[goal.objectiveId] >= goal.count) &&
+            (!this.eventGoal || this.data.matchCount >= this.eventGoal.groups) &&
             (!this.level.requireBoardEmpty || boardEmpty)) {
             this.endChain();
             this.data.state = 'WIN';
@@ -571,7 +609,11 @@ export class Game {
         this.endChain();
         this.data.state = 'FAIL';
         this.data.failReason = outOfTime ? '实验时间已用完' : outOfMoves ? '可用步数已用完' :
-            full ? '收集槽已满，当前组合无法继续' : boardEmpty ? '棋盘已空，订单尚未完成' : '棋盘没有可选食材';
+            full ? '收集槽已满，当前组合无法继续' :
+            this.eventGoal && this.data.matchCount < this.eventGoal.groups ?
+                '还需完成 ' + (this.eventGoal.groups - this.data.matchCount) + ' 组三同。' +
+                    (this.level.levelId === 'DARK_01' ? '做糖霜蒜山前，先留一瓣蒜。' : '') :
+                boardEmpty ? '棋盘已空，订单尚未完成' : '棋盘没有可选食材';
     }
 }
 

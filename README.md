@@ -10,13 +10,13 @@ Cocos Creator 3.8.8 与 TypeScript 工程。将项目根目录导入 Creator，�
 | `assets/resources/prefabs` | screens 目录存放 30 个界面、弹层与状态预制体，items 目录存放列表与槽位预制体 |
 | `assets/scripts/ui` | 界面路由、滚动列表、弹层、棋盘表现及平台适配 |
 | `assets/scripts/domain` | 配方实例分配、会话、效果、机制、订单与存档 |
-| `assets/resources/config` | 八大菜系 V1.1 的 28 张 RUN 表，现有 Config 主动读取其中 19 张 |
-| `assets/bundles` | 按 `iconKey` 加载的食材和料理 Asset Bundle |
+| `assets/resources/config` | 客户端启动读取并校验的 28 张八大菜系 V1.1 RUN 表 |
+| `assets/bundles` | 食材和成品 Asset Bundle，按配置的生效资源键加载 |
 | `tools` | Creator 构建入口和规则、可解性、资源及预览验收 |
 
 主场景在启动、选关和局内路由之间保留 Canvas。界面通过 Cocos 原生组件和预制体生成，在 assets/resources/prefabs/screens 中双击对应的 UI01–UI30 资源即可编辑页面或弹层，在 items 中调整列表条目。点击、长按与相邻食材连划发送实例命令，显示状态来自已结算的领域会话。30 张设计图用于布局与样式参考，预览中的关名、进度、可用工具和候选料理随实际数据变化。
 
-V1.1 配置含 36 张主线食单、64 张地方委托、4 张独立黑暗挑战与自由实验。第 1 关的 8 件盘面支持先三同或先做辣椒炒肉。编辑入口为 [Luban 源表与字段索引](config/luban/README.md)。地方路线分流、手记首过领奖、独立收藏与新图切换的消费端依赖见 [接入清单](config/luban/ISSUES.md)。
+V1.1 含 36 张主线食单、16 条共 64 桌的地方委托、4 张独立黑暗挑战与自由实验。第 1 关的 8 件盘面支持先三同或先做辣椒炒肉。正式册按菜系收录 160 道菜，24 张寻艺手记分别记录成菜和工艺图。编辑入口为 [Luban 源表与字段索引](config/luban/README.md)。[客户端验收记录](output/疯狂料理研究所_八大菜系客户端实现验收_V1.1.md)记录构建、存档、资源和剩余人工验收。
 
 ## 本地验证
 
@@ -29,7 +29,7 @@ pwsh -File tools/build.ps1 -Platform web-mobile
 
 `check.ps1` 编译 TypeScript，使用项目域逻辑重放 104 个盘面，并核对素材文件和加载路径。`-FullCoverage` 增加新版候选索引与小池穷举对照，并从隔离归档重放旧版机制、道具及组合回归。源表重导出、PDF 逐行对照与 Creator 预览探针的命令见 [V1.1 验收报告](config/luban/验收报告_V1.1.md)。Web Mobile 构建目录为 `build/web-mobile`。
 
-`tools/verify-preview.cjs` 对 Creator 生成的 Web Mobile 包执行真实触控冒烟测试。它使用 Playwright。可通过 `COOKING_PLAYWRIGHT` 指定本地 Playwright 模块，通过 `COOKING_BROWSER` 指定已有的 Chromium 或 Edge 浏览器。测试使用隔离的浏览器存档，截图输出到 `temp`。
+`tools/verify-preview.cjs` 对 Creator 生成的 Web Mobile 包执行 Playwright 触控测试。`tools/verify-cuisine-preview.cjs <URL>` 逐一比较 28 张 JsonAsset、570 个生效资源键与 18 个兼容键。可通过 `COOKING_PLAYWRIGHT` 指定本地 Playwright 模块，通过 `COOKING_BROWSER` 指定已有浏览器。测试使用隔离的浏览器档案，截图及逐图证据输出到 `temp`。
 
 ## 素材
 

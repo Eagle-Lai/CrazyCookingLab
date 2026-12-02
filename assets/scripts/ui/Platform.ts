@@ -3,6 +3,7 @@ import { game, Game as EngineGame, sys, view } from 'cc';
 type MiniGame = {
     getWindowInfo?: () => { screenWidth: number; screenHeight: number; safeArea?: { top: number; bottom: number } };
     getMenuButtonBoundingClientRect?: () => { bottom: number };
+    getStorageInfoSync?: () => { keys: string[] };
     onHide?: (callback: () => void) => void;
     onShow?: (callback: () => void) => void;
     offHide?: (callback: () => void) => void;
@@ -16,7 +17,19 @@ type MiniGame = {
 const wx = (globalThis as unknown as { wx?: MiniGame }).wx;
 
 export const platform = {
-    storage: sys.localStorage,
+    storage: {
+        getItem(key: string): string | null {
+            const value = sys.localStorage.getItem(key);
+            // Creator's WeChat adapter passes through the empty string returned for absent keys.
+            if (value === '' && wx && !wx.getStorageInfoSync?.().keys.includes(key)) return null;
+            return value ?? null;
+        },
+        setItem(key: string, value: string): void { sys.localStorage.setItem(key, value); },
+    },
+    get canOpenSource(): boolean { return !wx && sys.isBrowser; },
+    openSource(uri: string): void {
+        if (this.canOpenSource && /^https?:\/\//.test(uri)) sys.openURL(uri);
+    },
     get canVibrate(): boolean { return !!wx?.vibrateShort || (typeof navigator !== 'undefined' && !!navigator.vibrate); },
     vibrate(): void {
         if (wx?.vibrateShort) wx.vibrateShort({ type: 'light', fail: () => {} });

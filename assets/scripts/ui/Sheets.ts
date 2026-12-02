@@ -4,6 +4,7 @@ import type { Candidate } from '../domain/Recipes';
 import { categories } from './Presentation';
 import { palette, View } from './Kit';
 import { pickTool, tile } from './GameView';
+import { collectionNames, trialCaptions } from './Cookbook';
 
 function inputs(app: LabApp, view: View, ids: string[], size: number): void {
     const host = view.at('Inputs'),
@@ -44,8 +45,10 @@ function offers(app: LabApp, v: View): void {
             hidden = app.hidden(recipe),
             card = app.kit.mount('OfferRow', list.content, 0, i * 64);
         card.tint('', r === selected ? palette.gold : hidden ? palette.lotus : palette.paper);
-        card.image('Artwork', hidden ? 'unknown' : config.item(recipe.outputDishId).iconKey);
-        card.text('Name', hidden ? '未知' + categories[recipe.category] : recipe.name);
+        card.image('Artwork', hidden ? app.unknownArt(recipe.outputDishId) : config.itemArt(recipe.outputDishId),
+            hidden ? 'unknown' : config.item(recipe.outputDishId).iconKey);
+        card.text('Name', hidden ? (config.journalsByDish.has(recipe.outputDishId) ? '寻艺盖碗' :
+            '未知' + categories[recipe.category]) : recipe.name);
         card.text(
             'Inputs',
             r.instanceIds
@@ -73,7 +76,7 @@ function offers(app: LabApp, v: View): void {
 }
 function interaction(app: LabApp, v: View): void {
     const { session: g, config } = app,
-        pairs = g.pairs(),
+        pairs = g.pairs().filter(row => row.config.actionType !== 'HINT'),
         selected = pairs.find((row) => row.id === app.pair) ?? pairs[0],
         list = v.list('Pairs', pairs.length * 49);
     pairs.forEach((p, i) =>
@@ -170,15 +173,18 @@ function itemDetail(app: LabApp, v: View, id: string): void {
     }
     const cfg = config.item(item.configId);
     v.text('Title', cfg.name);
-    v.image('Artwork', cfg.iconKey, cfg.itemType === 'DISH' ? 'plate' : 'ingredient');
+    v.image('Artwork', config.itemArt(cfg.id), cfg.iconKey);
     const tags = Array.from(config.itemTags.get(cfg.id) ?? []).map((id) => config.tags.get(id).name);
     const facts = item.stateIds.map((id) => {
         const s = config.states.get(id);
         return s.name + ' · ' + s.description;
     });
+    if (cfg.inspectText || cfg.visualBrief) facts.unshift(cfg.inspectText ?? cfg.visualBrief);
     if (item.locked) facts.push('锁定 · 暂不可选择');
     if (g.blocked(item)) facts.push('遮挡 · 移除上层食材后可选择');
     if (item.guard) facts.push('保鲜 · 还剩 ' + item.guard + ' 次有效点击');
+    if (item.freeze) facts.push('冰封 · 还剩 ' + item.freeze + ' 次有效取料');
+    if (item.protected) facts.push('受保护 · 部分效果无法移除');
     if (tags.length) facts.push('食材标签  ' + tags.join('、'));
     const list = v.list('Facts', facts.length * 50);
     facts.forEach((t, i) => app.kit.mount('FactRow', list.content, 0, i * 50).text('Text', t));
@@ -195,10 +201,10 @@ export function renderSheet(app: LabApp, overlay: Overlay): void {
             dish = config.item(r.outputDishId),
             dark = r.category === 'DARK';
         page.tint('Display', dark ? palette.lotus : palette.gold);
-        page.text('Category', categories[r.category] + ' · 首次收录');
+        page.text('Category', collectionNames[dish.collection] + ' · 首次收录');
         page.text('Name', dish.name);
-        page.text('Record/Score', '合成基础分   +' + dish.score);
-        page.image('Display/Artwork', dish.iconKey, dark ? 'darkPlate' : 'plate');
+        page.text('Record/Score', config.menu.get(dish.id)?.caption ?? trialCaptions[dish.id] ?? dish.visualBrief ?? dish.name);
+        page.image('Display/Artwork', config.itemArt(dish.id), dish.iconKey);
         page.button('Continue', () => app.continueDiscovery());
         return;
     }
@@ -207,20 +213,14 @@ export function renderSheet(app: LabApp, overlay: Overlay): void {
         case 'UI06': {
             const triple = id === 'triple',
                 recipe = id === 'recipe';
-            v.text('Title', triple ? '先凑三同，再拆下层' : recipe ? '确认一份料理配方' : '探索隐藏料理');
+            v.text('Title', triple ? '收料、三同与亲手做菜' : '用预装木耳做一碟木须肉');
             v.text(
                 'Description',
                 triple
-                    ? '先点上层番茄和鸡蛋露出下一层。槽里有一份番茄时，连划相邻两份番茄也能凑齐三同。'
-                    : recipe
-                      ? '留下面包、生菜和番茄制作汉堡，其他食材先凑三同腾出空位。'
-                      : '隐藏配方先显示线索。确认前可查看将要消耗的食材。',
+                    ? '可以先留鲜青椒和猪肉片，点候选手动确认做菜。也可以先消三份鲜青椒再做菜。这张食单还要完成两组三同并清盘。'
+                    : '槽里已经放好两片木耳。取肉和蛋，按候选确认木须肉。',
             );
-            const keys = triple
-                ? ['food/tomato', 'food/tomato', 'food/tomato']
-                : recipe
-                  ? ['food/bread', 'food/lettuce', 'food/tomato']
-                  : ['unknown'];
+            const keys = g.data.board.slice(0, 3).map(item => config.itemArt(item.configId));
             for (let i = 0; i < 3; i++) {
                 v.show('Ingredient' + i, !!keys[i]);
                 if (keys[i]) v.image('Ingredient' + i, keys[i]);
@@ -241,7 +241,11 @@ export function renderSheet(app: LabApp, overlay: Overlay): void {
             v.show('Confirm', !!row);
             if (row) {
                 const r = config.recipes.get(row.recipeId);
-                v.text('Hint', categories[r.category] + ' · ' + (r.hiddenHint ?? '需要进一步实验'));
+                const journal = config.journalsByDish.get(r.outputDishId);
+                const layer = journal && app.progress.hint(journal.id);
+                v.image('Artwork', app.unknownArt(r.outputDishId), 'unknown');
+                v.text('Hint', journal ? (layer === 2 ? journal.reveal : layer === 1 ? journal.clue : journal.riddle) :
+                    categories[r.category] + ' · ' + (r.hiddenHint ?? '需要进一步实验'));
                 inputs(app, v, row.instanceIds, 53);
                 v.button('Confirm', () => craft(app, row));
             }
@@ -299,6 +303,8 @@ export function renderSheet(app: LabApp, overlay: Overlay): void {
             const missing = g.objectives
                 .filter((goal) => g.data.progress[goal.objectiveId] < goal.count)
                 .map((goal) => app.objective(goal));
+            if (g.eventGoal && g.data.matchCount < g.eventGoal.groups)
+                missing.push('三同 ' + g.data.matchCount + '/' + g.eventGoal.groups + ' 组');
             v.text(
                 'Remaining',
                 missing.length ? '未完成订单  ' + missing.join('、') : '调整食材的收集顺序，再次实验。',
