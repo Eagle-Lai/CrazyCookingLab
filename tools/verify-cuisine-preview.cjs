@@ -56,15 +56,27 @@ async function run() {
                     } catch (error) { errors.push([row.artId, row.bundle, row.loadKey, error.message]); }
                 }));
             }
+            const photos = rows.filter(row => ['food-art', 'dish-art'].includes(row.bundle));
+            for (const row of photos) {
+                for (const aspect of [1.2, 2.05]) {
+                    const shot = await app.kit.photography.frame(app.kit, row.liveKey, aspect);
+                    assertFrame(shot, row.liveKey);
+                    if (shot.name !== row.liveKey || Math.abs(shot.rect.width / shot.rect.height - aspect) > .025 ||
+                        shot.rect.x < 0 || shot.rect.y < 0 || shot.rect.xMax > shot.texture.width || shot.rect.yMax > shot.texture.height)
+                        throw Error('Invalid food photo crop: ' + row.label);
+                }
+            }
             for (const key of legacy) assertFrame(await app.kit.frame(key), key);
             function assertFrame(frame, key) {
                 if (!(frame instanceof cc.SpriteFrame)) throw Error(key);
             }
-            return { tables, verified, errors, durationMs: Math.round(performance.now() - started) };
+            return { tables, verified, errors, photos: photos.length, durationMs: Math.round(performance.now() - started) };
         }, { names: Object.keys(tables), rows: tables.Art, dimensions, legacy });
         assert.deepEqual(result.tables, tables);
         assert.deepEqual(result.errors, []);
         assert.equal(result.verified.length, 570);
+        assert.equal(result.photos, tables.Ingredient.length + tables.Dish.length);
+        console.log(result.photos + ' food photographs verified at board and gallery aspect ratios.');
         const live = tables.Art.filter(row => row.liveKey).length;
         const evidence = { browser: browser.version(), url: page.url(), matchedTables: Object.keys(result.tables).length,
             live, legacy: legacy.length, bootMs, elapsedMs: result.durationMs, verified: result.verified };

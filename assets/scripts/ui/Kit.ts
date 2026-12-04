@@ -22,6 +22,7 @@ import {
     Vec3,
 } from 'cc';
 import type { Art } from '../domain/Config';
+import { FoodPhotography } from './FoodPhotography';
 
 export const palette = {
     paper: '#FFF9ED',
@@ -61,14 +62,38 @@ export class View {
     }
     image(path: string, key: string, fallback = 'plate', applied?: () => void): void {
         const target = this.at(path).getComponent(Sprite);
+        this.applyFrame(target, this.kit.frame(key), key === fallback ? '' : fallback, applied);
+    }
+    private applyFrame(target: Sprite, source: Promise<SpriteFrame | null>, fallback: string, applied?: () => void): void {
         const old = this.kit.imageRequests.get(target) ?? 0;
         this.kit.imageRequests.set(target, old + 1);
-        void this.kit.frame(key).then(async (frame) => {
-            if (!frame && fallback !== key) frame = await this.kit.frame(fallback);
+        void source.then(async (frame) => {
+            if (!frame && fallback) frame = await this.kit.frame(fallback);
             if (frame && isValid(target, true) && this.kit.imageRequests.get(target) === old + 1) {
                 target.spriteFrame = frame;
                 applied?.();
             }
+        });
+    }
+    food(path: string, key: string, fallback = 'plate'): void {
+        const node = this.at(path), box = node.getComponent(UITransform), target = node.getComponent(Sprite);
+        target.sizeMode = Sprite.SizeMode.CUSTOM;
+        target.spriteFrame = null;
+        const scale = node.worldScale;
+        const aspect = (box.width * Math.abs(scale.x)) / (box.height * Math.abs(scale.y));
+        const source = this.kit.photography.frame(this.kit, key, aspect)
+            .then(photo => photo ?? this.kit.frame(key));
+        this.applyFrame(target, source, fallback);
+    }
+    containedImage(path: string, key: string, fallback: string): void {
+        const node = this.at(path), box = node.getComponent(UITransform);
+        const { width, height } = box, origin = node.position.clone();
+        this.image(path, key, fallback, () => {
+            const sprite = node.getComponent(Sprite);
+            sprite.trim = true;
+            const rect = sprite.spriteFrame.rect, scale = Math.min(width / rect.width, height / rect.height);
+            box.setContentSize(rect.width * scale, rect.height * scale);
+            node.setPosition(origin.x + (width - box.width) / 2, origin.y - (height - box.height) / 2);
         });
     }
     button(path: string, action?: () => void, caption?: string, tone?: string): void {
@@ -144,6 +169,7 @@ export class View {
 
 export class Kit {
     readonly root: Node;
+    readonly photography = new FoodPhotography();
     readonly imageRequests = new WeakMap<Sprite, number>();
     motion = true;
     private readonly prefabs = new Map<string, Prefab>();
@@ -215,6 +241,7 @@ export class Kit {
     }
     destroy(): void {
         this.itemPool.clear();
+        this.photography.destroy();
     }
     tap(node: Node, action: () => void, hold?: () => void): void {
         let x = 0,
