@@ -114,14 +114,14 @@
     "_enabled": true,
     "_id": "",
     "_spriteFrame": {
-      "__uuid__": "f5ce7ff4-343e-4cd1-9d3b-e8046b098ab0@f9941",
+      "__uuid__": "d164a204-6b8c-4d2e-9c43-02bdead11a80@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 56,
+      "g": 75,
+      "b": 60,
       "a": 255
     },
     "_type": 1,
@@ -350,8 +350,8 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 242,
-      "b": 206,
+      "g": 255,
+      "b": 255,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -360,7 +360,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 18
     }
@@ -470,8 +470,8 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 242,
-      "b": 206,
+      "g": 255,
+      "b": 255,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -480,7 +480,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 24
     }

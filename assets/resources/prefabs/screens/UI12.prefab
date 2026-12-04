@@ -113,9 +113,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 228,
-      "b": 210,
+      "r": 212,
+      "g": 213,
+      "b": 200,
       "a": 255
     },
     "_type": 1,
@@ -228,9 +228,9 @@
     "_lineHeight": 12,
     "_color": {
       "__type__": "cc.Color",
-      "r": 52,
-      "g": 37,
-      "b": 28,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -239,7 +239,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 12
     }

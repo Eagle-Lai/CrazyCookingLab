@@ -21,7 +21,7 @@ export function drawFeedback(app: LabApp): void {
     view.show('Message', showArt);
     view.show('Toast', !showArt);
     if (showArt) {
-        view.image('Artwork', app.config.itemArt(recipe.outputDishId), app.config.item(recipe.outputDishId).iconKey);
+        view.food('Artwork', app.config.itemArt(recipe.outputDishId), app.config.item(recipe.outputDishId).iconKey);
     }
     view.text(showArt ? 'Message' : 'Toast', message);
 }

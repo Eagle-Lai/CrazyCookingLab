@@ -190,23 +190,23 @@
     "_enabled": true,
     "_id": "",
     "_string": "状态详情",
-    "_fontSize": 13,
-    "_actualFontSize": 13,
-    "_lineHeight": 17,
+    "_fontSize": 14,
+    "_actualFontSize": 14,
+    "_lineHeight": 20,
     "_color": {
       "__type__": "cc.Color",
-      "r": 57,
-      "g": 41,
-      "b": 33,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": false,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 10
     }

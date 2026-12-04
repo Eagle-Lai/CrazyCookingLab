@@ -45,8 +45,8 @@ function offers(app: LabApp, v: View): void {
             hidden = app.hidden(recipe),
             card = app.kit.mount('OfferRow', list.content, 0, i * 64);
         card.tint('', r === selected ? palette.gold : hidden ? palette.lotus : palette.paper);
-        card.image('Artwork', hidden ? app.unknownArt(recipe.outputDishId) : config.itemArt(recipe.outputDishId),
-            hidden ? 'unknown' : config.item(recipe.outputDishId).iconKey);
+        if (hidden) card.image('Artwork', app.unknownArt(recipe.outputDishId), 'unknown');
+        else card.food('Artwork', config.itemArt(recipe.outputDishId), config.item(recipe.outputDishId).iconKey);
         card.text('Name', hidden ? (config.journalsByDish.has(recipe.outputDishId) ? '寻艺盖碗' :
             '未知' + categories[recipe.category]) : recipe.name);
         card.text(
@@ -173,13 +173,16 @@ function itemDetail(app: LabApp, v: View, id: string): void {
     }
     const cfg = config.item(item.configId);
     v.text('Title', cfg.name);
-    v.image('Artwork', config.itemArt(cfg.id), cfg.iconKey);
+    v.food('Artwork', config.itemArt(cfg.id), cfg.iconKey);
     const tags = Array.from(config.itemTags.get(cfg.id) ?? []).map((id) => config.tags.get(id).name);
     const facts = item.stateIds.map((id) => {
         const s = config.states.get(id);
-        return s.name + ' · ' + s.description;
+        if (s.exclusiveGroup === 'PREPARATION') return '食材状态　' + s.name;
+        const description = s.description.replace(/[A-Z_]{2,}/g, key => config.states.get(key)?.name ?? key);
+        return s.name + ' · ' + description;
     });
-    if (cfg.inspectText || cfg.visualBrief) facts.unshift(cfg.inspectText ?? cfg.visualBrief);
+    const note = cfg.inspectText ?? cfg.visualBrief;
+    if (note) facts.unshift(note.startsWith(cfg.name + '｜') ? note.slice(cfg.name.length + 1) : note);
     if (item.locked) facts.push('锁定 · 暂不可选择');
     if (g.blocked(item)) facts.push('遮挡 · 移除上层食材后可选择');
     if (item.guard) facts.push('保鲜 · 还剩 ' + item.guard + ' 次有效点击');
@@ -189,6 +192,11 @@ function itemDetail(app: LabApp, v: View, id: string): void {
     const list = v.list('Facts', facts.length * 50);
     facts.forEach((t, i) => app.kit.mount('FactRow', list.content, 0, i * 50).text('Text', t));
     const thaw = !g.toolReason('TOOL_THAW') && g.toolTargets('TOOL_THAW').some((i) => i.instanceId === id);
+    if (!thaw) {
+        v.at('Cancel').getComponent(UITransform).width = 331;
+        v.at('Cancel/Caption').getComponent(UITransform).width = 325;
+        v.tint('Cancel', palette.celadon);
+    }
     v.show('Confirm', thaw);
     v.button('Confirm', () => pickTool(app, 'TOOL_THAW'));
 }
@@ -223,7 +231,7 @@ export function renderSheet(app: LabApp, overlay: Overlay): void {
             const keys = g.data.board.slice(0, 3).map(item => config.itemArt(item.configId));
             for (let i = 0; i < 3; i++) {
                 v.show('Ingredient' + i, !!keys[i]);
-                if (keys[i]) v.image('Ingredient' + i, keys[i]);
+                if (keys[i]) v.food('Ingredient' + i, keys[i], 'ingredient');
             }
             v.button('Cancel', () => {
                 app.markGuide('skipped');

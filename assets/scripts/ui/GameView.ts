@@ -38,7 +38,7 @@ export function tile(
     card.root.name = (state ? 'UI12 ' + state[0] + ' ' : 'FoodTile ') + item.instanceId;
     card.tint('', options.selected ? palette.gold : (state?.[1] ?? palette.paper));
     const cfg = app.config.item(item.configId);
-    card.image('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
+    card.food('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
     card.at('Artwork').getComponent(Sprite).color = Color.WHITE;
     card.text('Name', cfg.name);
     const name = card.at('Name');
@@ -52,6 +52,7 @@ export function tile(
     return card.root;
 }
 const ingredientCats = {
+    MATERIAL: '备料',
     VEGETABLE: '蔬菜',
     FRUIT: '水果',
     PROTEIN: '蛋白',
@@ -431,7 +432,7 @@ function labBoard(app: LabApp): void {
                 app.render();
             },
             cat ? (ingredientCats[cat] ?? cat) : '全部',
-            app.labCategory === cat ? palette.cinnabar : palette.tan,
+            app.labCategory === cat ? palette.jade : palette.tan,
         ),
     );
     const rows = all

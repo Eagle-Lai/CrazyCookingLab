@@ -72,6 +72,10 @@ const state = page => page.evaluate(() => {
 });
 
 async function screenshot(page, name) {
+    if (name === 'free-lab') {
+        await page.waitForFunction(() => cookingApp().screen.at('Ingredients/Viewport/Content').children
+            .every(node => node.getChildByName('Artwork')?.getComponent(cc.Sprite)?.spriteFrame));
+    }
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.screenshot({ path: path.join(project, 'temp', 'preview-v11-' + name + '.png') });
 }
@@ -79,7 +83,8 @@ async function screenshot(page, name) {
 async function imageReady(page, assetPath, expected) {
     await page.waitForFunction(async ([assetPath, expected]) => {
         const app = cookingApp();
-        const node = assetPath.startsWith('@') ? app.kit.root.getChildByPath(assetPath.slice(1)) : app.screen.at(assetPath);
+        const node = assetPath.startsWith('@') ? app.kit.root.getChildByPath(assetPath.slice(1)) :
+            assetPath ? app.screen.root.getChildByPath(assetPath) : app.screen.root;
         const frame = await app.kit.frame(expected);
         return frame && node?.getComponent(cc.Sprite)?.spriteFrame === frame;
     }, [assetPath, expected]);
@@ -163,9 +168,13 @@ async function run() {
         assert.equal((await state(page)).key, 'LEVEL_001');
         await click(page, '开始实验');
         await click(page, '我知道了');
-        await imageReady(page, '', bgArt('VIEW_0D24A0F235'));
-        const greenPepper = config('Ingredient').find(row => row.name === '鲜青椒');
-        await imageReady(page, 'Board/Tiles/FoodTile LEVEL_001_I001/Artwork', art.get(greenPepper.artId));
+        await imageReady(page, 'Board', 'prepWorktop');
+        await page.waitForFunction(async () => {
+            const app = cookingApp(), sheet = await app.kit.frame('food/prepA');
+            const pepper = app.screen.at('Board/Tiles/FoodTile LEVEL_001_I001/Artwork').getComponent(cc.Sprite).spriteFrame;
+            return sheet && pepper?.texture === sheet.texture &&
+                pepper.rect.xMax <= sheet.rect.width / 2 && pepper.rect.yMax <= sheet.rect.height / 2;
+        });
         const opening = await page.evaluate(() => {
             const app = cookingApp(), rect = path => app.screen.at(path).getComponent(cc.UITransform).getBoundingBoxToWorld();
             const board = rect('Board'), hint = rect('BoardHint'), order = rect('Orders');
@@ -242,6 +251,9 @@ async function run() {
         await hold(page, 'LEVEL_001_I003');
         assert.deepEqual((await state(page)).sheets, ['UI30']);
         assert.equal((await state(page)).moves, 0);
+        await page.waitForFunction(() => cookingApp().kit.root.getChildByPath('UI30/Sheet/Artwork')
+            ?.getComponent(cc.Sprite)?.spriteFrame?.name.startsWith('food/'));
+        await screenshot(page, 'ingredient-detail');
         await click(page, '我知道了');
         await stroke(page, ['LEVEL_001_I001', 'LEVEL_001_I002', 'LEVEL_001_I003']);
         assert.equal((await state(page)).groups, 1, JSON.stringify(await state(page)));
@@ -422,7 +434,9 @@ async function run() {
         await startEngine(bad,'UI02');
         const broken = await bad.evaluate(() => {
             const app = cookingApp();
-            const item = app.config.baseIngredients[0];
+            const item = app.config.baseIngredients.find(row => row.name === '鲜青椒');
+            const frame = app.kit.frame.bind(app.kit);
+            app.kit.frame = key => key === 'food/prepA' ? Promise.resolve(null) : frame(key);
             const row = app.config.arts.get(item.artId);
             app.kit.setArt(new Map([...app.config.arts, [item.artId, { ...row, loadKey: 'missing/spriteFrame' }]]));
             return { id: item.id, fallback: item.iconKey };

@@ -120,8 +120,8 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 249,
-      "b": 237,
+      "g": 253,
+      "b": 250,
       "a": 255
     },
     "_type": 1,
@@ -153,7 +153,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 8,
+      "x": 3,
       "y": -3,
       "z": 0
     },
@@ -203,8 +203,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 49,
-      "height": 46
+      "width": 59,
+      "height": 43
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -349,9 +349,9 @@
     "_lineHeight": 14,
     "_color": {
       "__type__": "cc.Color",
-      "r": 57,
-      "g": 41,
-      "b": 33,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -360,7 +360,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "serif",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 18
     }

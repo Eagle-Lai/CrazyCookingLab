@@ -435,7 +435,7 @@ function result(app: LabApp): void {
     v.text('Report/Score', g.data.score + ' 分 · 用步 ' + (g.data.moves - g.data.extraMoves) + ' · 峰值 ' + g.data.peak);
     v.text('Report/Level', title);
     const last = config.recipes.get(g.data.discoveries[g.data.discoveries.length - 1]);
-    if (last) v.image('Report/Artwork', config.itemArt(last.outputDishId));
+    if (last) v.food('Report/Artwork', config.itemArt(last.outputDishId));
     const final = level === progress.mainLevels[progress.mainLevels.length - 1];
     const journal = config.journalsByLevel.get(level.levelId);
     const featured = Array.from(config.routes.values()).filter(row => row.featureLevelId === level.levelId);
