@@ -48,10 +48,7 @@ async function click(page, value, type = 'button') {
     await page.touchscreen.tap(x,y);
 }
 async function stroke(page, ids) {
-    const points = await Promise.all(ids.map(id => position(page, id, 'tile')));
-    const last = points.at(-1), previous = points.at(-2);
-    // Approach the raised top card via its exposed upper edge, away from the lower card's visible corner.
-    const travel = [ ...points.slice(0, -1), [previous[0],previous[1]-36], [last[0],previous[1]-36], last ];
+    const travel = await Promise.all(ids.map(id => position(page, id, 'tile')));
     const cdp = await page.context().newCDPSession(page);
     try {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x:travel[0][0], y:travel[0][1] }] });
@@ -169,6 +166,78 @@ async function run() {
         await imageReady(page, '', bgArt('VIEW_0D24A0F235'));
         const greenPepper = config('Ingredient').find(row => row.name === '鲜青椒');
         await imageReady(page, 'Board/Tiles/FoodTile LEVEL_001_I001/Artwork', art.get(greenPepper.artId));
+        const opening = await page.evaluate(() => {
+            const app = cookingApp(), rect = path => app.screen.at(path).getComponent(cc.UITransform).getBoundingBoxToWorld();
+            const board = rect('Board'), hint = rect('BoardHint'), order = rect('Orders');
+            const host = app.screen.at('Board/Tiles'), field = host.getComponent(cc.UITransform);
+            const fieldCenter = field.convertToWorldSpaceAR(new cc.Vec3(field.width / 2, -field.height / 2, 0));
+            const cards = host.children.map(node => {
+                const box = node.getComponent(cc.UITransform);
+                const center = box.convertToWorldSpaceAR(new cc.Vec3(box.width / 2, -box.height / 2, 0));
+                const contains = p => {
+                    const local = box.convertToNodeSpaceAR(p);
+                    return local.x >= 0 && local.x <= box.width && local.y <= 0 && local.y >= -box.height;
+                };
+                return { id: node.name.split(' ').at(-1), box, center, contains };
+            }).reverse();
+            return {
+                choices: app.session.selectable.length,
+                rendered: cards.length,
+                exposed: cards.filter((card, i) => {
+                    let samples = 0;
+                    for (const x of [.15, .38, .62, .85]) for (const y of [.15, .38, .62, .85]) {
+                        const p = card.box.convertToWorldSpaceAR(new cc.Vec3(x * card.box.width, -y * card.box.height, 0));
+                        if (!cards.slice(0, i).some(upper => upper.contains(p))) samples++;
+                    }
+                    return samples >= 3;
+                }).length,
+                lastPosition: cards.find(card => card.id === 'LEVEL_001_I008').center,
+
+                side: app.screen.at('Board/Tiles').children[0].getComponent(cc.UITransform).width *
+                    app.screen.at('Board/Tiles').children[0].scale.x,
+                cue: app.screen.at('Board/Tiles').children.some(n => n.getChildByName('Cue')),
+                square: cards.every(({ box }) => box.width === box.height),
+                middleFilled: cards.some(card => card.contains(fieldCenter)),
+                centersClear: app.session.selectable.every(item => {
+                    const { center } = cards.find(card => card.id === item.instanceId);
+                    return cards.find(card => card.contains(center)).id === item.instanceId;
+                }),
+                clearOfControls: order.yMin >= hint.yMax && hint.yMin >= board.yMax && board.yMin >= rect('Offer').yMax,
+                boardHeight: app.screen.at('Board/Tiles').getComponent(cc.UITransform).height,
+            };
+        });
+        assert.ok(opening.choices === 10 && opening.rendered === 32 && opening.exposed >= 17 && opening.side === 80.25 && opening.cue && opening.boardHeight >= 320 && opening.clearOfControls &&
+            opening.square && opening.middleFilled && opening.centersClear, JSON.stringify(opening));
+        const layouts = await page.evaluate(() => {
+            const app = cookingApp(), game = app.session, initial = game.data.capacity;
+            const read = () => {
+                const size = path => app.screen.at(path).getComponent(cc.UITransform);
+                const slots = app.screen.at('Tray/Slots');
+                const last = slots.children[slots.children.length - 1];
+                const lastBottom = -last.position.y + last.getComponent(cc.UITransform).height * last.scale.y;
+                return { tray: size('Tray').height, board: size('Board/Tiles').height,
+                    count: slots.children.length, fits: lastBottom === size('Tray/Slots').height,
+                    bottom: size('Tray').getBoundingBoxToWorld().yMin };
+            };
+            const result = [read()];
+            try {
+                for (const capacity of [8, 9]) {
+                    game.data.capacity = capacity;
+                    app.render();
+                    result.push(read());
+                }
+            } finally {
+                game.data.capacity = initial;
+                app.render();
+            }
+            return result;
+        });
+        assert.deepEqual(layouts.map(row => row.count), [7, 8, 9]);
+        for (const twoRows of layouts.slice(1)) {
+            const saved = twoRows.tray - layouts[0].tray;
+            assert.ok(saved > 0 && layouts[0].board - twoRows.board === saved);
+            assert.ok(layouts[0].fits && twoRows.fits && Math.abs(twoRows.bottom - layouts[0].bottom) < 0.01);
+        }
         await screenshot(page, 'opening-board');
         await hold(page, 'LEVEL_001_I003');
         assert.deepEqual((await state(page)).sheets, ['UI30']);
@@ -178,8 +247,28 @@ async function run() {
         assert.equal((await state(page)).groups, 1, JSON.stringify(await state(page)));
         assert.equal((await state(page)).moves, 3);
         await clickBoard(page, 'LEVEL_001_I007');
+        const caps = ['LEVEL_001_T07_1', 'LEVEL_001_T01_1'];
+        for (const cap of caps) await clickBoard(page, cap);
         await stroke(page, ['LEVEL_001_I004', 'LEVEL_001_I005', 'LEVEL_001_I006']);
         assert.equal((await state(page)).groups, 2);
+        const looseTiles = witnesses.filter(row => row.levelId === 'LEVEL_001' && row.action === 'CLICK' &&
+            row.target.includes('_T') && !caps.includes(row.target));
+        let checkedMatchCue = false;
+        for (const row of looseTiles) {
+            if (!checkedMatchCue) checkedMatchCue = await page.evaluate(id => {
+                const app = cookingApp(), node = app.screen.at('Board/Tiles').children.find(n => n.name.endsWith(' ' + id));
+                return node?.getChildByName('Cue')?.getComponent(cc.Label).string === '可三同' &&
+                    node.getChildByName('Accent').active;
+            }, row.target);
+            await clickBoard(page, row.target);
+        }
+        assert.ok(checkedMatchCue, 'the third matching ingredient carries a visible cue before collection');
+        assert.ok(await page.evaluate(expected => {
+            const host = cookingApp().screen.at('Board/Tiles');
+            const last = host.children[0].getComponent(cc.UITransform);
+            const center = last.convertToWorldSpaceAR(new cc.Vec3(last.width/2, -last.height/2, 0));
+            return host.children.length === 1 && Math.hypot(center.x - expected.x, center.y - expected.y) < .1;
+        }, opening.lastPosition), 'the final ingredient stays where it was dealt');
         await clickBoard(page, 'LEVEL_001_I008');
         await page.evaluate(() => {
             const original = Storage.prototype.setItem;
@@ -200,7 +289,7 @@ async function run() {
         await click(page, '继续实验');
         const first = await state(page);
         assert.equal(first.route, 'UI16');
-        assert.equal(first.groups, 2);
+        assert.equal(first.groups, 2 + (caps.length + looseTiles.length) / 3);
         assert.deepEqual(first.solved, ['LEVEL_001']);
         assert.deepEqual(first.discovered, ['DISH_XIANG_01']);
         assert.equal(await page.evaluate(() => cookingApp().screen.at('Next/Caption').getComponent(cc.Label).string),
@@ -255,7 +344,10 @@ async function run() {
         await screenshot(page, 'dark-orders');
         await click(page, '葱香茶雪', 'label');
         await click(page, '开始实验');
-        for (const row of witnesses.filter(row => row.levelId === 'DARK_03').slice(0,3)) await clickBoard(page,row.target);
+        for (const row of witnesses.filter(row => row.levelId === 'DARK_03')) {
+            if (row.action === 'CRAFT') break;
+            await clickBoard(page,row.target);
+        }
         await applyCraft(page);
         assert.deepEqual((await state(page)).sheets, ['UI10']);
         await imageReady(page, '@UI10/Display/Artwork', dishArt('LAB_05'));
@@ -263,9 +355,13 @@ async function run() {
         await screenshot(page, 'tea-freeze');
         const frozenId = await page.evaluate(() => cookingApp().session.remainingBoard.find(item => item.freeze === 2)?.instanceId);
         assert.ok(frozenId);
+        const pilePositions = () => page.evaluate(() => cookingApp().screen.at('Board/Tiles').children.map(
+            node => [node.name, node.position.x, node.position.y]));
+        const originalPositions = await pilePositions();
         await page.reload();
         await startEngine(page, 'UI24');
         await click(page, '恢复实验');
+        assert.deepEqual(await pilePositions(), originalPositions);
         assert.equal((await state(page)).level, 'DARK_03');
         await clickBoard(page,'DARK_03_I004');
         assert.equal(await page.evaluate(id => cookingApp().session.remainingBoard.find(item => item.instanceId===id).freeze, frozenId),1);

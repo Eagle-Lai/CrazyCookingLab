@@ -979,7 +979,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 16,
-      "y": -95,
+      "y": -86,
       "z": 0
     },
     "_lrot": {
@@ -1029,7 +1029,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 343,
-      "height": 106
+      "height": 49
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1094,7 +1094,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 11,
-      "y": -3,
+      "y": -1,
       "z": 0
     },
     "_lrot": {
@@ -1144,7 +1144,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 120,
-      "height": 29
+      "height": 23
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1214,7 +1214,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 131,
-      "y": -3,
+      "y": -1,
       "z": 0
     },
     "_lrot": {
@@ -1264,7 +1264,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 200,
-      "height": 29
+      "height": 23
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1338,7 +1338,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 10,
-      "y": -33,
+      "y": -25,
       "z": 0
     },
     "_lrot": {
@@ -1388,7 +1388,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 323,
-      "height": 65
+      "height": 18
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1477,7 +1477,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 323,
-      "height": 65
+      "height": 18
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1577,7 +1577,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 323,
-      "height": 65
+      "height": 18
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1644,7 +1644,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 16,
-      "y": -208,
+      "y": -160,
       "z": 0
     },
     "_lrot": {
@@ -1909,7 +1909,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 191,
-      "y": -208,
+      "y": -160,
       "z": 0
     },
     "_lrot": {
@@ -2176,8 +2176,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 16,
-      "y": -258,
+      "x": 8,
+      "y": -161,
       "z": 0
     },
     "_lrot": {
@@ -2226,8 +2226,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 343,
-      "height": 279
+      "width": 359,
+      "height": 381
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2291,8 +2291,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 23,
-      "y": -8,
+      "x": 22,
+      "y": -3,
       "z": 0
     },
     "_lrot": {
@@ -2342,7 +2342,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 144,
-      "height": 26
+      "height": 24
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2411,8 +2411,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 159,
-      "y": -8,
+      "x": 173,
+      "y": -3,
       "z": 0
     },
     "_lrot": {
@@ -2461,8 +2461,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 160,
-      "height": 26
+      "width": 164,
+      "height": 24
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2529,7 +2529,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 7,
-      "y": -36,
+      "y": -30,
       "z": 0
     },
     "_lrot": {
@@ -2578,8 +2578,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 329,
-      "height": 235
+      "width": 345,
+      "height": 343
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -5180,8 +5180,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 18,
-      "y": -208,
+      "x": 16,
+      "y": -137,
       "z": 0
     },
     "_lrot": {
@@ -5230,8 +5230,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 339,
-      "height": 43
+      "width": 343,
+      "height": 21
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",

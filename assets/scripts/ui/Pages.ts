@@ -440,7 +440,7 @@ function result(app: LabApp): void {
         body: config.menu.get(goal.targetId)?.caption,
         art: final && goal.type === 'CRAFT_DISH' ? config.itemArt(goal.targetId) : undefined,
     }));
-    if (g.eventGoal) rows.push({ title: '完成三同 · ' + g.data.matchCount + '/' + g.eventGoal.groups + ' 组' });
+    if (g.eventGoal) rows.push({ title: '完成三同 · ' + Math.min(g.data.matchCount, g.eventGoal.groups) + '/' + g.eventGoal.groups + ' 组' });
     for (const row of featured) rows.unshift({ title: row.name,
         body: '查看地方路线 · 四桌任选', action: () => app.openRouteFromResult(row.id) });
     if (journal && progress.received(journal.id)) rows.unshift({ title: victory?.journals.includes(journal.id) ?
@@ -500,7 +500,7 @@ function help(app: LabApp): void {
             rows.push({ title: app.objective(goal) + ' · ' + session.data.progress[goal.objectiveId] + '/' + goal.count,
                 body: menu ? menu.request + '\n' + menu.feature : goal.description });
         }
-        if (session.eventGoal) rows.push({ title: '完成三同', body: session.data.matchCount + '/' + session.eventGoal.groups + ' 组' });
+        if (session.eventGoal) rows.push({ title: '完成三同', body: Math.min(session.data.matchCount, session.eventGoal.groups) + '/' + session.eventGoal.groups + ' 组' });
         writeRows(app, 'Topics', rows);
         v.button('Return', () => app.back(), '返回灶台');
         return;

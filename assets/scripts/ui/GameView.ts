@@ -1,9 +1,12 @@
-import { Color, EventTouch, Node, Sprite, UITransform, Vec2 } from 'cc';
+import { Color, EventTouch, Label, Node, Sprite, UITransform, Vec2 } from 'cc';
 import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
 import { palette } from './Kit';
 import { ingredients } from './Cookbook';
+import { servingTile } from './ServingTile';
+import { servingLayout } from './ServingLayout';
+
 
 const states: Record<string, [string, string]> = {
     FROZEN: ['冰封', '#CDECF4'],
@@ -24,7 +27,7 @@ export function tile(
     h: number,
     action: () => void,
     hold: () => void,
-    options: { dim?: boolean; selected?: boolean; board?: boolean } = {},
+    options: { selected?: boolean } = {},
 ): Node {
     const card = app.kit.mount('FoodTile', parent, x, y),
         ui = card.root.getComponent(UITransform);
@@ -33,16 +36,19 @@ export function tile(
         ? states.LOCKED
         : (states[item.stateIds.find((s) => !!states[s])] ?? (item.guard ? states.GUARD : undefined));
     card.root.name = (state ? 'UI12 ' + state[0] + ' ' : 'FoodTile ') + item.instanceId;
-    card.tint('', options.selected ? palette.gold : options.dim ? '#CDBE9F' : (state?.[1] ?? palette.paper));
+    card.tint('', options.selected ? palette.gold : (state?.[1] ?? palette.paper));
     const cfg = app.config.item(item.configId);
     card.image('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
+    card.at('Artwork').getComponent(Sprite).color = Color.WHITE;
     card.text('Name', cfg.name);
+    const name = card.at('Name');
+    name.getComponent(Label).fontSize = 11;
     if (state) {
         const badge = app.kit.mount('UI12', card.at('Status'));
         badge.text('State', state[0]);
         badge.tint('', app.settings.highContrast ? '#FFFFFF' : state[1]);
     }
-    if (!options.board) app.kit.tap(card.root, action, hold);
+    app.kit.tap(card.root, action, hold);
     return card.root;
 }
 const ingredientCats = {
@@ -58,6 +64,9 @@ const ingredientCats = {
     SEAFOOD: '海鲜',
     SWEETENER: '甜味',
 };
+const traySlotSize = 44;
+const trayRowPitch = 48;
+
 export function renderGame(app: LabApp): void {
     const { screen: v, session: g, kit } = app;
     if (!g) return;
@@ -83,6 +92,21 @@ export function renderGame(app: LabApp): void {
         g.level.mode === 'DARK' ? '黑暗挑战' : '第 ' + g.level.position + ' 关');
     v.text('Subtitle', lab ? trial ? (app.hidden(trial) ? '寻艺盖碗 · 点右上查看线索' : trial.name + ' · 点右上看备料') :
         '基础备料全年可取' : app.levelTitle(g.level));
+    const host = v.at('Tray/Slots'), slotBox = host.getComponent(UITransform);
+    const cols = g.data.capacity > 7 ? 5 : g.data.capacity;
+    const rows = Math.ceil(g.data.capacity / cols);
+    const slotHeight = traySlotSize + (rows - 1) * trayRowPitch;
+    const reclaimed = slotBox.height - slotHeight;
+    slotBox.height = slotHeight;
+    v.at('Tray').getComponent(UITransform).height -= reclaimed;
+    // Keep the tray bottom and tool buttons fixed; move the recipe buttons with the tray top.
+    for (const path of ['Tray', 'Offer', 'OfferWithPair', 'Pair']) {
+        const node = v.at(path);
+        node.setPosition(node.position.x, node.position.y - reclaimed);
+    }
+    const field = lab ? ['IngredientTray', 'Ingredients', 'Ingredients/Viewport'] : ['Board', 'Board/Tiles'];
+    for (const path of field) v.at(path).getComponent(UITransform).height += reclaimed;
+    if (!lab) dockRecipeControls(app);
     if (lab) labBoard(app);
     else levelBoard(app, highlight);
     const candidates = g.candidates(),
@@ -109,26 +133,24 @@ export function renderGame(app: LabApp): void {
         '食材交互 · ' + pairs.length,
     );
     v.text('Tray/Count', g.data.tray.length + ' / ' + g.data.capacity);
-    const host = v.at('Tray/Slots'),
-        cols = g.data.capacity > 7 ? 5 : g.data.capacity;
-    const step = Math.min(64, host.getComponent(UITransform).width / cols);
+    const step = Math.min(64, slotBox.width / cols);
     for (let i = 0; i < g.data.capacity; i++) {
         const x = (i % cols) * step,
-            y = Math.floor(i / cols) * 48,
+            y = Math.floor(i / cols) * trayRowPitch,
             item = g.data.tray[i];
         if (!item) {
             kit.mount('TraySlot', host, x, y);
             continue;
         }
         const detail = () => app.open('UI30', item.instanceId);
-        const n = tile(app, host, item, x, y, 44, 44, detail, detail, {
+        const n = tile(app, host, item, x, y, traySlotSize, traySlotSize, detail, detail, {
             selected: highlight.has(item.instanceId),
         });
         if (app.animateItem === item.instanceId) {
-            app.animateItem = '';
             kit.pop(n);
         }
     }
+    app.animateItem = '';
     if (lab) {
         v.button('Clear', () =>
             app.confirm('清空实验槽？', () => {
@@ -156,6 +178,52 @@ export function renderGame(app: LabApp): void {
     }
     drawFeedback(app);
 }
+function dockRecipeControls(app: LabApp): void {
+    const v = app.screen, tray = v.at('Tray'), slot = v.at('Tray/Slots');
+    const headerHeight = 36;
+    const shift = headerHeight - (-slot.position.y);
+    tray.setPosition(tray.position.x, tray.position.y + shift);
+    tray.getComponent(UITransform).height += shift;
+    slot.setPosition(slot.position.x, -headerHeight);
+    for (const [path, x, width] of [['Offer', 84, 211], ['OfferWithPair', 84, 103], ['Pair', 190, 105]] as const) {
+        const node = v.at(path);
+        node.setSiblingIndex(v.root.children.length - 1);
+        node.setPosition(x, tray.position.y - 2);
+        node.getComponent(UITransform).setContentSize(width, 32);
+        const caption = node.getChildByName('Caption');
+        caption.getComponent(UITransform).setContentSize(width - 6, 32);
+        caption.getComponent(Label).overflow = Label.Overflow.SHRINK;
+    }
+    v.at('Tray/Heading').getComponent(UITransform).width = 60;
+    const board = v.at('Board'), bounds = board.getComponent(UITransform);
+    const extra = board.position.y - tray.position.y - 5 - bounds.height;
+    bounds.height += extra;
+    v.at('Board/Tiles').getComponent(UITransform).height += extra;
+}
+
+function boardCues(app: LabApp): Map<string, string> {
+    const game = app.session, cues = new Map<string, string>();
+    if (app.sheets.length || game.data.tray.length >= game.data.capacity) return cues;
+    const order = new Set(game.objectives.filter(o => o.type.startsWith('CRAFT') &&
+        game.data.progress[o.objectiveId] < o.count).map(o => app.config.recipesByDish.get(o.targetId)?.recipeId));
+    const choices = game.selectable;
+    const hintTool = game.events.some(e => e.type === 'ToolUsed' && e.effectId &&
+        app.config.effects.get(e.effectId)?.effectType === 'HINT');
+    for (const item of choices) {
+        const tray = [...game.data.tray, item];
+        if (game.recipes.triple(tray).includes(item)) cues.set(item.instanceId, '可三同');
+        else if (game.recipes.scan(tray, game.data.revision).some(c => c.instanceIds.includes(item.instanceId) &&
+            (hintTool || order.has(c.recipeId)))) cues.set(item.instanceId, '可配菜');
+        if (cues.size === 2) break;
+    }
+    if (!cues.size) {
+        const match = choices.find(item => game.recipes.legal(item) &&
+            Array.from(order).some(id => app.config.slots.get(id)?.some(slot => game.recipes.accepts(slot, item))));
+        if (match) cues.set(match.instanceId, '食单用料');
+    }
+    return cues;
+}
+
 function levelBoard(app: LabApp, highlight: Set<string>): void {
     const { screen: v, session: g, kit } = app;
     v.text(
@@ -165,22 +233,40 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             Number.isFinite(g.secondsLeft) ? Math.ceil(g.secondsLeft) + ' 秒' : '不限时',
         ].join('  ·  '),
     );
-    kit.tap(v.at('Orders/Heading'), () => app.go('UI22', 'order'));
+    kit.tap(v.at('Orders'), () => app.go('UI22', 'order'));
     v.text('Orders/Heading', '食单  ›');
-    const list = v.list('Orders/Goals', (g.objectives.length + Number(!!g.eventGoal)) * 24);
-    g.objectives.forEach((goal, i) => {
-        const row = kit.mount('GoalLine', list.content, 0, i * 24);
-        row.text('Name', app.objective(goal));
-        row.text('Count', Math.min(goal.count, g.data.progress[goal.objectiveId]) + '/' + goal.count);
-    });
-    if (g.eventGoal) {
-        const row = kit.mount('GoalLine', list.content, 0, g.objectives.length * 24);
-        row.text('Name', '完成三同');
-        row.text('Count', g.data.matchCount + '/' + g.eventGoal.groups + ' 组');
+    const goals = g.objectives.map(goal => ({
+        name: app.objective(goal), count: Math.min(goal.count, g.data.progress[goal.objectiveId]) + '/' + goal.count,
+    }));
+    if (g.eventGoal) goals.push({ name: '完成三同',
+        count: Math.min(g.data.matchCount, g.eventGoal.groups) + '/' + g.eventGoal.groups + ' 组' });
+    const goalBox = v.at('Orders/Goals').getComponent(UITransform);
+    const rowHeight = goalBox.height, rows = Math.ceil(goals.length / 2);
+    const extraOrderHeight = rows > 1 ? rowHeight : 0;
+    if (extraOrderHeight) {
+        v.at('Orders').getComponent(UITransform).height += extraOrderHeight;
+        goalBox.height += extraOrderHeight;
+        v.at('Orders/Goals/Viewport').getComponent(UITransform).height = goalBox.height;
     }
+    const list = v.list('Orders/Goals', rows * rowHeight);
+    goals.forEach((goal, i) => {
+        const row = kit.mount('GoalLine', list.content, (i % 2) * (goalBox.width + 9) / 2, Math.floor(i / 2) * rowHeight);
+        row.text('Name', goal.name);
+        row.text('Count', goal.count);
+    });
     const station = g.rules.stationMechanisms.find((s) => g.rules.stationTargets(s).length),
         section = g.mechanism('SECTION_GATE');
-    v.show('BoardHint', !station && !section);
+    // The base prefab reserves one order row and a single-line hint. Optional controls borrow board height.
+    for (const path of ['BoardHint', 'Station', 'Section']) {
+        const node = v.at(path);
+        node.setPosition(node.position.x, node.position.y - extraOrderHeight);
+    }
+    const board = v.at('Board');
+    const controlsHeight = station || section ? v.at('Station').getComponent(UITransform).height + 4 : 0;
+    const boardInset = extraOrderHeight + controlsHeight;
+    board.setPosition(board.position.x, board.position.y - boardInset);
+    board.getComponent(UITransform).height -= boardInset;
+    v.at('Board/Tiles').getComponent(UITransform).height -= boardInset;
     if (g.level.requireBoardEmpty && g.mechanism('RECIPE_OFFER'))
         v.text('BoardHint', '交单时需清空棋盘，注意为配方留料。');
     v.show('Station', !!station);
@@ -201,25 +287,15 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             () => app.operate(() => g.selectSection((g.data.section + 1) % section.params.sections)),
             '切换区域 ' + (g.data.section + 1),
         );
-    v.text('Board/Remaining', '剩余 ' + g.remainingBoard.length + ' 件');
+    v.text('Board/Remaining', '剩余 ' + g.remainingBoard.length + ' · 可选 ' + g.selectable.length);
     const host = v.at('Board/Tiles'),
         box = host.getComponent(UITransform);
-    const px = (item: Item) => item.x + item.layer * 0.28,
-        py = (item: Item) => item.y - item.layer * 0.27;
-    const xs = g.data.board.map(px),
-        ys = g.data.board.map(py),
-        left = Math.min(...xs),
-        top = Math.min(...ys);
-    const sx = Math.max(...xs) - left,
-        sy = Math.max(...ys) - top;
-    const size = Math.min(66, box.width / (sx + 1), box.height / (sy + 1));
-    const dx = Math.min(size * 1.15, (box.width - size) / Math.max(1, sx)),
-        dy = Math.min(size * 1.25, (box.height - size) / Math.max(1, sy));
+    const layout = servingLayout(g.data.board, g.data.sessionId, box.width, box.height, g.config.gridUnitsPerTile);
+    const cues = boardCues(app);
     const surface: { node: Node; item: Item; choose: () => void }[] = [];
-    for (const item of g.remainingBoard.sort((a, b) => a.layer - b.layer || a.y - b.y || a.x - b.x)) {
-        const x = (box.width - size - sx * dx) / 2 + (px(item) - left) * dx;
-        const y = (box.height - size - sy * dy) / 2 + (py(item) - top) * dy,
-            disabled = !g.available(item);
+    for (const item of g.remainingBoard.sort((a, b) => a.layer - b.layer)) {
+        const { x, y, angle } = layout.pose(item);
+        const disabled = !g.available(item);
         const choose = () => {
             if (g.data.tray.length >= g.data.capacity && g.candidates().length) {
                 app.offer();
@@ -228,7 +304,7 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             if (disabled) {
                 app.notify(
                     g.blocked(item)
-                        ? '食材被上层遮挡'
+                        ? '先移开盖住它的 ' + item.blockedBy.filter(id => g.remainingBoard.some(t => t.instanceId === id)).length + ' 张牌'
                         : item.locked
                           ? '食材已锁定'
                           : item.stateIds.includes('FROZEN')
@@ -239,11 +315,11 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             }
             app.operate(() => g.click(item.instanceId));
         };
-        const node = tile(app, host, item, x, y, size, size, choose, () => app.open('UI30', item.instanceId), {
-            dim: disabled,
-            selected: highlight.has(item.instanceId),
-            board: true,
-        });
+        const status = item.locked ? states.LOCKED : states[item.stateIds.find(id => !!states[id])];
+        const cue = highlight.has(item.instanceId) ? '已选' : cues.get(item.instanceId) ?? '';
+        const node = servingTile(app, host, item, x, y, layout.side, cue,
+            status?.[0] ?? (item.guard ? '保鲜' : undefined));
+        node.angle = angle;
         surface.push({ node, item, choose });
     }
     // The board owns the gesture. A drag remains captured when it crosses tile boundaries.
@@ -261,24 +337,25 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             if (surface[i].node.getComponent(UITransform).hitTest(point, e.windowId)) return surface[i];
         return undefined;
     };
-    const colors = new Map<Node, Color>();
+    const accents = new Map<Node, boolean>();
     const append = (e: EventTouch) => {
         const entry = hit(e);
         if (!entry || entry.item === hovered) return;
         hovered = entry.item;
-        if (path.includes(entry) || path.length >= g.config.number('maxRecipeInputs') ||
-            (path.length && !g.available(entry.item))) {
+        // Crossing the exposed edge of a covered tile on the way to its top card is a gap in the stroke.
+        if (path.length && !g.available(entry.item)) return;
+        if (path.includes(entry) || path.length >= g.config.number('maxRecipeInputs')) {
             invalid = true;
             return;
         }
         path.push(entry);
-        const sprite = entry.node.getComponent(Sprite);
-        colors.set(entry.node, sprite.color.clone());
-        sprite.color = new Color().fromHEX(palette.gold);
+        const accent = entry.node.getChildByName('Accent');
+        accents.set(accent, accent.active);
+        accent.active = true;
     };
     const clear = () => {
-        for (const [node, color] of colors) node.getComponent(Sprite).color = color;
-        colors.clear();
+        for (const [node, active] of accents) node.active = active;
+        accents.clear();
         path = [];
         pointer = -1;
         hovered = undefined;

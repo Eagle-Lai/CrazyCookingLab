@@ -82,8 +82,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 323,
-      "height": 23
+      "width": 157,
+      "height": 18
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -167,8 +167,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 249,
-      "height": 23
+      "width": 119,
+      "height": 18
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -237,7 +237,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 250,
+      "x": 119,
       "y": 0,
       "z": 0
     },
@@ -287,8 +287,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 70,
-      "height": 23
+      "width": 38,
+      "height": 18
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
