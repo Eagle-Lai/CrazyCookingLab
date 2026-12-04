@@ -11,7 +11,8 @@ export function bindNavigation(app: LabApp): void {
     const nav = app.kit.mount('Navigation', app.screen.at('SafeArea'));
     for (const [name, id] of [['Home', 'UI02'], ['Book', 'UI18']] as const) {
         const selected = app.page.id === id;
-        nav.button(name, () => app.selectTab(id), undefined, selected ? palette.cinnabar : palette.paper);
+        nav.button(name, () => app.selectTab(id), undefined, palette.paper);
+        nav.at(name + '/Caption').getComponent(Label).isBold = selected;
         nav.show(name + '/Mark', selected);
     }
 }
@@ -36,7 +37,7 @@ export function fitFrontPage(app: LabApp, top: number, bottom: number): void {
     const cropY = app.page.id === 'UI02' ? .55 : .05;
     photo.setPosition((root.width - w) / 2, (h - pageHeight) * cropY, 0);
     const shade = v.at('Backdrop').getChildByName('HeaderShade');
-    if (shade) shade.getComponent(UITransform).height = top + (app.page.id === 'UI01' ? 125 : 170);
+    if (shade) shade.getComponent(UITransform).height = top + (app.page.id === 'UI01' ? 100 : 120);
 
     const safe = v.at('SafeArea');
     safe.setPosition(0, -top, 0);
@@ -76,11 +77,17 @@ function home(app: LabApp): void {
     const local = instantiate(controls.at('Lab'));
     local.name = 'Local';
     controls.root.addChild(local);
-    local.setPosition(20, -123);
+    local.setPosition(133, -66);
     controls.root.getComponent(Widget).bottom = 54;
     controls.root.getComponent(Widget).updateAlignment();
     controls.text('Local/Enter/Title', config.modes.get('LOCAL').name);
-    controls.image('Local/Enter/Artwork', config.artKey(config.routes.values().next().value.coverArtId), '');
+    const firstRoute = config.routes.values().next().value;
+    const firstTable = config.levelsByRoute.get(firstRoute.id)[0];
+    const localDish = config.objectives.get(firstTable.levelId).find(goal => goal.type === 'CRAFT_DISH');
+    if (localDish) controls.food('Local/Enter/Artwork', config.itemArt(localDish.targetId));
+    else controls.image('Local/Enter/Artwork', config.artKey(firstRoute.coverArtId), '');
+    controls.food('Lab/Enter/Artwork', config.itemArt('LAB_01'));
+    controls.food('Dark/Enter/Artwork', config.itemArt('LAB_03'));
     controls.button('Local/Enter', () => app.go('UI04', undefined, 'LOCAL'), '八系各有两路');
     controls.button('Lab/Enter', () => app.lab(), config.modes.get('LAB').name);
     controls.button('Dark/Enter', () => app.go('UI25'), config.modes.get('DARK').name);
@@ -105,7 +112,8 @@ function modes(app: LabApp): void {
         v.at(path).setScale(1, .86, 1);
         v.text(path + '/Title', mode.name);
         v.text(path + '/Description', mode.entry);
-        v.image(path + '/Artwork', art);
+        if (id === 'LOCAL') v.image(path + '/Artwork', art);
+        else v.food(path + '/Artwork', art);
         v.button(path + '/Enter', enter, '进入' + mode.name);
     });
 }
@@ -115,7 +123,7 @@ function tabstrip(app: LabApp, v: View, path: string, names: string[], selected:
     names.forEach((name, i) => app.kit.mount('ChapterTab', list.content, i * 114, 0).button('', () => {
         change(i);
         app.render();
-    }, name, i === selected ? palette.cinnabar : palette.tan));
+    }, name, i === selected ? palette.jade : palette.tan));
     const x = Math.max(0, Math.min(selected * 114 - 114, names.length * 114 - list.node.getComponent(UITransform).width));
     list.scrollToOffset(new Vec2(x, 0), 0);
 }
@@ -129,12 +137,8 @@ function imageNode(v: View, name: string, key: string, x: number, y: number, wid
     node.setPosition(x, -y);
     const sprite = node.addComponent(Sprite);
     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    v.image(name, key, '', () => {
-        const size = sprite.spriteFrame.originalSize;
-        const scale = Math.min(width / size.width, height / size.height);
-        box.setContentSize(size.width * scale, size.height * scale);
-        node.setPosition(x + (width - box.width) / 2, -y - (height - box.height) / 2);
-    });
+    if (key.startsWith('dish/') || key.startsWith('food/')) v.food(name, key);
+    else v.containedImage(name, key, '');
 }
 function levelCard(app: LabApp, host: Node, index: number, art: string, title: string, info: string, status: string, tap: () => void): void {
     const card = app.kit.mount('DarkLevelCard', host, 0, index * 102);
@@ -215,7 +219,7 @@ function brief(app: LabApp, level: Level): void {
     const route = config.routes.get(level.routeId);
     v.text('Order/Index', route ? route.name + ' · 第 ' + level.position + ' 桌' : config.modes.get(level.mode).name);
     v.text('Order/Name', level.name);
-    if (first) v.image('Order/Artwork', config.itemArt(first.targetId));
+    if (first) v.food('Order/Artwork', config.itemArt(first.targetId));
     const list = v.list('Goals', (goals.length + Number(!!event)) * 49);
     goals.forEach((g, i) => {
         const row = app.kit.mount('OrderRow', list.content, 0, i * 49);

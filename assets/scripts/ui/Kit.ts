@@ -25,16 +25,16 @@ import type { Art } from '../domain/Config';
 import { FoodPhotography } from './FoodPhotography';
 
 export const palette = {
-    paper: '#FFF9ED',
-    text: '#392921',
-    muted: '#68533C',
-    jade: '#286052',
-    celadon: '#D4EDD8',
-    tan: '#EDDBB9',
-    plum: '#894931',
-    lotus: '#FFE4D2',
-    gold: '#F3C36E',
-    cinnabar: '#B33D27',
+    paper: '#F7F5EE',
+    text: '#2E3029',
+    muted: '#60665C',
+    jade: '#384B3C',
+    celadon: '#E2E9DF',
+    tan: '#EAE8DF',
+    plum: '#505748',
+    lotus: '#F2E5DB',
+    gold: '#DBCBAF',
+    cinnabar: '#A3422E',
 };
 const color = (value: string) => new Color().fromHEX(value);
 
@@ -100,7 +100,10 @@ export class View {
         const node = this.at(path),
             label = node.getChildByName('Caption').getComponent(Label);
         if (caption !== undefined) label.string = caption;
-        if (tone) {
+        if (!action) {
+            node.getComponent(Sprite).color = color(palette.tan);
+            label.color = color(palette.muted);
+        } else if (tone) {
             node.getComponent(Sprite).color = color(tone);
             label.color = color([palette.jade, palette.plum, palette.cinnabar].includes(tone) ? '#FFFFFF' : palette.text);
         }

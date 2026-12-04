@@ -53,7 +53,7 @@
         "borderBottom": 10,
         "borderLeft": 10,
         "borderRight": 10,
-        "packable": true,
+        "packable": false,
         "pixelsToUnit": 100,
         "pivotX": 0.5,
         "pivotY": 0.5,
