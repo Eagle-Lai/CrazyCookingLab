@@ -96,7 +96,6 @@ const config = name => read('assets/resources/config/' + name + '.json');
 const witnesses = read('config/luban/json/QA/LevelWitness.json');
 const art = new Map(config('Art').map(row => [row.artId, row.liveKey]));
 const dishArt = id => art.get(config('Dish').find(row => row.id === id).artId);
-const bgArt = id => art.get(config('Backdrop').find(row => row.id === id).artId);
 
 async function clickBoard(page, id) { await click(page, id, 'tile'); }
 async function pathClick(page, p) { await click(page, p, 'path'); }
@@ -327,9 +326,13 @@ async function run() {
         assert.deepEqual((await state(page)).rewards, ['J_DISH_XIANG_12']);
 
         await click(page, '图鉴');
-        await imageReady(page, 'Backdrop/Artwork', bgArt('VIEW_21BE5578E8'));
+        await imageReady(page, 'Backdrop/Artwork', 'paper');
         assert.equal((await state(page)).route, 'UI18');
+        await page.waitForFunction(() => cookingApp().screen.at('SafeArea/Recipes/Viewport/Content')
+            .children[0]?.getChildByName('Artwork')?.getComponent(cc.Sprite)?.spriteFrame?.name.startsWith('dish/'));
         await screenshot(page, 'album');
+        assert.equal(await page.evaluate(() => cookingApp().screen.at('SafeArea/Rare').active), false);
+        await pathClick(page, 'SafeArea/FiltersToggle');
         await pathClick(page, 'SafeArea/Rare');
         await pathClick(page, 'SafeArea/Recipes/Viewport/Content/RecipeCard');
         assert.equal((await state(page)).route, 'UI20');
@@ -362,7 +365,8 @@ async function run() {
         }
         await applyCraft(page);
         assert.deepEqual((await state(page)).sheets, ['UI10']);
-        await imageReady(page, '@UI10/Display/Artwork', dishArt('LAB_05'));
+        await page.waitForFunction(key => cookingApp().kit.root.getChildByPath('UI10/Display/Artwork')
+            ?.getComponent(cc.Sprite)?.spriteFrame?.name === key, dishArt('LAB_05'));
         await click(page, '继续实验');
         await screenshot(page, 'tea-freeze');
         const frozenId = await page.evaluate(() => cookingApp().session.remainingBoard.find(item => item.freeze === 2)?.instanceId);

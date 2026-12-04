@@ -272,7 +272,7 @@ function book(app: LabApp): void {
     const filters = instantiate(top);
     filters.name = 'CuisineTabs';
     v.root.addChild(filters);
-    filters.setPosition(16, -241);
+    filters.setPosition(16, journalView ? -162 : -210);
     for (const node of [filters, filters.getChildByName('Viewport')]) node.getComponent(UITransform).height = 44;
     const scroll = filters.getComponent(ScrollView);
     scroll.horizontal = true;
@@ -288,27 +288,43 @@ function book(app: LabApp): void {
     const extra = instantiate(v.at('All'));
     extra.name = 'Tier';
     v.root.addChild(extra);
-    extra.setPosition(16, -291);
+    extra.setPosition(16, -261);
     const rareFilter = instantiate(v.at('All'));
     rareFilter.name = 'Rare';
     v.root.addChild(rareFilter);
-    rareFilter.setPosition(104, -291);
+    rareFilter.setPosition(104, -261);
     const special = instantiate(v.at('All'));
     special.name = 'Folio';
     v.root.addChild(special);
-    special.setPosition(192, -291);
+    special.setPosition(192, -261);
     const special2 = instantiate(v.at('All'));
     special2.name = 'Revisit';
     v.root.addChild(special2);
-    special2.setPosition(278, -291);
+    special2.setPosition(278, -261);
     const tiers = ['', '日常家味', '地方招牌', '高端宴席'];
     v.button('Tier', () => { app.bookTier = tiers[(tiers.indexOf(app.bookTier) + 1) % tiers.length]; reset(); }, app.bookTier || '全部档次');
     v.button('Rare', () => { app.bookRare = !app.bookRare; reset(); }, app.bookRare ? '仅寻艺' : '含明单',
-        app.bookRare ? palette.cinnabar : palette.paper);
+        app.bookRare ? palette.jade : palette.tan);
     v.button('Folio', !!counted && counted.folio ? () => app.go('UI18', 'folio:' + activeCuisine) : undefined, '手艺合页');
     v.button('Revisit', progress.revisit ? () => app.go('UI18', 'revisit') : undefined, '八地回访');
-    for (const path of ['Tier', 'Rare', 'Folio', 'Revisit']) v.show(path, !journalView && !app.bookCategory);
-    top.setPosition(16, journalView || app.bookCategory ? (!folio && journalView ? -293 : -243) : -343);
+    const formalFilters = !journalView && !app.bookCategory;
+    const expanded = formalFilters && app.bookFiltersOpen;
+    for (const path of ['Tier', 'Rare', 'Folio', 'Revisit']) v.show(path, expanded);
+    if (formalFilters) {
+        const toggle = instantiate(v.at('All'));
+        toggle.name = 'FiltersToggle';
+        v.root.addChild(toggle);
+        toggle.setPosition(290, -111);
+        toggle.getComponent(UITransform).setContentSize(69, 42);
+        toggle.getChildByName('Caption').getComponent(UITransform).setContentSize(65, 42);
+        const count = Number(!!app.bookTier) + Number(app.bookRare);
+        v.button('FiltersToggle', () => { app.bookFiltersOpen = !expanded; app.render(); },
+            expanded ? '收起' : count ? '筛选 · ' + count : '筛选', expanded || count ? palette.jade : palette.tan);
+    } else {
+        v.at('Search').getComponent(UITransform).width = 343;
+        for (const child of v.at('Search').children) child.getComponent(UITransform).width = 321;
+    }
+    top.setPosition(16, formalFilters ? (expanded ? -313 : -261) : (journalView && folio ? -163 : -212));
     v.at('Empty').setPosition(16, top.position.y - 5);
     const { top: safeTop, bottom: safeBottom } = platform.insets();
     fitFrontPage(app, safeTop, safeBottom);
@@ -319,7 +335,7 @@ function book(app: LabApp): void {
     ] as const) {
         v.show(path, !journalView);
         v.button(path, () => { app.bookCategory = id; reset(); }, caption,
-            app.bookCategory === id ? palette.cinnabar : palette.paper);
+            app.bookCategory === id ? palette.jade : palette.tan);
     }
     const formal = journalView || !app.bookCategory;
     const rows = formal ? Array.from(config.menu.values()).filter(card =>
@@ -329,19 +345,23 @@ function book(app: LabApp): void {
         Array.from(config.recipes.values()).filter(recipe => config.item(recipe.outputDishId).collection === app.bookCategory);
     const filtered = rows.filter(recipe => !app.bookSearch || (!app.hidden(recipe) && recipe.name.includes(app.bookSearch)));
     v.show('Empty', !filtered.length);
-    v.virtual('Recipes', filtered.length, 2, 138, app.bookScroll, (i, parent) => {
+    const cardPitch = 163;
+    v.virtual('Recipes', filtered.length, 2, cardPitch, app.bookScroll, (i, parent) => {
         const recipe = filtered[i], id = recipe.outputDishId, menu = config.menu.get(id), journal = config.journalsByDish.get(id);
         const known = progress.discoveredDish(id), hidden = app.hidden(recipe);
-        const card = app.kit.mount('RecipeCard', parent, (i % 2) * 175, Math.floor(i / 2) * 138);
+        const card = app.kit.mount('RecipeCard', parent, (i % 2) * 175, Math.floor(i / 2) * cardPitch);
         const received = journal && progress.received(journal.id);
         const art = journalView && received ? config.artKey(journal.craftArtId) :
             known ? config.itemArt(id) : hidden ? app.unknownArt(id) : config.itemArt(id);
-        card.image('Artwork', art, hidden ? 'unknown' : config.item(id).iconKey);
+        if (hidden || (journalView && received)) card.containedImage('Artwork', art, 'unknown');
+        else card.food('Artwork', art, config.item(id).iconKey);
         card.text('Name', hidden ? (journal ? '寻艺盖碗' : '待发现料理') : recipe.name);
         card.text('Category', journal ? (hidden ? '未发现' : '已发现') + ' · ' + (received ? '已领图' : '未领图') :
             (menu?.tier ?? collectionNames[config.item(id).collection]) + ' · ' + (known ? '已做' : '待做'));
-        if (menu && !hidden) imageNode(card, 'TierArt', config.artKey(menu.tierArtId), 117, 39, 30, 30);
-        if (journal) imageNode(card, 'Emblem', config.artKey(journal.emblemArtId), 16, 39, 24, 24);
+        const category = card.at('Category');
+        category.getComponent(UITransform).width = journal ? 106 : 125;
+        if (menu && !hidden) imageNode(card, 'TierArt', config.artKey(menu.tierArtId), 142, 131, 21, 21);
+        if (journal) imageNode(card, 'Emblem', config.artKey(journal.emblemArtId), 121, 132, 18, 18);
         if (known) card.tint('Mat', palette.gold);
         app.kit.tap(card.root, () => app.go(known ? 'UI19' : 'UI20', recipe.recipeId));
         return card.root;
@@ -382,7 +402,8 @@ function detail(app: LabApp, recipe: Recipe): void {
     const journal = config.journalsByDish.get(dish.id), known = progress.discoveredDish(dish.id), hidden = app.hidden(recipe);
     const received = journal && progress.received(journal.id);
     const hint = journal ? progress.hint(journal.id) : 0;
-    v.image('Hero/Artwork', hidden ? app.unknownArt(dish.id) : config.itemArt(dish.id), hidden ? 'unknown' : dish.iconKey);
+    if (hidden) v.containedImage('Hero/Artwork', app.unknownArt(dish.id), 'unknown');
+    else v.food('Hero/Artwork', config.itemArt(dish.id), dish.iconKey);
     v.text('Category', card ? config.cuisines.get(card.cuisineId).name + (hidden ? ' · 寻艺' : ' · ' + card.tier) :
         collectionNames[dish.collection]);
     v.text('Name', hidden ? (journal ? '寻艺盖碗' : '待发现料理') : dish.name);

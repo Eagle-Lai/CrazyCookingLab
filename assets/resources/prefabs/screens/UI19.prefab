@@ -129,14 +129,14 @@
     "_enabled": true,
     "_id": "",
     "_spriteFrame": {
-      "__uuid__": "7399be8f-20cd-4b2b-9ac5-3df9cd833f51@f9941",
+      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 247,
+      "g": 245,
+      "b": 238,
       "a": 255
     },
     "_type": 0,
@@ -256,9 +256,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 241,
-      "b": 212,
+      "r": 234,
+      "g": 232,
+      "b": 223,
       "a": 255
     },
     "_type": 1,
@@ -389,23 +389,23 @@
     "_enabled": true,
     "_id": "",
     "_string": "‹",
-    "_fontSize": 14,
-    "_actualFontSize": 14,
-    "_lineHeight": 18,
+    "_fontSize": 25,
+    "_actualFontSize": 25,
+    "_lineHeight": 33,
     "_color": {
       "__type__": "cc.Color",
-      "r": 139,
-      "g": 51,
-      "b": 36,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_isBold": true,
-    "_overflow": 1,
+    "_isBold": false,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "serif",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 20
     }
@@ -514,9 +514,9 @@
     "_lineHeight": 30,
     "_color": {
       "__type__": "cc.Color",
-      "r": 131,
-      "g": 45,
-      "b": 34,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -557,8 +557,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 16,
-      "y": -88,
+      "x": 0,
+      "y": -85,
       "z": 0
     },
     "_lrot": {
@@ -607,8 +607,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 343,
-      "height": 203
+      "width": 375,
+      "height": 225
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -633,14 +633,14 @@
     "_enabled": true,
     "_id": "",
     "_spriteFrame": {
-      "__uuid__": "cd293ac3-52d1-41e7-ab2e-1f0c3278bafb@f9941",
+      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 247,
+      "g": 245,
+      "b": 238,
       "a": 255
     },
     "_type": 0,
@@ -672,8 +672,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 78,
-      "y": -6,
+      "x": 0,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -722,8 +722,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 187,
-      "height": 187
+      "width": 375,
+      "height": 225
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -788,7 +788,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 19,
-      "y": -303,
+      "y": -321,
       "z": 0
     },
     "_lrot": {
@@ -838,7 +838,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 337,
-      "height": 28
+      "height": 24
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -868,9 +868,9 @@
     "_lineHeight": 17,
     "_color": {
       "__type__": "cc.Color",
-      "r": 83,
-      "g": 65,
-      "b": 47,
+      "r": 96,
+      "g": 102,
+      "b": 92,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -879,7 +879,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 44
     }
@@ -907,8 +907,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 17,
-      "y": -333,
+      "x": 18,
+      "y": -348,
       "z": 0
     },
     "_lrot": {
@@ -957,8 +957,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 340,
-      "height": 44
+      "width": 339,
+      "height": 43
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -983,20 +983,20 @@
     "_enabled": true,
     "_id": "",
     "_string": "料理名称",
-    "_fontSize": 25,
-    "_actualFontSize": 25,
-    "_lineHeight": 32,
+    "_fontSize": 28,
+    "_actualFontSize": 28,
+    "_lineHeight": 37,
     "_color": {
       "__type__": "cc.Color",
-      "r": 131,
-      "g": 45,
-      "b": 34,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
     "_fontFamily": "serif",
@@ -1027,8 +1027,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 18,
-      "y": -382,
+      "x": 19,
+      "y": -396,
       "z": 0
     },
     "_lrot": {
@@ -1077,8 +1077,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 339,
-      "height": 55
+      "width": 337,
+      "height": 49
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1108,9 +1108,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 83,
-      "g": 65,
-      "b": 47,
+      "r": 96,
+      "g": 102,
+      "b": 92,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -1119,7 +1119,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 56
     }
@@ -1538,9 +1538,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 179,
-      "g": 61,
-      "b": 39,
+      "r": 163,
+      "g": 66,
+      "b": 46,
       "a": 255
     },
     "_type": 1,
@@ -1677,8 +1677,8 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 242,
-      "b": 206,
+      "g": 255,
+      "b": 255,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -1687,7 +1687,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "serif",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 86
     }

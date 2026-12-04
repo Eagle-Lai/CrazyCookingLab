@@ -205,14 +205,18 @@ export function renderSheet(app: LabApp, overlay: Overlay): void {
         page = kit.mount(overlay.id),
         id = overlay.key;
     if (overlay.id === 'UI10') {
-        const r = config.recipes.get(id),
-            dish = config.item(r.outputDishId),
-            dark = r.category === 'DARK';
-        page.tint('Display', dark ? palette.lotus : palette.gold);
-        page.text('Category', collectionNames[dish.collection] + ' · 首次收录');
+        const r = config.recipes.get(id), dish = config.item(r.outputDishId);
+        const menu = config.menu.get(dish.id);
+        page.text('Category', menu ? config.cuisines.get(menu.cuisineId).name + '  /  ' + menu.tier :
+            collectionNames[dish.collection] + '  /  首次收录');
         page.text('Name', dish.name);
-        page.text('Record/Score', config.menu.get(dish.id)?.caption ?? trialCaptions[dish.id] ?? dish.visualBrief ?? dish.name);
-        page.image('Display/Artwork', config.itemArt(dish.id), dish.iconKey);
+        page.text('Record/Score', menu?.caption ?? trialCaptions[dish.id] ?? dish.visualBrief ?? dish.name);
+        const materials = config.slots.get(r.recipeId).map(slot => {
+            const name = slot.selectorType === 'ID' ? config.item(slot.selector).name : config.tags.get(slot.selector).name;
+            return slot.count > 1 ? name + ' ×' + slot.count : name;
+        });
+        page.text('Record/Ingredients', materials.join('　·　'));
+        page.food('Display/Artwork', config.itemArt(dish.id), dish.iconKey);
         page.button('Continue', () => app.continueDiscovery());
         return;
     }

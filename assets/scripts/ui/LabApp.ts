@@ -42,6 +42,7 @@ export class LabApp extends Component {
     bookTier = '';
     bookCuisine = '';
     bookRare = false;
+    bookFiltersOpen = false;
     bookSearch = '';
     bookScroll = 0;
     labCategory = '';
@@ -186,7 +187,6 @@ export class LabApp extends Component {
         this.kit.motion = !this.progress?.profile.settings.reducedMotion;
         this.kit.reset();
         this.screen = this.kit.mount(this.page.id);
-        this.applyBackdrop();
         if (this.page.id === 'UI02' || this.page.id === 'UI18') bindNavigation(this);
         this.refit();
         if (this.page.id === 'UI07' || this.page.id === 'UI14') renderGame(this);
@@ -195,17 +195,6 @@ export class LabApp extends Component {
             for (const sheet of this.sheets) renderSheet(this, sheet);
         }
         if (this.progress?.profile.settings.highContrast) this.kit.contrast();
-    }
-
-    private applyBackdrop(): void {
-        // UI01 and UI02 use the original banquet photos embedded in their prefabs.
-        const id = ({ UI18: 'VIEW_21BE5578E8', UI07: 'VIEW_0D24A0F235' })[this.page.id];
-        if (!id) return;
-        const art = this.config?.backdrops.get(id);
-        const key = this.config?.artKey(art?.artId);
-        if (!key) return;
-        if (this.page.id === 'UI07') this.screen.image('', key, '');
-        else this.screen.image('Backdrop/Artwork', key, '', () => this.refit());
     }
 
     private route(id: PageId, key?: string, mode?: ModeId | LevelMode): Route {

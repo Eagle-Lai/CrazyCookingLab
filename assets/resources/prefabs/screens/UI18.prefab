@@ -111,17 +111,17 @@
     "_enabled": true,
     "_id": "",
     "_spriteFrame": {
-      "__uuid__": "d164a204-6b8c-4d2e-9c43-02bdead11a80@f9941",
+      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 240,
-      "b": 207,
+      "r": 247,
+      "g": 245,
+      "b": 238,
       "a": 255
     },
-    "_type": 1,
+    "_type": 0,
     "_sizeMode": 0,
     "__prefab": {
       "__id__": 6
@@ -150,8 +150,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 19,
-      "y": -31,
+      "x": 16,
+      "y": -22,
       "z": 0
     },
     "_lrot": {
@@ -200,8 +200,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 490,
-      "height": 104
+      "width": 520,
+      "height": 92
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -226,20 +226,20 @@
     "_enabled": true,
     "_id": "",
     "_string": "料理图鉴",
-    "_fontSize": 76,
-    "_actualFontSize": 76,
-    "_lineHeight": 92,
+    "_fontSize": 64,
+    "_actualFontSize": 64,
+    "_lineHeight": 84,
     "_color": {
       "__type__": "cc.Color",
-      "r": 128,
-      "g": 43,
-      "b": 31,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": false,
     "_isSystemFontUsed": true,
     "_fontFamily": "serif",
@@ -358,9 +358,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 241,
-      "b": 212,
+      "r": 234,
+      "g": 232,
+      "b": 223,
       "a": 255
     },
     "_type": 1,
@@ -496,9 +496,9 @@
     "_lineHeight": 16,
     "_color": {
       "__type__": "cc.Color",
-      "r": 133,
-      "g": 51,
-      "b": 34,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -507,7 +507,7 @@
     "_overflow": 1,
     "_enableWrapText": false,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 26
     }
@@ -543,7 +543,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 16,
-      "y": -84,
+      "y": -68,
       "z": 0
     },
     "_lrot": {
@@ -593,7 +593,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 343,
-      "height": 44
+      "height": 34
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -618,17 +618,17 @@
     "_enabled": true,
     "_id": "",
     "_spriteFrame": {
-      "__uuid__": "d164a204-6b8c-4d2e-9c43-02bdead11a80@f9941",
+      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 242,
-      "b": 210,
+      "r": 247,
+      "g": 245,
+      "b": 238,
       "a": 255
     },
-    "_type": 1,
+    "_type": 0,
     "_sizeMode": 0,
     "__prefab": {
       "__id__": 32
@@ -657,7 +657,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 12,
+      "x": 0,
       "y": 0,
       "z": 0
     },
@@ -707,8 +707,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 319,
-      "height": 34
+      "width": 339,
+      "height": 23
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -733,23 +733,23 @@
     "_enabled": true,
     "_id": "",
     "_string": "已发现料理",
-    "_fontSize": 14,
-    "_actualFontSize": 14,
-    "_lineHeight": 17,
+    "_fontSize": 12,
+    "_actualFontSize": 12,
+    "_lineHeight": 16,
     "_color": {
       "__type__": "cc.Color",
-      "r": 107,
-      "g": 58,
-      "b": 37,
+      "r": 96,
+      "g": 102,
+      "b": 92,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": false,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 38
     }
@@ -781,8 +781,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 12,
-      "y": -35,
+      "x": 0,
+      "y": -29,
       "z": 0
     },
     "_lrot": {
@@ -831,8 +831,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 319,
-      "height": 3
+      "width": 343,
+      "height": 2
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -862,9 +862,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 234,
-      "g": 208,
-      "b": 160,
+      "r": 212,
+      "g": 213,
+      "b": 200,
       "a": 255
     },
     "_type": 1,
@@ -946,8 +946,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 319,
-      "height": 3
+      "width": 343,
+      "height": 2
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -977,9 +977,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 184,
-      "g": 60,
-      "b": 37,
+      "r": 163,
+      "g": 66,
+      "b": 46,
       "a": 255
     },
     "_type": 1,
@@ -1022,7 +1022,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 16,
-      "y": -137,
+      "y": -111,
       "z": 0
     },
     "_lrot": {
@@ -1071,8 +1071,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 343,
-      "height": 44
+      "width": 266,
+      "height": 42
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1103,8 +1103,8 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 249,
-      "b": 237,
+      "g": 253,
+      "b": 250,
       "a": 255
     },
     "_type": 1,
@@ -1136,7 +1136,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 12,
+      "x": 10,
       "y": 0,
       "z": 0
     },
@@ -1186,8 +1186,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 319,
-      "height": 44
+      "width": 245,
+      "height": 42
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1217,9 +1217,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 38,
-      "g": 59,
-      "b": 53,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -1228,7 +1228,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 62
     }
@@ -1256,7 +1256,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 12,
+      "x": 10,
       "y": 0,
       "z": 0
     },
@@ -1306,8 +1306,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 319,
-      "height": 44
+      "width": 245,
+      "height": 42
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1337,9 +1337,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 99,
-      "g": 95,
-      "b": 81,
+      "r": 96,
+      "g": 102,
+      "b": 92,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -1348,7 +1348,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 68
     }
@@ -1416,7 +1416,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 16,
-      "y": -190,
+      "y": -163,
       "z": 0
     },
     "_lrot": {
@@ -1466,7 +1466,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 82,
-      "height": 44
+      "height": 40
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1496,9 +1496,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 249,
-      "b": 237,
+      "r": 234,
+      "g": 232,
+      "b": 223,
       "a": 255
     },
     "_type": 1,
@@ -1553,7 +1553,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 3,
+      "x": 2,
       "y": 0,
       "z": 0
     },
@@ -1603,8 +1603,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 76,
-      "height": 44
+      "width": 78,
+      "height": 40
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1634,9 +1634,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 38,
-      "g": 59,
-      "b": 53,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -1645,7 +1645,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 84
     }
@@ -1681,7 +1681,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 103,
-      "y": -190,
+      "y": -163,
       "z": 0
     },
     "_lrot": {
@@ -1731,7 +1731,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 82,
-      "height": 44
+      "height": 40
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1761,9 +1761,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 249,
-      "b": 237,
+      "r": 234,
+      "g": 232,
+      "b": 223,
       "a": 255
     },
     "_type": 1,
@@ -1818,7 +1818,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 3,
+      "x": 2,
       "y": 0,
       "z": 0
     },
@@ -1868,8 +1868,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 76,
-      "height": 44
+      "width": 78,
+      "height": 40
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1899,9 +1899,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 38,
-      "g": 59,
-      "b": 53,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -1910,7 +1910,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 98
     }
@@ -1946,7 +1946,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 190,
-      "y": -190,
+      "y": -163,
       "z": 0
     },
     "_lrot": {
@@ -1996,7 +1996,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 82,
-      "height": 44
+      "height": 40
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2026,9 +2026,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 249,
-      "b": 237,
+      "r": 234,
+      "g": 232,
+      "b": 223,
       "a": 255
     },
     "_type": 1,
@@ -2083,7 +2083,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 3,
+      "x": 2,
       "y": 0,
       "z": 0
     },
@@ -2133,8 +2133,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 76,
-      "height": 44
+      "width": 78,
+      "height": 40
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2164,9 +2164,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 38,
-      "g": 59,
-      "b": 53,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -2175,7 +2175,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 112
     }
@@ -2211,7 +2211,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 277,
-      "y": -190,
+      "y": -163,
       "z": 0
     },
     "_lrot": {
@@ -2261,7 +2261,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 82,
-      "height": 44
+      "height": 40
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2291,9 +2291,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 249,
-      "b": 237,
+      "r": 234,
+      "g": 232,
+      "b": 223,
       "a": 255
     },
     "_type": 1,
@@ -2348,7 +2348,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 3,
+      "x": 2,
       "y": 0,
       "z": 0
     },
@@ -2398,8 +2398,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 76,
-      "height": 44
+      "width": 78,
+      "height": 40
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2429,9 +2429,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 38,
-      "g": 59,
-      "b": 53,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -2440,7 +2440,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 126
     }
@@ -2852,9 +2852,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 107,
-      "g": 58,
-      "b": 37,
+      "r": 96,
+      "g": 102,
+      "b": 92,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -2863,7 +2863,7 @@
     "_overflow": 1,
     "_enableWrapText": false,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 148
     }
@@ -3078,14 +3078,14 @@
     "_enabled": true,
     "_id": "",
     "_spriteFrame": {
-      "__uuid__": "7399be8f-20cd-4b2b-9ac5-3df9cd833f51@f9941",
+      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 247,
+      "g": 245,
+      "b": 238,
       "a": 255
     },
     "_type": 0,
@@ -3242,8 +3242,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 20,
-      "y": -19,
+      "x": 17,
+      "y": -12,
       "z": 0
     },
     "_lrot": {
@@ -3286,7 +3286,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 20,
+      "width": 16,
       "height": 2
     },
     "_anchorPoint": {
@@ -3317,9 +3317,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 178,
-      "g": 60,
-      "b": 36,
+      "r": 163,
+      "g": 66,
+      "b": 46,
       "a": 255
     },
     "_type": 1,
@@ -3357,8 +3357,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 47,
-      "y": -4,
+      "x": 40,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -3401,8 +3401,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 430,
-      "height": 60
+      "width": 424,
+      "height": 48
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -3427,23 +3427,23 @@
     "_enabled": true,
     "_id": "",
     "_string": "八大菜系 · 料理档案",
-    "_fontSize": 24,
-    "_actualFontSize": 24,
+    "_fontSize": 22,
+    "_actualFontSize": 22,
     "_lineHeight": 29,
     "_color": {
       "__type__": "cc.Color",
-      "r": 107,
-      "g": 58,
-      "b": 37,
+      "r": 96,
+      "g": 102,
+      "b": 92,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": false,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 175
     }

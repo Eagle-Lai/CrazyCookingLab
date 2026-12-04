@@ -92,7 +92,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 168,
-      "height": 131
+      "height": 155
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -117,17 +117,17 @@
     "_enabled": true,
     "_id": "",
     "_spriteFrame": {
-      "__uuid__": "d164a204-6b8c-4d2e-9c43-02bdead11a80@f9941",
+      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 243,
-      "b": 220,
+      "r": 247,
+      "g": 245,
+      "b": 238,
       "a": 255
     },
-    "_type": 1,
+    "_type": 0,
     "_sizeMode": 0,
     "__prefab": {
       "__id__": 6
@@ -156,8 +156,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 6,
-      "y": -6,
+      "x": 0,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -206,8 +206,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 156,
-      "height": 77
+      "width": 168,
+      "height": 106
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -237,9 +237,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 233,
-      "g": 216,
-      "b": 183,
+      "r": 234,
+      "g": 232,
+      "b": 223,
       "a": 255
     },
     "_type": 1,
@@ -271,8 +271,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 47,
-      "y": -7,
+      "x": 0,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -321,8 +321,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 74,
-      "height": 74
+      "width": 168,
+      "height": 106
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -386,8 +386,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 8,
-      "y": -84,
+      "x": 1,
+      "y": -109,
       "z": 0
     },
     "_lrot": {
@@ -436,8 +436,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 152,
-      "height": 23
+      "width": 166,
+      "height": 24
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -462,23 +462,23 @@
     "_enabled": true,
     "_id": "",
     "_string": "未知料理",
-    "_fontSize": 14,
-    "_actualFontSize": 14,
-    "_lineHeight": 18,
+    "_fontSize": 16,
+    "_actualFontSize": 16,
+    "_lineHeight": 21,
     "_color": {
       "__type__": "cc.Color",
-      "r": 56,
-      "g": 28,
-      "b": 25,
+      "r": 46,
+      "g": 48,
+      "b": 41,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "serif",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 24
     }
@@ -506,8 +506,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 8,
-      "y": -107,
+      "x": 1,
+      "y": -133,
       "z": 0
     },
     "_lrot": {
@@ -556,8 +556,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 152,
-      "height": 19
+      "width": 140,
+      "height": 18
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -584,21 +584,21 @@
     "_string": "料理类别",
     "_fontSize": 11,
     "_actualFontSize": 11,
-    "_lineHeight": 14,
+    "_lineHeight": 15,
     "_color": {
       "__type__": "cc.Color",
-      "r": 57,
-      "g": 41,
-      "b": 33,
+      "r": 96,
+      "g": 102,
+      "b": 92,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": false,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "Arial",
+    "_fontFamily": "sans-serif",
     "__prefab": {
       "__id__": 30
     }
