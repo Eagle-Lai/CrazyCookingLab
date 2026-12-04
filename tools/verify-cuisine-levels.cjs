@@ -24,6 +24,7 @@ negative('Art', rows => { rows[1].liveKey = rows[0].plannedKey; }, /Art/);
 negative('Art', rows => { rows[0].bundle = 'resources'; }, /Art/);
 negative('Ingredient', rows => { rows[0].artId = 'missing'; }, /Ingredient/);
 negative('Level', rows => { rows[0].openAfter = rows[1].levelId; }, /主线顺序或前置/);
+negative('Level', rows => { rows.find(level => level.mode === 'LOCAL').openAfter = 'LEVEL_001'; }, /Route/);
 negative('Journal', rows => { rows[0].rewardLevelId = 'LEVEL_001'; }, /Journal/);
 const plans = staging ? read(path.join(staging, 'plans.json')) : null;
 const witness = staging ? [] : table('LevelWitness', 'qa');
@@ -101,20 +102,13 @@ const stepsFor = id => staging ? plans[id] : witness.filter(row => row.levelId =
 assert.deepEqual(config.baseIngredients.length, 348);
 assert.equal(progress.current.levelId, 'LEVEL_001');
 assert.equal(progress.darkLevels.length, 4);
-assert.ok(progress.darkLevels.every(level => progress.isUnlocked(level.levelId, 'DARK')));
-assert.ok([...config.routes.values()].every(route => !progress.routeUnlocked(route)));
-assert.throws(() => progress.newGame('LEVEL_002', 'locked'));
-let opened = 0;
-for (const level of progress.mainLevels) {
-    const { commit } = replay(level, stepsFor(level.levelId), !!staging);
-    const expected = [...config.routes.values()].filter(route => route.openAfter === level.levelId);
-    assert.deepEqual(commit.openedRoutes, expected);
-    for (const route of expected) {
-        opened++;
-        assert.ok(config.levelsByRoute.get(route.id).every(table => progress.isUnlocked(table.levelId, 'LOCAL')));
-    }
+assert.equal(progress.newGame(null, 'fresh-lab').data.mode, 'LAB');
+for (const level of [...config.levelsByMode.get('LOCAL'), ...progress.darkLevels]) {
+    assert.equal(progress.newGame(level.levelId, 'fresh-' + level.levelId).data.mode, level.mode);
+    assert.equal(progress.isUnlocked(level.levelId, 'MAIN'), false);
 }
-assert.equal(opened, 16);
+assert.throws(() => progress.newGame('LEVEL_002', 'locked'));
+for (const level of progress.mainLevels) replay(level, stepsFor(level.levelId), !!staging);
 assert.ok(progress.mainComplete);
 for (const route of config.routes.values()) {
     const [one, two, three, four] = config.levelsByRoute.get(route.id);
@@ -252,6 +246,10 @@ assert.deepEqual(newPlayer.commit(early).discoveries, ['LAB_03']);
 const persisted = live.files.get(PROFILE_KEY);
 const profile = new Progress(live, config);
 const fromDisk = profile.restore(profile.profile.active);
+if (config.version === 'SESSION-1-ef463eb2') {
+    const beforeOpenModes = { ...profile.profile.active, configVersion: 'SESSION-1-ce1e81fd' };
+    assert.deepEqual(profile.restore(beforeOpenModes).snapshot(), fromDisk.snapshot());
+}
 assert.equal(fromDisk.data.levelId, 'DARK_01');
 assert.equal(fromDisk.data.progress.DARK_01_O1, 1);
 assert.equal(fromDisk.data.matchCount, 0);

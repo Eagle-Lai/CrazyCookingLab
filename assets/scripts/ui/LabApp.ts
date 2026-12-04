@@ -341,7 +341,7 @@ export class LabApp extends Component {
 
     openRouteFromResult(routeId: string): void {
         const route = this.config.routes.get(routeId);
-        if (!route || !this.progress.routeUnlocked(route)) return;
+        if (!route) return;
         this.localChapter = this.config.orderedCuisines.findIndex(cuisine => cuisine.id === route.cuisineId);
         this.session = null;
         this.sheets = [];

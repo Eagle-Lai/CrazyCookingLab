@@ -258,7 +258,7 @@
     <var name="cuisineId" type="string?#ref=Cuisine_菜系" comment="所属菜系" />
     <var name="routeId" type="string?#ref=Route_地方路线" comment="所属路线" />
     <var name="position" type="int" comment="模式或路线内顺序" />
-    <var name="openAfter" type="string?#ref=Level_关卡配置" comment="前置通关ID" />
+    <var name="openAfter" type="string?#ref=Level_关卡配置" comment="主线内的上一关，其他模式留空" />
     <var name="orderText" type="string!" comment="接单提示" />
     <var name="source" type="string!" comment="PDF页与段落" />
     <var name="rewardJournalId" type="string?#ref=Journal_寻艺手记" comment="首过奖励" />
@@ -367,7 +367,7 @@
     <var name="cuisineId" type="string!#ref=Cuisine_菜系" comment="菜系" />
     <var name="name" type="string!" comment="第5页路线全称" />
     <var name="sortIndex" type="int" comment="菜系内顺序" />
-    <var name="openAfter" type="string!#ref=Level_关卡配置" comment="首次完成此关后四桌均可进入" />
+    <var name="featureLevelId" type="string?#ref=Level_关卡配置" comment="可选的结算推荐位，路线从开局即可进入" />
     <var name="coverArtId" type="string!#ref=Art_资源键" comment="横封面" />
   </bean>
   <table name="Route_地方路线" value="RouteRow" index="id" mode="map" group="run" input="Route_地方路线.xlsx" output="Route" comment="地方路线" />

@@ -178,14 +178,12 @@ function levels(app: LabApp, dark: boolean): void {
     if (local && !route) {
         const list = v.list('Levels', routes.length * 102);
         routes.forEach((row, i) => {
-            const prereq = config.levelIndex.get(row.openAfter);
-            const open = progress.routeUnlocked(row);
             const count = config.levelsByRoute.get(row.id).filter(level => progress.profile.completedLevels[level.levelId]).length;
             levelCard(app, list.content, i, config.artKey(row.coverArtId), row.name, '四桌任选 · 已完成 ' + count + '/4',
-                open ? '查看四桌食单' : '未开放 · 完成「' + prereq.name + '」',
-                () => open ? app.go('UI04', row.id, 'LOCAL') : app.notify('先完成「' + prereq.name + '」'));
+                '查看四桌食单', () => app.go('UI04', row.id, 'LOCAL'));
         });
-        v.button('Enter', () => app.go('UI04'), '查看主线');
+        const next = rows.find(level => !progress.profile.completedLevels[level.levelId]) ?? rows[0];
+        v.button('Enter', next ? () => app.go('UI05', next.levelId) : undefined, '开始地方委托');
         return;
     }
     const list = v.list('Levels', rows.length * 102);
@@ -436,14 +434,14 @@ function result(app: LabApp): void {
     if (last) v.image('Report/Artwork', config.itemArt(last.outputDishId));
     const final = level === progress.mainLevels[progress.mainLevels.length - 1];
     const journal = config.journalsByLevel.get(level.levelId);
-    const opened = victory?.openedRoutes ?? [];
+    const featured = Array.from(config.routes.values()).filter(row => row.featureLevelId === level.levelId);
     const rows: BookRow[] = g.objectives.map(goal => ({
         title: app.objective(goal) + ' · ' + Math.min(goal.count, g.data.progress[goal.objectiveId]) + '/' + goal.count,
         body: config.menu.get(goal.targetId)?.caption,
         art: final && goal.type === 'CRAFT_DISH' ? config.itemArt(goal.targetId) : undefined,
     }));
     if (g.eventGoal) rows.push({ title: '完成三同 · ' + g.data.matchCount + '/' + g.eventGoal.groups + ' 组' });
-    for (const row of opened) rows.unshift({ title: '已开放 · ' + row.name,
+    for (const row of featured) rows.unshift({ title: row.name,
         body: '查看地方路线 · 四桌任选', action: () => app.openRouteFromResult(row.id) });
     if (journal && progress.received(journal.id)) rows.unshift({ title: victory?.journals.includes(journal.id) ?
         '本桌首过 · 已领取工艺图' : '查看已领工艺图', body: '寻艺手记  ›',
@@ -452,7 +450,7 @@ function result(app: LabApp): void {
         cuisine.name + ' ' + progress.cuisineCounts(cuisine.id).found + '/20').join('  ') });
     writeRows(app, 'Goals', rows);
     v.text('Discoveries', '本局新增 ' + discoveryCount + ' · ' + (final ?
-        '全册寻艺 ' + progress.rareCount + '/' + config.journals.size : opened.length ? '已开放地方路线' : '食单已完成'));
+        '全册寻艺 ' + progress.rareCount + '/' + config.journals.size : '食单已完成'));
     const next = level.mode === 'MAIN' ? progress.mainLevels[progress.mainLevels.indexOf(level) + 1] : undefined;
     const unknown = Array.from(config.journals.values()).find(row => !progress.discoveredDish(row.dishId));
     v.button('Next', next ? () => app.replace('UI05', next.levelId) : final ?
@@ -460,8 +458,8 @@ function result(app: LabApp): void {
         next ? '下一关 · ' + next.name : final ? (unknown ? '去试这道菜' : '寻艺已全齐') :
             level.mode === 'LOCAL' ? '返回路线 · 四桌任选' : '返回挑战');
     v.button('Levels', final ? () => app.go('UI18', progress.revisit ? 'revisit' : undefined) :
-        opened.length ? () => app.openRouteFromResult(opened[0].id) : () => app.leave(),
-        final ? '看手艺' : opened.length ? '查看新路线' : '返回选关');
+        featured.length ? () => app.openRouteFromResult(featured[0].id) : () => app.leave(),
+        final ? '看手艺' : featured.length ? '查看地方路线' : '返回选关');
     v.button('Replay', () => app.restart(), final ? '再摆一桌' : '重打本桌');
 }
 
@@ -545,7 +543,7 @@ function help(app: LabApp): void {
         ],
         ['特殊状态', '冰封食材需先解冻。变质食材不能参与三同或料理合成。长按食材可查看状态。'],
         ['料理发现', '隐藏配方先给出类别与线索。首次成功制作后，图鉴会收录完整菜谱。'],
-        ['地方食单与寻艺', '主线首胜开放地方路线，每条路线四桌任选。寻艺提示可随时展开，完成指定食单后可领工艺图。'],
+        ['地方食单与寻艺', '八大菜系的地方路线从开局即可任选，每条路线有四桌食单，也可以先做第四桌。寻艺提示可随时展开，完成指定食单后可领工艺图。'],
         ['订单与道具', '点击前查看步数和道具库存。有候选料理时，即使槽已满仍可确认合成。'],
     ];
     const list = app.screen.list('Topics', rows.length * 114);

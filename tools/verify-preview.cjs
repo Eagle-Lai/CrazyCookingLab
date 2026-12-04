@@ -144,7 +144,7 @@ async function run() {
         return page;
     }
     try {
-        const page = await open(375, 812);
+        let page = await open(375, 812);
         await imageReady(page, 'Backdrop/Artwork', 'homeSignature');
         await screenshot(page, 'home');
         await pathClick(page, homeControls + 'Modes');
@@ -153,10 +153,14 @@ async function run() {
         await pathClick(page, 'Local/Enter');
         assert.equal((await state(page)).mode, 'LOCAL');
         await click(page, '长沙街口与常德粉铺', 'label');
-        assert.equal((await state(page)).key, undefined);
-        await screenshot(page, 'locked-route');
-        await click(page, '‹');
-        await click(page, '‹');
+        assert.equal((await state(page)).key, 'RT_XIANG_1');
+        await click(page, '第 4 桌', 'label');
+        assert.equal((await state(page)).key, 'RT_XIANG_1_04');
+        await click(page, '开始实验');
+        assert.equal((await state(page)).level, 'RT_XIANG_1_04');
+        assert.deepEqual((await state(page)).solved, []);
+        await page.close();
+        page = await open(375, 812);
         assert.equal(await page.evaluate(() => cookingApp().progress.isUnlocked('LEVEL_002')), false);
         await pathClick(page, homeControls + 'Campaign/Enter');
         assert.equal((await state(page)).key, 'LEVEL_001');
@@ -202,7 +206,7 @@ async function run() {
         assert.equal(await page.evaluate(() => cookingApp().screen.at('Next/Caption').getComponent(cc.Label).string),
             '下一关 · 鱼头上桌');
         await screenshot(page, 'opening-win');
-        await click(page, '查看新路线');
+        await click(page, '查看地方路线');
         assert.equal((await state(page)).key, 'RT_XIANG_1');
         await screenshot(page, 'four-tables');
         await click(page, '第 4 桌', 'label');

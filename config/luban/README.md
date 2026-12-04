@@ -55,7 +55,7 @@ pwsh -File tools/check.ps1 -FullCoverage
 | [BoardInstance · 棋盘实例](Datas/BoardInstance_棋盘实例.xlsx) | `levelId+instanceId` | 555 | 逐关实例的占位、状态、层级与遮挡 | [JSON](../../assets/resources/config/BoardInstance.json) |
 | [Art · 资源键](Datas/Art_资源键.xlsx) | `artId` | 570 | 稳定资源ID、中文标签、分包及计划或生效加载键 | [JSON](../../assets/resources/config/Art.json) |
 | [Cuisine · 菜系](Datas/Cuisine_菜系.xlsx) | `id` | 8 | 八系顺序与席印、手艺合页阈值 | [JSON](../../assets/resources/config/Cuisine.json) |
-| [Route · 地方路线](Datas/Route_地方路线.xlsx) | `id` | 16 | 地方路线、封面、四桌开放条件 | [JSON](../../assets/resources/config/Route.json) |
+| [Route · 地方路线](Datas/Route_地方路线.xlsx) | `id` | 16 | 地方路线、封面、可选的主线结算推荐位（四桌开局任选） | [JSON](../../assets/resources/config/Route.json) |
 | [Journal · 寻艺手记](Datas/Journal_寻艺手记.xlsx) | `id` | 24 | 盖碗、谜面、关键线索、完整揭底、特写及首过来源 | [JSON](../../assets/resources/config/Journal.json) |
 | [MenuCard · 正式菜卡](Datas/MenuCard_正式菜卡.xlsx) | `dishId` | 160 | 正式菜的版本、场景、档次、发现方式、识别点、文案、关联菜与资料索引 | [JSON](../../assets/resources/config/MenuCard.json) |
 | [Mode · 玩法模式](Datas/Mode_玩法模式.xlsx) | `id` | 4 | 三个关卡入口及独立自由实验 | [JSON](../../assets/resources/config/Mode.json) |

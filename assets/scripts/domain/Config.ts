@@ -21,7 +21,7 @@ export interface Art {
 }
 export interface Backdrop { id: string; artId: string; label: string; }
 export interface Cuisine { id: string; name: string; sortIndex: number; sealArtId: string; sealCount: number; folioCount: number; }
-export interface LocalRoute { id: string; cuisineId: string; name: string; sortIndex: number; openAfter: string; coverArtId: string; }
+export interface LocalRoute { id: string; cuisineId: string; name: string; sortIndex: number; featureLevelId: string | null; coverArtId: string; }
 export interface Mode { id: ModeId; name: string; entry: string; }
 export interface Journal {
     id: string; dishId: string; recipeId: string; rewardLevelId: string; unknownArtId: string; craftArtId: string;
@@ -170,7 +170,7 @@ export class Config {
         const data = tables as Record<TableName, any[]>;
         this.contentFingerprint = fingerprint(names.map(name => data[name]));
         const presentation = new Set(['name', 'label', 'description', 'feedback', 'hiddenHint', 'iconKey', 'artId',
-            'visualBrief', 'animationKey', 'designBasis', 'orderText', 'source', 'inspectText']);
+            'visualBrief', 'animationKey', 'designBasis', 'orderText', 'source', 'inspectText', 'featureLevelId']);
         const rules = [...LEGACY_TABLES, 'Route', 'EventGoal'] as const;
         this.version = legacyFixture ? 'V1.0-' + this.contentFingerprint : 'SESSION-1-' + fingerprint(
             JSON.stringify(rules.map(name => data[name]), (key, value) => presentation.has(key) ? undefined : value));
@@ -376,13 +376,13 @@ export class Config {
             requireConfig(level.position === i + 1 && level.openAfter === null && level.routeId === null &&
                 level.cuisineId === null, 'Level 挑战归属错误 ' + level.levelId);
         for (const row of this.routes.values()) {
-            const prerequisite = this.levelIndex.get(row.openAfter);
+            const feature = this.levelIndex.get(row.featureLevelId);
             const tables = this.levelsByRoute.get(row.id) ?? [];
             requireConfig(this.cuisines.has(row.cuisineId) && present(row.name) && positive(row.sortIndex) &&
-                this.arts.has(row.coverArtId) && visible.has(row.openAfter) && prerequisite?.mode === 'MAIN' &&
-                prerequisite.cuisineId === row.cuisineId && tables.length === 4 &&
+                this.arts.has(row.coverArtId) && (row.featureLevelId === null ||
+                    (feature?.mode === 'MAIN' && feature.cuisineId === row.cuisineId)) && tables.length === 4 &&
                 tables.every((level, i) => level.mode === 'LOCAL' && level.cuisineId === row.cuisineId &&
-                    level.position === i + 1 && level.openAfter === row.openAfter),
+                    level.position === i + 1 && level.openAfter === null),
                 'Route 开放条件或桌次错误 ' + row.id);
         }
         for (const level of this.levels) {

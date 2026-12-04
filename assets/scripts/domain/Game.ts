@@ -69,8 +69,11 @@ export class Game {
         if (snapshot) {
             const migrated = config.contentVersion === 'V1.0' ?
                 { turns: snapshot.moves, matchCount: 0, wave: 1, section: 0, mechanismUses: {}, ...snapshot } : snapshot;
-            this.validateSnapshot(migrated);
-            this.data = copy(migrated);
+            // These releases share identical board and simulation rules. Only mode entry changed.
+            const compatible = config.version === 'SESSION-1-ef463eb2' && migrated.configVersion === 'SESSION-1-ce1e81fd'
+                ? { ...migrated, configVersion: config.version } : migrated;
+            this.validateSnapshot(compatible);
+            this.data = copy(compatible);
         } else {
             this.rules.prepare();
             this.settle();

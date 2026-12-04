@@ -1,4 +1,4 @@
-import { Collection, Config, Level, LocalRoute, ModeId } from './Config';
+import { Collection, Config, Level, ModeId } from './Config';
 import { copy, Game, LevelMode, Snapshot } from './Game';
 
 export interface Settings {
@@ -22,7 +22,6 @@ export interface Profile {
 export interface CommitResult {
     discoveries: string[];
     journals: string[];
-    openedRoutes: LocalRoute[];
     firstWin: boolean;
 }
 export interface Storage { getItem(key: string): string | null; setItem(key: string, value: string): void; }
@@ -56,7 +55,7 @@ function validCompletion(value: unknown): value is Completion {
     return record(value) && Number.isInteger(value.bestStars) && value.bestStars >= 1 && value.bestStars <= 3 &&
         Number.isSafeInteger(value.bestScore) && value.bestScore >= 0;
 }
-const emptyResult = (): CommitResult => ({ discoveries: [], journals: [], openedRoutes: [], firstWin: false });
+const emptyResult = (): CommitResult => ({ discoveries: [], journals: [], firstWin: false });
 
 export class Progress {
     profile = defaults();
@@ -161,7 +160,6 @@ export class Progress {
             !this.profile.completedLevels[level.levelId]) ?? this.mainLevels[this.mainLevels.length - 1];
     }
     get mainComplete(): boolean { return this.mainLevels.every(level => !!this.profile.completedLevels[level.levelId]); }
-    routeUnlocked(route: LocalRoute): boolean { return !!this.profile.completedLevels[route.openAfter]; }
     isUnlocked(id: string, requested?: ModeId | LevelMode): boolean {
         const level = this.config.levelIndex.get(id);
         if (!level || !this.config.levels.includes(level)) return false;
@@ -172,8 +170,7 @@ export class Progress {
                 !!this.profile.completedLevels[id];
         }
         if (mode && mode !== level.mode) return false;
-        if (level.mode === 'DARK') return true;
-        if (level.mode === 'LOCAL') return this.routeUnlocked(this.config.routes.get(level.routeId));
+        if (level.mode !== 'MAIN') return true;
         return !level.openAfter || !!this.profile.completedLevels[id] || !!this.profile.completedLevels[level.openAfter];
     }
 
@@ -224,7 +221,6 @@ export class Progress {
                 next.journalRewards[journal.id] = { levelId: id, sessionId: snapshot.sessionId };
                 result.journals.push(journal.id);
             }
-            result.openedRoutes = Array.from(this.config.routes.values()).filter(route => route.openAfter === id);
         });
         return result;
     }

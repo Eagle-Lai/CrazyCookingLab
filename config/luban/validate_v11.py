@@ -81,13 +81,13 @@ def validate_cuisines(d):
         if l['mode']=='DARK': require(not l['openAfter'],l['levelId'],'挑战应常驻')
     for route in d['Route']:
         r=route['id']
-        ci=next(i for i,c in enumerate(order) if c['id']==route['cuisineId'])
-        require(route['openAfter']==main[ci*4+(0 if route['sortIndex']==1 else 3)]['levelId'],r,'路线前置关错误')
+        feature=levels.get(route['featureLevelId'])
+        require(route['featureLevelId'] is None or (feature and feature['mode']=='MAIN' and feature['cuisineId']==route['cuisineId']),r,'路线推荐关错误')
         menu=sorted([k for k,c in cards.items() if c['routeId']==r],key=lambda k:evidence[k]['row'])
         desks=sorted([l for l in levels.values() if l['routeId']==r],key=lambda l:l['position'])
         require(len(desks)==4 and len(menu)==8,r,'路线内容不足')
         for j,l in enumerate(desks):
-            require(l['openAfter']==route['openAfter'] and objectives[l['levelId']]==menu[2*j:min(7,2*j+2)],l['levelId'],'委托位置或任选前置不符')
+            require(l['openAfter'] is None and objectives[l['levelId']]==menu[2*j:min(7,2*j+2)],l['levelId'],'委托应从开局任选且食单须与桌次相符')
         require(journals[menu[7]]['rewardLevelId']==desks[3]['levelId'],r,'第4桌领图错误')
     uses=set()
     for group in ['Dish','Ingredient','Route','Cuisine','Backdrop','MenuCard','Journal']:
