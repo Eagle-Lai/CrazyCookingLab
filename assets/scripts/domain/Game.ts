@@ -72,8 +72,10 @@ export class Game {
             // These releases share identical board and simulation rules. Only mode entry changed.
             const compatible = config.version === 'SESSION-1-ef463eb2' && migrated.configVersion === 'SESSION-1-ce1e81fd'
                 ? { ...migrated, configVersion: config.version } : migrated;
-            this.validateSnapshot(compatible);
-            this.data = copy(compatible);
+            const restored = config.version === 'SESSION-1-bf0df54d' && compatible.configVersion === 'SESSION-1-1a9c1991'
+                ? this.restoreOffsetDeal(compatible) : compatible;
+            this.validateSnapshot(restored);
+            this.data = copy(restored);
         } else {
             this.rules.prepare();
             this.settle();
@@ -81,6 +83,23 @@ export class Game {
     }
 
     snapshot(): Snapshot { return copy(this.data); }
+
+    private restoreOffsetDeal(snapshot: Snapshot): Snapshot {
+        const saved = copy(snapshot);
+        const seeds = new Map(this.data.board.map(item => [item.instanceId, item]));
+        // The deal changed coordinates and covers. Collected ingredients, timers,
+        // tray order and already resolved recipe events still belong to this run.
+        for (const item of [...saved.board, ...saved.tray, saved.anchor, saved.undo?.anchor]) {
+            const seed = item && seeds.get(item.instanceId);
+            if (seed) Object.assign(item, { x: seed.x, y: seed.y, layer: seed.layer });
+        }
+        for (const item of saved.board) {
+            const seed = seeds.get(item.instanceId);
+            if (seed) item.blockedBy = seed.blockedBy.slice();
+        }
+        saved.configVersion = this.config.version;
+        return saved;
+    }
 
     private validateSnapshot(s: Snapshot): void {
         requireConfig(s.configVersion === this.config.version && s.levelId === this.data.levelId &&
@@ -234,7 +253,9 @@ export class Game {
         const surface = ids.map(id => this.data.board.find(item => item.instanceId === id));
         if (!surface.every(item => item && this.available(item) && !this.rules.clickBox(item))) return false;
         for (let i = 1; i < surface.length; i++) {
-            if (Math.abs(surface[i].x - surface[i - 1].x) + Math.abs(surface[i].y - surface[i - 1].y) !== 1) return false;
+            const dx = Math.abs(surface[i].x - surface[i - 1].x), dy = Math.abs(surface[i].y - surface[i - 1].y);
+            const unit = this.config.gridUnitsPerTile;
+            if (Math.max(dx, dy) !== unit || Math.min(dx, dy) > unit / 2) return false;
         }
         // Resolve against a copy so a blocked slot, a state change, or an invalid combination never takes half a gesture.
         const trial = new Game(this.config, this.level.levelId, this.data.sessionId, this.data, this.wasDiscovered);

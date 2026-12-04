@@ -48,6 +48,24 @@ const observations = [];
 function replay(level, steps, generate, profile = progress, suffix = '') {
     const id = level.levelId;
     const game = profile.newGame(id, id + suffix);
+    const surface = game.selectable;
+    assert.ok(surface.length >= 8 && surface.length <= 16, id + ' opening choices');
+    assert.equal(new Set(surface.map(item => item.x + ',' + item.y)).size, surface.length, id + ' overlapping choices');
+    assert.ok(new Set(surface.map(item => item.x)).size >= 3, id + ' board width');
+    for (const item of game.data.board) {
+        const covers = game.data.board.filter(t => t.layer > item.layer &&
+            Math.abs(t.x - item.x) < config.gridUnitsPerTile && Math.abs(t.y - item.y) < config.gridUnitsPerTile);
+        assert.deepEqual(item.blockedBy.slice().sort(), covers.map(t => t.instanceId).sort(), id + ' physical coverage');
+    }
+    const coordinates = axis => game.data.board.map(t => t[axis]);
+    const center = axis => (Math.min(...coordinates(axis)) + Math.max(...coordinates(axis))) / 2;
+    const cx = center('x'), cy = center('y');
+    assert.ok(game.data.board.some(t => Math.abs(t.x - cx) <= 1.5 && Math.abs(t.y - cy) <= 1.5),
+        id + ' center must sit inside an ingredient face');
+    const depth = new Map();
+    for (const tile of [...game.data.board].sort((a,b) => b.layer - a.layer))
+        depth.set(tile.instanceId, 1 + Math.max(0, ...tile.blockedBy.map(cover => depth.get(cover))));
+    assert.ok(Math.max(...depth.values()) >= 3, id + ' playable stack depth');
     let commit;
     let groups = 0, clicks = 0, maxChainCraft = 0, freezing = 0;
     for (const [i, step] of steps.entries()) {
@@ -139,14 +157,34 @@ assert.equal(first.collectStroke([seeds[0],seeds[4]],first.data.revision),false)
 assert.equal(first.click(seeds[6]),false);
 for(const i of [2,6]) assert.ok(first.click(seeds[i]));
 craftName(first,'辣椒炒肉');
+for (const cap of ['T07_1','T01_1']) assert.ok(first.click('LEVEL_001_' + cap));
 assert.ok(first.collectStroke(seeds.slice(3,6),first.data.revision));
 for(const i of [0,1,7]) assert.ok(first.click(seeds[i]));
+const remainingTriples = first.data.board.filter(item => item.instanceId.includes('_T')).length / 3;
+for (const item of first.remainingBoard) assert.ok(first.click(item.instanceId));
 assert.equal(first.data.state,'WIN');
-assert.equal(first.data.matchCount,2);
-assert.equal(first.data.peak,4);
-assert.equal(checks.find(r=>r.levelId==='LEVEL_001').peakTray,4);
+assert.equal(first.data.matchCount,2 + remainingTriples);
+assert.equal(first.data.peak,6);
+assert.equal(checks.find(r=>r.levelId==='LEVEL_001').peakTray,6);
 assert.equal(progress.stars(first),3);
 const shared=new Game(config,'LEVEL_034','shared');
+const fork = new Game(config, 'LEVEL_034', 'last-slot');
+const sequence = fork.data.board.filter(item => item.instanceId.includes('_T'));
+for (const tile of sequence.slice(0,5)) assert.ok(fork.click(tile.instanceId));
+assert.equal(fork.data.tray.length, fork.data.capacity - 1);
+const wrong = new Game(config, 'LEVEL_034', 'last-slot', fork.snapshot());
+assert.ok(wrong.click('LEVEL_034_T03_2'));
+assert.equal(wrong.data.state, 'FAIL');
+assert.ok(fork.click(sequence[5].instanceId));
+assert.ok(fork.open && fork.data.matchCount === 1);
+const peel = new Game(config, 'LEVEL_001', 'cross-cover');
+for (const cap of ['T07_1','T01_1']) assert.ok(peel.click('LEVEL_001_' + cap));
+const bridge = peel.data.board.find(t => t.blockedBy.length === 2 && t.blockedBy.every(id =>
+    peel.selectable.some(top => top.instanceId === id)));
+assert.ok(bridge && !peel.click(bridge.instanceId));
+assert.ok(peel.click(bridge.blockedBy[0]) && !peel.click(bridge.instanceId));
+assert.ok(peel.click(bridge.blockedBy[1]) && peel.click(bridge.instanceId));
+for (const item of shared.data.board.filter(i => i.instanceId.includes('_T'))) assert.ok(shared.click(item.instanceId));
 // Hold the two portions of sauce/starch before using the sixth slot for the scored fish.
 for(const n of ['鲤鱼','淀粉','糖醋汁','淀粉','糖醋汁','花刀鳜鱼']){
     const item=shared.selectable.find(x=>x.configId===byName.get(n).id);

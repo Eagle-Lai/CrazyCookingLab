@@ -76,7 +76,7 @@ export function executeEffect(game: Game, effect: Effect, trigger: string, targe
         return game.clearItems(pool.filter(item => !item.protected && !item.locked &&
             game.config.item(item.configId).itemType === 'INGREDIENT' &&
             (effect.effectType === 'CLEAR_ROW' ? item.y === anchor.y :
-                item.layer === anchor.layer && Math.abs(item.x - anchor.x) + Math.abs(item.y - anchor.y) <= p.radius))
+                item.layer === anchor.layer && Math.abs(item.x - anchor.x) + Math.abs(item.y - anchor.y) <= p.radius * game.config.gridUnitsPerTile))
             .sort((a, b) => a.instanceId.localeCompare(b.instanceId)).slice(0, p.maxTargets));
     }
     case 'FREEZE': {

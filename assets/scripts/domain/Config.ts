@@ -125,6 +125,7 @@ export class Config {
     readonly version: string;
     readonly contentVersion: 'V1.0' | 'V1.1';
     readonly contentFingerprint: string;
+    readonly gridUnitsPerTile: number;
     readonly items: Map<string, ItemConfig>;
     readonly tags: Map<string, TagConfig>;
     readonly itemTags = new Map<string, Set<string>>();
@@ -186,6 +187,7 @@ export class Config {
         this.transitions = group(data.StateTransition, 'effectId');
         this.tools = index(data.Tool, 'toolId');
         this.mechanisms = index(data.LevelMechanism, 'mechanismId');
+        this.gridUnitsPerTile = data.LevelMechanism.find(row => row.handlerKey === 'BLOCK_DAG')?.params.gridUnitsPerTile ?? 1;
         this.interactions = Array.from(index<Interaction>(data.IngredientInteraction, 'interactionId').values());
         this.levelIndex = index(data.Level, 'levelId');
         this.levels = Array.from(this.levelIndex.values())

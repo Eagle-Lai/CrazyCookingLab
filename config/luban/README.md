@@ -52,7 +52,7 @@ pwsh -File tools/check.ps1 -FullCoverage
 | [LevelMechanism · 关卡机制](Datas/LevelMechanism_关卡机制.xlsx) | `mechanismId` | 4 | 开放、叠层、候选与木耳预装槽 | [JSON](../../assets/resources/config/LevelMechanism.json) |
 | [Level · 关卡配置](Datas/Level_关卡配置.xlsx) | `levelId` | 104 | 模式、所属路线、顺序、前置、限制、库存、食单、来源与奖励 | [JSON](../../assets/resources/config/Level.json) |
 | [LevelObjective · 关卡目标](Datas/LevelObjective_关卡目标.xlsx) | `objectiveId` | 171 | 成菜、黑暗成菜与清盘的现有事件目标 | [JSON](../../assets/resources/config/LevelObjective.json) |
-| [BoardInstance · 棋盘实例](Datas/BoardInstance_棋盘实例.xlsx) | `levelId+instanceId` | 555 | 逐关实例的占位、状态、层级与遮挡 | [JSON](../../assets/resources/config/BoardInstance.json) |
+| [BoardInstance · 棋盘实例](Datas/BoardInstance_棋盘实例.xlsx) | `levelId+instanceId` | 3660 | 逐关实例的占位、状态、层级与遮挡 | [JSON](../../assets/resources/config/BoardInstance.json) |
 | [Art · 资源键](Datas/Art_资源键.xlsx) | `artId` | 570 | 稳定资源ID、中文标签、分包及计划或生效加载键 | [JSON](../../assets/resources/config/Art.json) |
 | [Cuisine · 菜系](Datas/Cuisine_菜系.xlsx) | `id` | 8 | 八系顺序与席印、手艺合页阈值 | [JSON](../../assets/resources/config/Cuisine.json) |
 | [Route · 地方路线](Datas/Route_地方路线.xlsx) | `id` | 16 | 地方路线、封面、可选的主线结算推荐位（四桌开局任选） | [JSON](../../assets/resources/config/Route.json) |
@@ -67,7 +67,7 @@ pwsh -File tools/check.ps1 -FullCoverage
 
 | 源表 | 主键 | 行 | 用途 | 导出 |
 |---|---|---:|---|---|
-| [LevelWitness · 关卡路径](Datas/LevelWitness_关卡路径.xlsx) | `levelId+stepIndex` | 705 | 104关按顺序执行的点击、连划和确认实例 | [JSON](json/QA/LevelWitness.json) |
+| [LevelWitness · 关卡路径](Datas/LevelWitness_关卡路径.xlsx) | `levelId+stepIndex` | 3774 | 104关按顺序执行的点击、连划和确认实例 | [JSON](json/QA/LevelWitness.json) |
 | [LevelCheck · 关卡校验](Datas/LevelCheck_关卡校验.xlsx) | `levelId` | 104 | 回放获得的峰值、目标数、用步与结果 | [JSON](json/QA/LevelCheck.json) |
 | [CandidateIndex · 精确候选索引](Datas/CandidateIndex_精确候选索引.xlsx) | `recipeId` | 171 | 每个正式、备料、支线配方的精确料组索引 | [JSON](json/QA/CandidateIndex.json) |
 | [CoverageSummary · 覆盖范围](Datas/CoverageSummary_覆盖范围.xlsx) | `size` | 3 | 大料池理论分母、完整匹配数与小池穷举范围 | [JSON](json/QA/CoverageSummary.json) |
