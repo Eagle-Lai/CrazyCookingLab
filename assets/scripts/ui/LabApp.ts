@@ -125,7 +125,6 @@ export class LabApp extends Component {
                 for (const id of card.sourceIds)
                     if (!cultureSources.has(id)) throw new Error('MenuCard ' + card.dishId + ' 引用了未登记的来源 ' + id);
             this.kit.setArt(this.config.arts);
-            this.applyBackdrop();
             await this.kit.load();
             this.loadedCount++;
             this.progress = new Progress(platform.storage, this.config);
@@ -199,8 +198,9 @@ export class LabApp extends Component {
     }
 
     private applyBackdrop(): void {
-        const id = ({ UI01: 'VIEW_56A1FF1DA3', UI02: 'VIEW_B886156587', UI18: 'VIEW_21BE5578E8',
-            UI07: 'VIEW_0D24A0F235' })[this.page.id];
+        // UI01 and UI02 use the original banquet photos embedded in their prefabs.
+        const id = ({ UI18: 'VIEW_21BE5578E8', UI07: 'VIEW_0D24A0F235' })[this.page.id];
+        if (!id) return;
         const art = this.config?.backdrops.get(id);
         const key = this.config?.artKey(art?.artId);
         if (!key) return;

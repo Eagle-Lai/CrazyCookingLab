@@ -145,7 +145,7 @@ async function run() {
     }
     try {
         const page = await open(375, 812);
-        await imageReady(page, 'Backdrop/Artwork', bgArt('VIEW_B886156587'));
+        await imageReady(page, 'Backdrop/Artwork', 'homeSignature');
         await screenshot(page, 'home');
         await pathClick(page, homeControls + 'Modes');
         assert.equal((await state(page)).route, 'UI03');
