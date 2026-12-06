@@ -25,16 +25,16 @@ import type { Art } from '../domain/Config';
 import { FoodPhotography } from './FoodPhotography';
 
 export const palette = {
-    paper: '#F7F5EE',
-    text: '#2E3029',
-    muted: '#60665C',
-    jade: '#384B3C',
-    celadon: '#E2E9DF',
-    tan: '#EAE8DF',
-    plum: '#505748',
-    lotus: '#F2E5DB',
-    gold: '#DBCBAF',
-    cinnabar: '#A3422E',
+    paper: '#FFF0D9',
+    porcelain: '#FFF8EB',
+    text: '#482419',
+    muted: '#754B36',
+    vermilion: '#C64028',
+    honey: '#F8D99E',
+    tan: '#F4DEBD',
+    lotus: '#FBE2CC',
+    gold: '#EAC181',
+    cinnabar: '#C23B22',
 };
 const color = (value: string) => new Color().fromHEX(value);
 
@@ -105,7 +105,7 @@ export class View {
             label.color = color(palette.muted);
         } else if (tone) {
             node.getComponent(Sprite).color = color(tone);
-            label.color = color([palette.jade, palette.plum, palette.cinnabar].includes(tone) ? '#FFFFFF' : palette.text);
+            label.color = color(tone === palette.cinnabar || tone === palette.vermilion ? palette.porcelain : palette.text);
         }
         node.getComponent(Button).interactable = !!action;
         if (action) node.on(Button.EventType.CLICK, action);
@@ -198,7 +198,8 @@ export class Kit {
             resources.loadDir('prefabs', Prefab, (error, list) => (error ? reject(error) : resolve(list))),
         );
         all.forEach((asset) => this.prefabs.set(asset.name, asset));
-        const screens = Array.from({ length: 30 }, (_, i) => 'UI' + String(i + 1).padStart(2, '0'));
+        const screens = Array.from({ length: 30 }, (_, i) => 'UI' + String(i + 1).padStart(2, '0'))
+            .filter(name => name !== 'UI14');
         const items = ['FoodTile', 'ChapterTab', 'DarkLevelCard', 'FactRow', 'FilterTab', 'GoalLine', 'HelpRow',
             'LevelCard', 'Navigation', 'OfferRow', 'OrderRow', 'PairChoice', 'RecipeCard', 'SlotRow', 'ToolRow', 'TraySlot'];
         for (const name of [...screens, ...items])

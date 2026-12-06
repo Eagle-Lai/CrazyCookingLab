@@ -25,6 +25,9 @@ async function position(page, value, type = 'button') {
             }
             if (type === 'tile') return node.name.endsWith(' ' + value) &&
                 (node.name.startsWith('FoodTile ') || node.name.startsWith('UI12 ')) ? node : null;
+            if (type === 'dishArt' || type === 'dishDetails')
+                return node.name === 'RecipeCard' && node.getChildByName('Name').getComponent(cc.Label).string === value ?
+                    node.getChildByName(type === 'dishArt' ? 'Artwork' : 'Details') : null;
             if (type === 'label') return node.getComponent(cc.Label)?.string === value ? node.parent : null;
             return node.getChildByName('Caption')?.getComponent(cc.Label)?.string === value &&
                 node.getComponent(cc.Button)?.interactable ? node : null;
@@ -72,10 +75,6 @@ const state = page => page.evaluate(() => {
 });
 
 async function screenshot(page, name) {
-    if (name === 'free-lab') {
-        await page.waitForFunction(() => cookingApp().screen.at('Ingredients/Viewport/Content').children
-            .every(node => node.getChildByName('Artwork')?.getComponent(cc.Sprite)?.spriteFrame));
-    }
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.screenshot({ path: path.join(project, 'temp', 'preview-v11-' + name + '.png') });
 }
@@ -99,6 +98,14 @@ const dishArt = id => art.get(config('Dish').find(row => row.id === id).artId);
 
 async function clickBoard(page, id) { await click(page, id, 'tile'); }
 async function pathClick(page, p) { await click(page, p, 'path'); }
+async function clickBookHint(page, title) {
+    await page.evaluate(title => {
+        const list = cookingApp().screen.at('Slots').getComponent(cc.ScrollView);
+        const row = list.content.children.find(node => node.getChildByName('Title').getComponent(cc.Label).string === title);
+        list.scrollToOffset(new cc.Vec2(0, Math.max(0, -row.position.y - 25)), 0);
+    }, title);
+    await click(page, title, 'label');
+}
 async function offer(page) { await pathClick(page, 'Offer'); }
 async function applyCraft(page) {
     const { sheets } = await state(page);
@@ -150,6 +157,7 @@ async function run() {
         await screenshot(page, 'home');
         await pathClick(page, homeControls + 'Modes');
         assert.equal((await state(page)).route, 'UI03');
+        assert.deepEqual(await page.evaluate(() => [...cookingApp().config.modes.keys()]), ['MAIN', 'LOCAL', 'DARK']);
         await screenshot(page, 'modes');
         await pathClick(page, 'Local/Enter');
         assert.equal((await state(page)).mode, 'LOCAL');
@@ -162,7 +170,14 @@ async function run() {
         assert.deepEqual((await state(page)).solved, []);
         await page.close();
         page = await open(375, 812);
-        assert.equal(await page.evaluate(() => cookingApp().progress.isUnlocked('LEVEL_002')), false);
+        await pathClick(page, homeControls + 'LevelSelect/Enter');
+        await click(page, '第 4 关 · 两桌午饭', 'label');
+        assert.equal((await state(page)).key, 'LEVEL_004');
+        await click(page, '开始实验');
+        assert.equal((await state(page)).level, 'LEVEL_004');
+        assert.deepEqual((await state(page)).solved, []);
+        await click(page, '‹'); await click(page, '确认');
+        await click(page, '‹');
         await pathClick(page, homeControls + 'Campaign/Enter');
         assert.equal((await state(page)).key, 'LEVEL_001');
         await click(page, '开始实验');
@@ -328,29 +343,80 @@ async function run() {
         await click(page, '图鉴');
         await imageReady(page, 'Backdrop/Artwork', 'paper');
         assert.equal((await state(page)).route, 'UI18');
+        const visibleRecipes = await page.evaluate(() => {
+            const app = cookingApp();
+            const cards = app.screen.at('SafeArea/Recipes/Viewport/Content').children;
+            return cards.slice(0, 3).map(card => ({
+                name: card.getChildByName('Name').getComponent(cc.Label).string,
+                status: card.getChildByName('Category').getComponent(cc.Label).string.split(' · ').at(-1),
+                dimmed: card.getChildByName('Artwork').getComponent(cc.Sprite).color.toHEX() !== 'ffffff' ||
+                    !!card.getChildByName('UndiscoveredShade'),
+            }));
+        });
+        assert.deepEqual(visibleRecipes, ['DISH_XIANG_01', 'DISH_XIANG_11', 'DISH_XIANG_02'].map((id, i) => ({
+            name: config('Dish').find(dish => dish.id === id).name,
+            status: i < 2 ? '已做' : '未做',
+            dimmed: false,
+        })));
         await page.waitForFunction(() => cookingApp().screen.at('SafeArea/Recipes/Viewport/Content')
             .children[0]?.getChildByName('Artwork')?.getComponent(cc.Sprite)?.spriteFrame?.name.startsWith('dish/'));
         await screenshot(page, 'album');
+        const nameOf = id => config('Dish').find(dish => dish.id === id).name;
+        await click(page, nameOf('DISH_XIANG_02'), 'dishArt');
+        const fromDish = await state(page);
+        assert.deepEqual([fromDish.route, fromDish.level], ['UI07', 'LEVEL_002']);
+        await click(page, '‹'); await click(page, '确认');
+        assert.equal((await state(page)).route, 'UI18');
+        await click(page, nameOf('DISH_XIANG_11'), 'dishDetails');
+        assert.equal((await state(page)).route, 'UI19');
+        await click(page, '挑战地方委托');
+        assert.equal((await state(page)).level, 'RT_XIANG_1_04');
+        await click(page, '‹'); await click(page, '确认');
+        assert.equal((await state(page)).route, 'UI19');
+        await click(page, '‹');
         assert.equal(await page.evaluate(() => cookingApp().screen.at('SafeArea/Rare').active), false);
         await pathClick(page, 'SafeArea/FiltersToggle');
         await pathClick(page, 'SafeArea/Rare');
-        await pathClick(page, 'SafeArea/Recipes/Viewport/Content/RecipeCard');
+        await pathClick(page, 'SafeArea/Recipes/Viewport/Content/RecipeCard/Details');
         assert.equal((await state(page)).route, 'UI20');
+        const journalArt = await page.evaluate(() => {
+            const app = cookingApp();
+            return app.unknownArt(app.config.recipes.get(app.page.key).outputDishId);
+        });
+        await imageReady(page, 'Hero/Artwork', journalArt);
         await screenshot(page, 'journal-riddle');
-        await click(page, '去试这道菜');
-        assert.equal((await state(page)).route, 'UI14');
-        await screenshot(page, 'free-lab');
-        assert.equal(await page.evaluate(() => cookingApp().labFocus.size), 0);
-        await pathClick(page, 'Menu');
-        assert.equal((await state(page)).key, 'lab');
-        await screenshot(page, 'lab-riddle');
-        await click(page, '再给一点线索  ›', 'label');
-        await click(page, '看完整备料  ›', 'label');
-        await click(page, '返回实验');
-        assert.ok(await page.evaluate(() => cookingApp().labFocus.size >= 2));
-        await click(page, '‹'); await click(page, '确认');
+        assert.equal(await page.evaluate(() => cookingApp().screen.at('Enter/Caption').getComponent(cc.Label).string),
+            '挑战主线第 4 关');
+        await clickBookHint(page, '再给一点线索  ›');
+        await clickBookHint(page, '看完整备料  ›');
         assert.equal((await state(page)).route, 'UI20');
-        await click(page, '‹'); await click(page, '首页');
+        await click(page, '‹');
+        await pathClick(page, 'SafeArea/Recipes/Viewport/Content/RecipeCard/Artwork');
+        const optional = await state(page);
+        assert.deepEqual([optional.route, optional.level], ['UI07', 'LEVEL_004']);
+        assert.equal(await page.evaluate(() => cookingApp().session.data.cookbookDishId), 'DISH_XIANG_04');
+        assert.equal(await page.evaluate(() => cookingApp().screen.at('Board/Tiles').children
+            .find(node => node.name.endsWith(' LEVEL_004_COOKBOOK_1'))?.getChildByName('Cue')
+            .getComponent(cc.Label).string), '加做用料');
+        await screenshot(page, 'cookbook-ingredients');
+        await clickBoard(page, 'LEVEL_004_COOKBOOK_1');
+        await page.reload();
+        await startEngine(page, 'UI24');
+        await click(page, '恢复实验');
+        assert.equal(await page.evaluate(() => cookingApp().session.data.cookbookDishId), 'DISH_XIANG_04');
+        await clickBoard(page, 'LEVEL_004_COOKBOOK_2');
+        await clickBoard(page, 'LEVEL_004_COOKBOOK_3');
+        await applyCraft(page);
+        const cookbookCraft = await state(page);
+        assert.deepEqual(cookbookCraft.sheets, ['UI10']);
+        assert.ok(cookbookCraft.discovered.includes('DISH_XIANG_04'));
+        assert.ok(!cookbookCraft.solved.includes('LEVEL_004'));
+        await click(page, '继续实验');
+        await click(page, '‹'); await click(page, '确认');
+        const backInBook = await state(page);
+        assert.equal(backInBook.route, 'UI18');
+        assert.ok(backInBook.discovered.includes('DISH_XIANG_04'));
+        await click(page, '首页');
 
         await pathClick(page, homeControls + 'Dark/Enter');
         assert.equal((await state(page)).route, 'UI25');
@@ -443,10 +509,11 @@ async function run() {
             app.kit.frame = key => key === 'food/prepA' ? Promise.resolve(null) : frame(key);
             const row = app.config.arts.get(item.artId);
             app.kit.setArt(new Map([...app.config.arts, [item.artId, { ...row, loadKey: 'missing/spriteFrame' }]]));
-            return { id: item.id, fallback: item.iconKey };
+            return item.iconKey;
         });
-        await pathClick(bad, homeControls + 'Lab/Enter');
-        await imageReady(bad, 'Ingredients/Viewport/Content/FoodTile ' + broken.id + '/Artwork', broken.fallback);
+        await pathClick(bad, homeControls + 'Campaign/Enter');
+        await click(bad, '开始实验');
+        await imageReady(bad, 'Board/Tiles/FoodTile LEVEL_001_I001/Artwork', broken);
         await bad.close();
         assert.deepEqual(errors, []);
         console.log('320×680 contrast + reduced motion, 393×932 simulated capsule, corrupt profile, missing table retry and art fallback passed.');

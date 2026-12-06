@@ -13,11 +13,11 @@ import { renderSheet } from './Sheets';
 import { cultureSources } from './CultureSources';
 
 const { ccclass, property } = _decorator;
-export type PageId = 'UI01' | 'UI02' | 'UI03' | 'UI04' | 'UI05' | 'UI07' | 'UI14' | 'UI16' |
+export type PageId = 'UI01' | 'UI02' | 'UI03' | 'UI04' | 'UI05' | 'UI07' | 'UI16' |
     'UI18' | 'UI19' | 'UI20' | 'UI21' | 'UI22' | 'UI24' | 'UI25' | 'UI28' | 'UI29';
 export type SheetId = 'UI06' | 'UI08' | 'UI09' | 'UI10' | 'UI11' | 'UI13' | 'UI15' | 'UI17' | 'UI23' | 'UI26' | 'UI30';
 export interface Route {
-    id: PageId; key?: string; mode?: ModeId;
+    id: PageId; key?: string; mode?: ModeId; cookbookDishId?: string;
     result?: { game: Game; victory: CommitResult; discoveryCount: number };
 }
 export interface Overlay { id: SheetId; key?: string; action?: () => void; }
@@ -45,11 +45,6 @@ export class LabApp extends Component {
     bookFiltersOpen = false;
     bookSearch = '';
     bookScroll = 0;
-    labCategory = '';
-    labSearch = '';
-    labScroll = 0;
-    labFocus = new Set<string>();
-    labDish = '';
     candidate = '';
     pair = '';
     toolTarget = '';
@@ -77,6 +72,9 @@ export class LabApp extends Component {
     private sfx = new Map<string, AudioClip>();
 
     get page(): Route { return this.pages[this.pages.length - 1]; }
+    get levelOpenedFromBook(): boolean {
+        return ['UI18', 'UI19', 'UI20'].includes(this.pages[this.pages.length - 2]?.id);
+    }
     get settings() { return this.progress.profile.settings; }
     get canVibrate(): boolean { return platform.canVibrate; }
 
@@ -189,9 +187,9 @@ export class LabApp extends Component {
         this.screen = this.kit.mount(this.page.id);
         if (this.page.id === 'UI02' || this.page.id === 'UI18') bindNavigation(this);
         this.refit();
-        if (this.page.id === 'UI07' || this.page.id === 'UI14') renderGame(this);
+        if (this.page.id === 'UI07') renderGame(this);
         else renderPage(this);
-        if (['UI05', 'UI07', 'UI14', 'UI24'].includes(this.page.id)) {
+        if (['UI05', 'UI07', 'UI24'].includes(this.page.id)) {
             for (const sheet of this.sheets) renderSheet(this, sheet);
         }
         if (this.progress?.profile.settings.highContrast) this.kit.contrast();
@@ -227,6 +225,7 @@ export class LabApp extends Component {
     }
     selectTab(id: 'UI02' | 'UI18'): void {
         if (this.page.id === id && this.pages.length === 1) return;
+        if (id === 'UI18') this.bookScroll = 0;
         const tab = id === 'UI18' ? 'book' : 'home';
         if (this.progress && this.progress.profile.selectedTab !== tab) {
             try { this.progress.update(profile => { profile.selectedTab = tab; }); }
@@ -241,7 +240,7 @@ export class LabApp extends Component {
         const top = this.sheets[this.sheets.length - 1];
         if (['UI05', 'UI24'].includes(this.page.id) && top?.id === 'UI23') { this.close(); return; }
         // Settings and help can sit above a paused game.
-        if (!['UI07', 'UI14'].includes(this.page.id) && this.page.id !== 'UI16') {
+        if (this.page.id !== 'UI07' && this.page.id !== 'UI16') {
             if (this.pages.length > 1) this.pages.pop();
             this.render();
             return;
@@ -253,19 +252,22 @@ export class LabApp extends Component {
             if (top.id === 'UI08' || top.id === 'UI09') { this.dismissOffer(); return; }
             this.close();
         } else if (this.page.id === 'UI16') this.leave();
-        else this.confirm(this.session?.level ? '退出当前实验？' : '离开自由实验？', () => this.leave());
+        else this.confirm('退出当前实验？', () => this.leave());
     }
 
-    startLevel(levelId: string, snapshot?: Snapshot, mode?: ModeId | LevelMode, replaceActive = false): void {
+    startLevel(levelId: string, snapshot?: Snapshot, mode?: ModeId | LevelMode, replaceActive = false,
+        cookbookDishId?: string): void {
         if (this.savePending) return;
         if (!this.progress.isUnlocked(levelId, mode)) return;
         const active = this.progress.profile.active;
         if (active && active.sessionId !== snapshot?.sessionId && !replaceActive) {
-            this.confirm('重新开始实验？', () => this.startLevel(levelId, snapshot, mode, true));
+            this.confirm(active.levelId === levelId ? '重新开始实验？' : '开始新挑战并替换未完成的食单？',
+                () => this.startLevel(levelId, snapshot, mode, true, cookbookDishId));
             return;
         }
         try {
-            this.session = snapshot ? this.progress.restore(snapshot) : this.progress.newGame(levelId, this.sessionId());
+            this.session = snapshot ? this.progress.restore(snapshot) :
+                this.progress.newGame(levelId, this.sessionId(), undefined, cookbookDishId);
             this.replacingSession = replaceActive ? active?.sessionId : undefined;
             this.sheets = [];
             this.discoveryCount = 0;
@@ -286,13 +288,13 @@ export class LabApp extends Component {
             console.error(error);
             this.error('无法准备此关卡，请重新加载。', () => {
                 this.pages.pop();
-                this.startLevel(levelId, snapshot, mode, replaceActive);
+                this.startLevel(levelId, snapshot, mode, replaceActive, cookbookDishId);
             });
         }
     }
 
     beginLevel(levelId: string): void {
-        this.startLevel(levelId, undefined, this.page.mode);
+        this.startLevel(levelId, undefined, this.page.mode, false, this.page.cookbookDishId);
     }
 
     guideFor(levelId: string): string {
@@ -308,24 +310,20 @@ export class LabApp extends Component {
         } catch { this.notify('引导记录保存失败'); }
     }
 
-    lab(dishId = ''): void {
-        this.session = this.progress.newGame(null, this.sessionId());
-        this.labCategory = '';
-        this.labSearch = '';
-        this.labScroll = 0;
-        this.labDish = dishId;
-        this.labFocus = new Set();
-        this.discoveryCount = 0;
-        this.feedback = '';
-        this.craftFeedback = null;
-        this.guideKey = '';
-        this.go('UI14', dishId, 'LAB');
+    challengeFromBook(dishId: string): void {
+        const level = this.config.challengeByDish.get(dishId);
+        if (!level || this.savePending || !this.progress.isUnlocked(level.levelId, level.mode)) return;
+        const route = this.route('UI05', level.levelId);
+        if (this.config.cookbookChallenges.get(level.levelId)?.dishIds.includes(dishId)) route.cookbookDishId = dishId;
+        this.pages.push(route);
+        this.beginLevel(level.levelId);
     }
 
     restart(): void {
         const game = this.page.result?.game ?? this.session;
         const id = game?.level?.levelId ?? this.progress.profile.active?.levelId;
-        if (id) this.startLevel(id, undefined, game?.data.mode ?? this.progress.profile.active?.mode, true);
+        if (id) this.startLevel(id, undefined, game?.data.mode ?? this.progress.profile.active?.mode, true,
+            game?.data.cookbookDishId ?? this.progress.profile.active?.cookbookDishId);
     }
 
     openRouteFromResult(routeId: string): void {
@@ -344,6 +342,7 @@ export class LabApp extends Component {
             catch { this.notify('无法清除本局记录，请重试'); return; }
         }
         const level = (this.page.result?.game ?? this.session)?.level;
+        const fromBook = this.levelOpenedFromBook;
         const list: PageId = level?.mode === 'DARK' ? 'UI25' : 'UI04';
         if (level?.mode === 'MAIN') this.chapter = level.cuisineId ?
             this.config.orderedCuisines.findIndex(row => row.id === level.cuisineId) : this.config.cuisines.size;
@@ -353,7 +352,7 @@ export class LabApp extends Component {
         this.guideKey = '';
         if (this.pages.length > 1) this.pages.pop();
         if (this.page.id === 'UI24' && this.pages.length > 1) this.pages.pop();
-        if (level && (this.page.id !== list || (level.mode === 'LOCAL' && this.page.key !== level.routeId))) {
+        if (!fromBook && level && (this.page.id !== list || (level.mode === 'LOCAL' && this.page.key !== level.routeId))) {
             if (level.mode === 'LOCAL' && this.page.id !== 'UI04') this.pages.push({ id: 'UI04', mode: 'LOCAL' });
             this.pages.push({ id: list, key: level.routeId ?? undefined, mode: level.mode });
         }
@@ -420,6 +419,8 @@ export class LabApp extends Component {
 
     private showOutcome(): void {
         if (this.session.data.state === 'WIN') {
+            this.feedback = '';
+            this.craftFeedback = null;
             const route = this.route('UI16', this.session.level.levelId);
             route.result = { game: this.session, victory: this.victory, discoveryCount: this.discoveryCount };
             this.pages[this.pages.length - 1] = route;
@@ -551,7 +552,7 @@ export class LabApp extends Component {
     private hide(): void {
         this.frozen = true;
         this.music.pause();
-        if (!this.sheets.length && ['UI07', 'UI14'].includes(this.page.id)) {
+        if (!this.sheets.length && this.page.id === 'UI07') {
             this.persist();
             if (this.session?.open && !this.savePending) this.open('UI15');
         }

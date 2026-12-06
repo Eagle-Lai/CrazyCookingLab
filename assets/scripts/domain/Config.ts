@@ -13,7 +13,7 @@ export const TABLES = [...LEGACY_TABLES, 'Art', 'Cuisine', 'Route', 'Journal', '
 
 export type TableName = typeof TABLES[number];
 export type Category = 'NORMAL' | 'ODD' | 'DARK';
-export type ModeId = 'MAIN' | 'LOCAL' | 'DARK' | 'LAB';
+export type ModeId = 'MAIN' | 'LOCAL' | 'DARK';
 export type Collection = 'BASE' | 'FORMAL' | 'PREP' | 'ODD' | 'DARK';
 export interface Art {
     artId: string; label: string; bundle: 'resources' | 'food-art' | 'dish-art';
@@ -60,7 +60,7 @@ export interface Level {
     levelId: string; sortIndex: number; name: string; trayCapacity: number; boardMode: string;
     mechanismIds: string[]; moveLimit: number; timeLimitSeconds: number; requireBoardEmpty: boolean;
     seed: number; boardItemCount: number; toolStocks: Record<string, number>; ingredientPool: string[];
-    status: string; mode?: Exclude<ModeId, 'LAB'>; cuisineId?: string | null; position?: number;
+    status: string; mode?: ModeId; cuisineId?: string | null; position?: number;
     orderText?: string; source?: string; routeId?: string | null; openAfter?: string | null; rewardJournalId?: string | null;
 }
 export interface Objective {
@@ -330,10 +330,10 @@ export class Config {
         const natural = (value: number) => Number.isSafeInteger(value) && value >= 0;
         const unique = (values: unknown[]) => new Set(values).size === values.length;
         const visible = new Set(this.levels.map(level => level.levelId));
-        requireConfig(this.modes.size === 4 && (['MAIN', 'LOCAL', 'DARK', 'LAB'] as const).every(id => {
+        requireConfig(this.modes.size === 3 && (['MAIN', 'LOCAL', 'DARK'] as const).every(id => {
             const mode = this.modes.get(id);
             return present(mode?.name) && present(mode?.entry);
-        }), 'Mode 必须包含 MAIN / LOCAL / DARK / LAB');
+        }), 'Mode 必须包含 MAIN / LOCAL / DARK');
         for (const field of ['plannedKey', 'liveKey'] as const)
             requireConfig(unique(Array.from(this.arts.values()).map(row => row[field]).filter(Boolean)), 'Art 重复 ' + field);
         for (const art of this.arts.values()) {

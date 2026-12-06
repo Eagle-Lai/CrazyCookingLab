@@ -427,7 +427,7 @@
   </bean>
   <table name="CultureSource_文化出处" value="CultureSourceRow" index="id" mode="map" group="doc" input="CultureSource_文化出处.xlsx" output="CultureSource" comment="文化出处" />
   <bean name="ModeRow" comment="玩法模式记录">
-    <var name="id" type="string!#set=MAIN,LOCAL,DARK,LAB" comment="模式键" />
+    <var name="id" type="string!#set=MAIN,LOCAL,DARK" comment="模式键" />
     <var name="name" type="string!" comment="入口标签" />
     <var name="entry" type="string!" comment="进入规则" />
   </bean>

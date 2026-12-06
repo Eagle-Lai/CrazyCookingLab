@@ -1,7 +1,7 @@
 import { Color, Graphics, Label, Node, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
-import { View } from './Kit';
+import { palette, View } from './Kit';
 
 function part(parent: Node, name: string, x: number, y: number, w: number, h: number): Node {
     const node = new Node(name);
@@ -46,13 +46,13 @@ export function servingTile(app: LabApp, parent: Node, item: Item, x: number, y:
     root.setScale(.5, .5, 1);
     const paint = root.addComponent(Graphics);
     // Leave a light mount around the photograph so overlapping cards stay legible.
-    slab(paint, 0, 3, side, side, 9, '#253129');
-    slab(paint, 0, 0, side, side-1, 9, cue ? '#AE523C' : '#ADAFA1');
-    slab(paint, 1.7, 1.7, side-3.4, side-4.6, 8, ready ? '#FDFBF5' : '#CBCDC2');
+    slab(paint, 0, 3, side, side, 9, '#502B1A');
+    slab(paint, 0, 0, side, side-1, 9, cue ? palette.cinnabar : '#C79863');
+    slab(paint, 1.7, 1.7, side-3.4, side-4.6, 8, ready ? palette.porcelain : '#E2C6A7');
     const art = part(root, 'Artwork', 6, 6, side-12, side-38).addComponent(Sprite);
     art.sizeMode = Sprite.SizeMode.CUSTOM;
     const cfg = app.config.item(item.configId);
-    art.color = ready ? Color.WHITE : ink('#CFD0C8');
+    art.color = ready ? Color.WHITE : ink('#D2B7A2');
     new View(app.kit, root).food('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
     if (ready && app.kit.motion && item.blockedBy.includes(app.animateItem)) {
         const rest = art.node.position.clone();
@@ -60,25 +60,25 @@ export function servingTile(app: LabApp, parent: Node, item: Item, x: number, y:
         tween(art.node).to(.16, { position: new Vec3(rest.x, rest.y + 2, rest.z) }, { easing: 'sineOut' })
             .to(.13, { position: rest }, { easing: 'sineInOut' }).start();
     }
-    textOn(root, 'Name', cfg.name, 4, side-31, side-8, 28, 20, ready ? '#303A30' : '#454A40');
+    textOn(root, 'Name', cfg.name, 4, side-31, side-8, 28, 20, palette.text);
     if (!ready) {
         const shade = part(root, 'Shade', 0, 0, side, side);
-        slab(shade.addComponent(Graphics), 0, 0, side, side, 9, '#25312A52');
+        slab(shade.addComponent(Graphics), 0, 0, side, side, 9, '#4E281D62');
     }
     if (state) {
         const tag = part(root, 'StateBacking', 5, 6, 36, 20);
-        slab(tag.addComponent(Graphics), 0, 0, 36, 20, 5, state === '冰封' ? '#376C82' : '#3F5343');
+        slab(tag.addComponent(Graphics), 0, 0, 36, 20, 5, state === '冰封' ? '#376C82' : '#546044');
         textOn(root, 'State', state, 5, 6, 36, 20, 15, '#FFFFFF');
     }
     if (cue) {
         const sealWidth = cue.length * 16 + 10;
         const seal = part(root, 'Seal', side-sealWidth-5, 5, sealWidth, 23);
-        slab(seal.addComponent(Graphics), 0, 0, sealWidth, 23, 5, '#A3422E');
+        slab(seal.addComponent(Graphics), 0, 0, sealWidth, 23, 5, palette.vermilion);
         textOn(root, 'Cue', cue, side-sealWidth-5, 5, sealWidth, 23, 16, '#FFF8D9');
     }
     const light = part(root, 'Accent', 0, 0, side, side);
     const rim = light.addComponent(Graphics);
-    rim.strokeColor = ink('#C65C3D'); rim.lineWidth = 4;
+    rim.strokeColor = ink('#E76A2C'); rim.lineWidth = 4;
     rim.roundRect(2,-side+2,side-4,side-4,8); rim.stroke();
     light.active = !!cue;
     if (cue && app.kit.motion) {

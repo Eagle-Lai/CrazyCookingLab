@@ -117,17 +117,17 @@
     "_enabled": true,
     "_id": "",
     "_spriteFrame": {
-      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
+      "__uuid__": "d164a204-6b8c-4d2e-9c43-02bdead11a80@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 247,
-      "g": 245,
-      "b": 238,
+      "r": 255,
+      "g": 248,
+      "b": 235,
       "a": 255
     },
-    "_type": 0,
+    "_type": 1,
     "_sizeMode": 0,
     "__prefab": {
       "__id__": 6
@@ -156,8 +156,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
+      "x": 3,
+      "y": -3,
       "z": 0
     },
     "_lrot": {
@@ -206,8 +206,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 168,
-      "height": 106
+      "width": 162,
+      "height": 103
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -237,9 +237,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 234,
-      "g": 232,
-      "b": 223,
+      "r": 237,
+      "g": 200,
+      "b": 148,
       "a": 255
     },
     "_type": 1,
@@ -271,8 +271,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
+      "x": 3,
+      "y": -3,
       "z": 0
     },
     "_lrot": {
@@ -321,8 +321,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 168,
-      "height": 106
+      "width": 162,
+      "height": 103
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -386,7 +386,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 1,
+      "x": 7,
       "y": -109,
       "z": 0
     },
@@ -436,7 +436,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 166,
+      "width": 155,
       "height": 24
     },
     "_anchorPoint": {
@@ -464,12 +464,12 @@
     "_string": "未知料理",
     "_fontSize": 16,
     "_actualFontSize": 16,
-    "_lineHeight": 21,
+    "_lineHeight": 19,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 72,
+      "g": 36,
+      "b": 25,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -478,7 +478,7 @@
     "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "sans-serif",
+    "_fontFamily": "serif",
     "__prefab": {
       "__id__": 24
     }
@@ -506,7 +506,7 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 1,
+      "x": 7,
       "y": -133,
       "z": 0
     },
@@ -556,7 +556,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 140,
+      "width": 136,
       "height": 18
     },
     "_anchorPoint": {
@@ -584,12 +584,12 @@
     "_string": "料理类别",
     "_fontSize": 11,
     "_actualFontSize": 11,
-    "_lineHeight": 15,
+    "_lineHeight": 13,
     "_color": {
       "__type__": "cc.Color",
-      "r": 96,
-      "g": 102,
-      "b": 92,
+      "r": 117,
+      "g": 75,
+      "b": 54,
       "a": 255
     },
     "_horizontalAlign": 0,

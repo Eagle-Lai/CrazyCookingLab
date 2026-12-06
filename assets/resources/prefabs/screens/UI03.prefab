@@ -18,6 +18,12 @@
     "_parent": null,
     "_children": [
       {
+        "__id__": 162
+      },
+      {
+        "__id__": 168
+      },
+      {
         "__id__": 7
       },
       {
@@ -131,9 +137,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 247,
-      "g": 245,
-      "b": 238,
+      "r": 255,
+      "g": 240,
+      "b": 217,
       "a": 255
     },
     "_type": 0,
@@ -253,9 +259,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 234,
-      "g": 232,
-      "b": 223,
+      "r": 169,
+      "g": 47,
+      "b": 28,
       "a": 255
     },
     "_type": 1,
@@ -391,9 +397,9 @@
     "_lineHeight": 33,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 255,
+      "g": 248,
+      "b": 235,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -511,9 +517,9 @@
     "_lineHeight": 30,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 255,
+      "g": 248,
+      "b": 235,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -638,9 +644,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 234,
-      "g": 232,
-      "b": 223,
+      "r": 169,
+      "g": 47,
+      "b": 28,
       "a": 255
     },
     "_type": 1,
@@ -776,9 +782,9 @@
     "_lineHeight": 18,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 255,
+      "g": 248,
+      "b": 235,
       "a": 255
     },
     "_horizontalAlign": 1,
@@ -816,7 +822,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 16,
-      "y": -82,
+      "y": -84,
       "z": 0
     },
     "_lrot": {
@@ -866,7 +872,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 343,
-      "height": 44
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -891,14 +897,14 @@
     "_enabled": true,
     "_id": "",
     "_string": "今天想研究什么？",
-    "_fontSize": 24,
-    "_actualFontSize": 24,
-    "_lineHeight": 31,
+    "_fontSize": 17,
+    "_actualFontSize": 17,
+    "_lineHeight": 21,
     "_color": {
       "__type__": "cc.Color",
-      "r": 96,
-      "g": 102,
-      "b": 92,
+      "r": 163,
+      "g": 66,
+      "b": 46,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -907,7 +913,7 @@
     "_overflow": 1,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
-    "_fontFamily": "sans-serif",
+    "_fontFamily": "serif",
     "__prefab": {
       "__id__": 46
     }
@@ -1030,8 +1036,8 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 253,
-      "b": 250,
+      "g": 248,
+      "b": 235,
       "a": 255
     },
     "_type": 1,
@@ -1063,8 +1069,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 12,
-      "y": -23,
+      "x": 5,
+      "y": -5,
       "z": 0
     },
     "_lrot": {
@@ -1113,8 +1119,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 102,
-      "height": 115
+      "width": 148,
+      "height": 164
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1178,8 +1184,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 124,
-      "y": -17,
+      "x": 165,
+      "y": -14,
       "z": 0
     },
     "_lrot": {
@@ -1228,8 +1234,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 206,
-      "height": 37
+      "width": 166,
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1256,18 +1262,18 @@
     "_string": "主线料理闯关",
     "_fontSize": 19,
     "_actualFontSize": 19,
-    "_lineHeight": 24,
+    "_lineHeight": 23,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 72,
+      "g": 36,
+      "b": 25,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
     "_fontFamily": "serif",
@@ -1298,8 +1304,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 124,
-      "y": -56,
+      "x": 166,
+      "y": -52,
       "z": 0
     },
     "_lrot": {
@@ -1348,8 +1354,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 202,
-      "height": 47
+      "width": 160,
+      "height": 54
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1376,12 +1382,12 @@
     "_string": "消除食材并完成料理订单",
     "_fontSize": 13,
     "_actualFontSize": 13,
-    "_lineHeight": 17,
+    "_lineHeight": 16,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 72,
+      "g": 36,
+      "b": 25,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -1425,8 +1431,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 123,
-      "y": -112,
+      "x": 164,
+      "y": -116,
       "z": 0
     },
     "_lrot": {
@@ -1475,7 +1481,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 207,
+      "width": 168,
       "height": 44
     },
     "_anchorPoint": {
@@ -1506,9 +1512,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 163,
-      "g": 66,
-      "b": 46,
+      "r": 194,
+      "g": 59,
+      "b": 34,
       "a": 255
     },
     "_type": 1,
@@ -1613,7 +1619,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 201,
+      "width": 162,
       "height": 44
     },
     "_anchorPoint": {
@@ -1641,7 +1647,7 @@
     "_string": "进入实验",
     "_fontSize": 14,
     "_actualFontSize": 14,
-    "_lineHeight": 18,
+    "_lineHeight": 17,
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
@@ -1652,7 +1658,7 @@
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
     "_fontFamily": "sans-serif",
@@ -1666,7 +1672,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "Lab",
+    "_name": "Local",
     "_objFlags": 0,
     "_parent": {
       "__id__": 1
@@ -1778,8 +1784,8 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 253,
-      "b": 250,
+      "g": 248,
+      "b": 235,
       "a": 255
     },
     "_type": 1,
@@ -1811,8 +1817,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 12,
-      "y": -23,
+      "x": 5,
+      "y": -5,
       "z": 0
     },
     "_lrot": {
@@ -1861,8 +1867,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 102,
-      "height": 115
+      "width": 148,
+      "height": 164
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1926,8 +1932,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 124,
-      "y": -17,
+      "x": 165,
+      "y": -14,
       "z": 0
     },
     "_lrot": {
@@ -1976,8 +1982,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 206,
-      "height": 37
+      "width": 166,
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2001,21 +2007,21 @@
     },
     "_enabled": true,
     "_id": "",
-    "_string": "自由实验",
+    "_string": "地方委托",
     "_fontSize": 19,
     "_actualFontSize": 19,
-    "_lineHeight": 24,
+    "_lineHeight": 23,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 72,
+      "g": 36,
+      "b": 25,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
     "_fontFamily": "serif",
@@ -2046,8 +2052,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 124,
-      "y": -56,
+      "x": 166,
+      "y": -52,
       "z": 0
     },
     "_lrot": {
@@ -2096,8 +2102,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 202,
-      "height": 47
+      "width": 160,
+      "height": 54
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2121,15 +2127,15 @@
     },
     "_enabled": true,
     "_id": "",
-    "_string": "自由组合食材，发现新料理",
+    "_string": "八系路线从开局任选，每条路线四桌任选",
     "_fontSize": 13,
     "_actualFontSize": 13,
-    "_lineHeight": 17,
+    "_lineHeight": 16,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 72,
+      "g": 36,
+      "b": 25,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -2173,8 +2179,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 123,
-      "y": -112,
+      "x": 164,
+      "y": -116,
       "z": 0
     },
     "_lrot": {
@@ -2223,7 +2229,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 207,
+      "width": 168,
       "height": 44
     },
     "_anchorPoint": {
@@ -2254,9 +2260,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 163,
-      "g": 66,
-      "b": 46,
+      "r": 194,
+      "g": 59,
+      "b": 34,
       "a": 255
     },
     "_type": 1,
@@ -2361,7 +2367,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 201,
+      "width": 162,
       "height": 44
     },
     "_anchorPoint": {
@@ -2389,7 +2395,7 @@
     "_string": "进入实验",
     "_fontSize": 14,
     "_actualFontSize": 14,
-    "_lineHeight": 18,
+    "_lineHeight": 17,
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
@@ -2400,7 +2406,7 @@
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
     "_fontFamily": "sans-serif",
@@ -2526,8 +2532,8 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 253,
-      "b": 250,
+      "g": 248,
+      "b": 235,
       "a": 255
     },
     "_type": 1,
@@ -2559,8 +2565,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 12,
-      "y": -23,
+      "x": 5,
+      "y": -5,
       "z": 0
     },
     "_lrot": {
@@ -2609,8 +2615,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 102,
-      "height": 115
+      "width": 148,
+      "height": 164
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2674,8 +2680,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 124,
-      "y": -17,
+      "x": 165,
+      "y": -14,
       "z": 0
     },
     "_lrot": {
@@ -2724,8 +2730,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 206,
-      "height": 37
+      "width": 166,
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2752,18 +2758,18 @@
     "_string": "黑暗料理挑战",
     "_fontSize": 19,
     "_actualFontSize": 19,
-    "_lineHeight": 24,
+    "_lineHeight": 23,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 72,
+      "g": 36,
+      "b": 25,
       "a": 255
     },
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
     "_fontFamily": "serif",
@@ -2794,8 +2800,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 124,
-      "y": -56,
+      "x": 166,
+      "y": -52,
       "z": 0
     },
     "_lrot": {
@@ -2844,8 +2850,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 202,
-      "height": 47
+      "width": 160,
+      "height": 54
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2872,12 +2878,12 @@
     "_string": "挑战主线中的黑暗订单",
     "_fontSize": 13,
     "_actualFontSize": 13,
-    "_lineHeight": 17,
+    "_lineHeight": 16,
     "_color": {
       "__type__": "cc.Color",
-      "r": 46,
-      "g": 48,
-      "b": 41,
+      "r": 72,
+      "g": 36,
+      "b": 25,
       "a": 255
     },
     "_horizontalAlign": 0,
@@ -2921,8 +2927,8 @@
     ],
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 123,
-      "y": -112,
+      "x": 164,
+      "y": -116,
       "z": 0
     },
     "_lrot": {
@@ -2971,7 +2977,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 207,
+      "width": 168,
       "height": 44
     },
     "_anchorPoint": {
@@ -3002,9 +3008,9 @@
     },
     "_color": {
       "__type__": "cc.Color",
-      "r": 56,
-      "g": 75,
-      "b": 60,
+      "r": 194,
+      "g": 59,
+      "b": 34,
       "a": 255
     },
     "_type": 1,
@@ -3109,7 +3115,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 201,
+      "width": 162,
       "height": 44
     },
     "_anchorPoint": {
@@ -3137,7 +3143,7 @@
     "_string": "进入实验",
     "_fontSize": 14,
     "_actualFontSize": 14,
-    "_lineHeight": 18,
+    "_lineHeight": 17,
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
@@ -3148,7 +3154,7 @@
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_isBold": true,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_isSystemFontUsed": true,
     "_fontFamily": "sans-serif",
@@ -3159,5 +3165,235 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "kHcEOmzYWAqYDrnd/2Q5bA"
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "cn6soHKfLPpYh1PUI+Ow3A"
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "MenuHeader",
+    "_objFlags": 0,
+    "_parent": {
+      "__id__": 1
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 164
+      },
+      {
+        "__id__": 166
+      }
+    ],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": "",
+    "_prefab": {
+      "__id__": 161
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "HPY/HH8gYiEoJYXba0u2kg"
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 162
+    },
+    "_enabled": true,
+    "_id": "",
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 375,
+      "height": 79
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0,
+      "y": 1
+    },
+    "__prefab": {
+      "__id__": 163
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "FwHdkKBFijq3JWHBaFfwlQ"
+  },
+  {
+    "__type__": "cc.Sprite",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 162
+    },
+    "_enabled": true,
+    "_id": "",
+    "_spriteFrame": {
+      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 198,
+      "g": 64,
+      "b": 40,
+      "a": 255
+    },
+    "_type": 1,
+    "_sizeMode": 0,
+    "__prefab": {
+      "__id__": 165
+    }
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "kbKk8UP9DnJIl23zMYUspA"
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "MenuHeaderRule",
+    "_objFlags": 0,
+    "_parent": {
+      "__id__": 1
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 170
+      },
+      {
+        "__id__": 172
+      }
+    ],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": -77,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": "",
+    "_prefab": {
+      "__id__": 167
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "GDX3j++dDDO/FO0F38XBTA"
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 168
+    },
+    "_enabled": true,
+    "_id": "",
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 375,
+      "height": 2
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0,
+      "y": 1
+    },
+    "__prefab": {
+      "__id__": 169
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "iAiwAgp2+wmAWVOxtMYmZQ"
+  },
+  {
+    "__type__": "cc.Sprite",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 168
+    },
+    "_enabled": true,
+    "_id": "",
+    "_spriteFrame": {
+      "__uuid__": "cf3d5bc7-7126-5883-b869-86219b15232e@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 208,
+      "g": 152,
+      "b": 87,
+      "a": 255
+    },
+    "_type": 1,
+    "_sizeMode": 0,
+    "__prefab": {
+      "__id__": 171
+    }
   }
 ]

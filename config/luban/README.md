@@ -25,17 +25,18 @@ pwsh -File tools/check.ps1 -FullCoverage
 
 - `Dish.recipeId` 对应三个 Recipe 表中的唯一配方。`RecipeInput(recipeId,slotIndex)` 指向同一个物品身份，每槽消耗一个不同实例。制成备料用 Dish 表示，可继续作输入。
 - 正式册以 `MenuCard.dishId` 计数。菜卡的中文档次、发现方式与料理类别独立。`LevelObjective` 引用委托要做的菜。`Level.rewardJournalId` 引用领图手记，`Journal.dishId` 引用亲手发现的成品。
+- `CookbookChallenge` 为 30 个额外图鉴条目登记主线归属与加做用料。食材放在基础棋盘之外的一排，原食单的制作目标和过关条件沿用 `LevelObjective`。
 - `ArtSource.sourcePath` 相对于 `output/八大菜系_明亮日光美术资源_V1.1`。运行图用 `tools/import-cuisine-art.py` 从带 SHA-256 的母稿生成。`Art.loadKey` 是包内加载地址，`liveKey` 登记通过引擎加载验证的业务键，`iconKey` 用于掉图时降级。改图后复跑 Creator 构建与逐图探针。
-- 启动主动加载 28 张 RUN 表。QA/DOC 放在运行时目录之外；导出从 `CultureSource` 同步客户端白名单，仅保留 ID、题名和 URI。
+- 启动主动加载 29 张 RUN 表。QA/DOC 放在运行时目录之外；导出从 `CultureSource` 同步客户端白名单，仅保留 ID、题名和 URI。
 
 ## 表清单
 
-### RUN · 客户端配置（28 张）
+### RUN · 客户端配置（29 张）
 
 | 源表 | 主键 | 行 | 用途 | 导出 |
 |---|---|---:|---|---|
 | [GlobalSetting · 全局参数](Datas/GlobalSetting_全局参数.xlsx) | `key` | 26 | 槽数、确认、三同及连划全局规则 | [JSON](../../assets/resources/config/GlobalSetting.json) |
-| [Ingredient · 食材配置](Datas/Ingredient_食材配置.xlsx) | `id` | 348 | 自由实验与盘面可取得的基础牌、形态、状态与长按词 | [JSON](../../assets/resources/config/Ingredient.json) |
+| [Ingredient · 食材配置](Datas/Ingredient_食材配置.xlsx) | `id` | 348 | 基础食材牌、形态、状态与长按词 | [JSON](../../assets/resources/config/Ingredient.json) |
 | [Tag · 标签定义](Datas/Tag_标签定义.xlsx) | `tagId` | 38 | 分类与可选配方标签 | [JSON](../../assets/resources/config/Tag.json) |
 | [IngredientTag · 食材标签](Datas/IngredientTag_食材标签.xlsx) | `ingredientId+tagId` | 348 | 基础牌与标签的关系 | [JSON](../../assets/resources/config/IngredientTag.json) |
 | [State · 状态定义](Datas/State_状态定义.xlsx) | `stateId` | 7 | 可取、可入配方、参与匹配键的状态 | [JSON](../../assets/resources/config/State.json) |
@@ -58,10 +59,11 @@ pwsh -File tools/check.ps1 -FullCoverage
 | [Route · 地方路线](Datas/Route_地方路线.xlsx) | `id` | 16 | 地方路线、封面、可选的主线结算推荐位（四桌开局任选） | [JSON](../../assets/resources/config/Route.json) |
 | [Journal · 寻艺手记](Datas/Journal_寻艺手记.xlsx) | `id` | 24 | 盖碗、谜面、关键线索、完整揭底、特写及首过来源 | [JSON](../../assets/resources/config/Journal.json) |
 | [MenuCard · 正式菜卡](Datas/MenuCard_正式菜卡.xlsx) | `dishId` | 160 | 正式菜的版本、场景、档次、发现方式、识别点、文案、关联菜与资料索引 | [JSON](../../assets/resources/config/MenuCard.json) |
-| [Mode · 玩法模式](Datas/Mode_玩法模式.xlsx) | `id` | 4 | 三个关卡入口及独立自由实验 | [JSON](../../assets/resources/config/Mode.json) |
+| [Mode · 玩法模式](Datas/Mode_玩法模式.xlsx) | `id` | 3 | 主线、地方委托与黑暗挑战 | [JSON](../../assets/resources/config/Mode.json) |
 | [Backdrop · 界面底图](Datas/Backdrop_界面底图.xlsx) | `id` | 4 | 四个界面与背景图的引用 | [JSON](../../assets/resources/config/Backdrop.json) |
 | [EventGoal · 三同组目标](Datas/EventGoal_三同组目标.xlsx) | `levelId` | 2 | 按实际三同消除事件计组的额外必选目标 | [JSON](../../assets/resources/config/EventGoal.json) |
 | [AlbumRule · 图鉴回访](Datas/AlbumRule_图鉴回访.xlsx) | `id` | 1 | 收齐24道寻艺后的八地回访入口 | [JSON](../../assets/resources/config/AlbumRule.json) |
+| [CookbookChallenge · 图鉴加做](Datas/CookbookChallenge_图鉴加做.xlsx) | `levelId` | 24 | 主线关卡、加做料理及实发基础食材 | [JSON](../../assets/resources/config/CookbookChallenge.json) |
 
 ### QA · 回放与覆盖（4 张）
 

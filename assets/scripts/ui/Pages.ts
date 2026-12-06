@@ -1,4 +1,4 @@
-import { instantiate, Label, Node, screen, ScrollView, Slider, Sprite, UITransform, Vec2, view, Widget } from 'cc';
+import { Color, instantiate, Label, Node, screen, ScrollView, Slider, Sprite, UITransform, Vec2, view, Widget } from 'cc';
 import { TABLES, type Level, type Recipe } from '../domain/Config';
 import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
@@ -11,8 +11,7 @@ export function bindNavigation(app: LabApp): void {
     const nav = app.kit.mount('Navigation', app.screen.at('SafeArea'));
     for (const [name, id] of [['Home', 'UI02'], ['Book', 'UI18']] as const) {
         const selected = app.page.id === id;
-        nav.button(name, () => app.selectTab(id), undefined, palette.paper);
-        nav.at(name + '/Caption').getComponent(Label).isBold = selected;
+        nav.button(name, () => app.selectTab(id), undefined, selected ? palette.honey : palette.vermilion);
         nav.show(name + '/Mark', selected);
     }
 }
@@ -28,30 +27,36 @@ export function fitFrontPage(app: LabApp, top: number, bottom: number): void {
     app.uiRoot.setPosition(-root.width * scale / 2, worldHeight / 2, 0);
     root.setContentSize(root.width, pageHeight);
     v.at('Backdrop').getComponent(UITransform).setContentSize(root.contentSize);
+    const shade = v.at('Backdrop/HeaderShade');
+    const headerHeight = top + (app.page.id === 'UI02' ? 96 : 105);
+    shade.getComponent(UITransform).height = headerHeight;
     const photo = v.at('Backdrop/Artwork');
-    const original = photo.getComponent(Sprite).spriteFrame.originalSize;
-    const cover = Math.max(root.width / original.width, pageHeight / original.height);
-    const w = original.width * cover, h = original.height * cover;
-    photo.getComponent(UITransform).setContentSize(w, h);
-    // Keep the bite in the open middle of a short screen, above the controls.
-    const cropY = app.page.id === 'UI02' ? .55 : .05;
-    photo.setPosition((root.width - w) / 2, (h - pageHeight) * cropY, 0);
-    const shade = v.at('Backdrop').getChildByName('HeaderShade');
-    if (shade) shade.getComponent(UITransform).height = top + (app.page.id === 'UI01' ? 100 : 120);
-
     const safe = v.at('SafeArea');
     safe.setPosition(0, -top, 0);
     const safeHeight = pageHeight - top - bottom;
     safe.getComponent(UITransform).setContentSize(root.width, safeHeight);
+    if (app.page.id === 'UI18') {
+        photo.getComponent(UITransform).setContentSize(root.contentSize);
+        photo.setPosition(0, 0, 0);
+    } else {
+        const original = photo.getComponent(Sprite).spriteFrame.originalSize;
+        const controls = app.page.id === 'UI02' ? v.at('SafeArea/Controls') : null;
+        controls?.getComponent(Widget).updateAlignment();
+        const photoBottom = controls ? top - controls.position.y : pageHeight;
+        const photoHeight = Math.max(1, photoBottom - headerHeight);
+        const cover = Math.max(root.width / original.width, photoHeight / original.height);
+        const w = original.width * cover, h = original.height * cover;
+        photo.getComponent(UITransform).setContentSize(w, h);
+        // Keep the plated food in view when the space between header and controls shrinks.
+        photo.setPosition((root.width - w) / 2, -headerHeight + (h - photoHeight) * (controls ? .40 : .55), 0);
+    }
     if (app.page.id === 'UI01') {
         const loading = v.at('SafeArea/Loading');
         loading.setPosition(20, loading.getComponent(UITransform).height + 12 - safeHeight, 0);
         return;
     }
     v.at('SafeArea/Navigation').setPosition(20, 55 - safeHeight, 0);
-    if (app.page.id === 'UI02') {
-        v.at('SafeArea/Controls').getComponent(Widget).updateAlignment();
-    } else {
+    if (app.page.id === 'UI18') {
         const list = v.at('SafeArea/Recipes');
         const height = Math.max(1, safeHeight + list.position.y - 65);
         list.getChildByName('Viewport').getComponent(UITransform).height = height;
@@ -59,10 +64,20 @@ export function fitFrontPage(app: LabApp, top: number, bottom: number): void {
     }
 }
 
+function featuredDishes(app: LabApp): { main: string; local: string } {
+    const { config, progress } = app;
+    const firstRoute = config.routes.values().next().value;
+    const firstTable = config.levelsByRoute.get(firstRoute.id)[0];
+    const art = (level: Level) => {
+        const goal = config.objectives.get(level.levelId).find(row => row.type === 'CRAFT_DISH');
+        return goal ? config.itemArt(goal.targetId) : '';
+    };
+    return { main: art(progress.mainLevels[0]), local: art(firstTable) || config.artKey(firstRoute.coverArtId) };
+}
+
 function home(app: LabApp): void {
     const { screen: v, progress, config } = app;
     const controls = new View(app.kit, v.at('SafeArea/Controls'));
-    const header = new View(app.kit, v.at('SafeArea/Header'));
     const current = progress.current, saved = progress.profile.active || progress.profile.legacyActive;
     controls.button('Campaign/Enter',
         () => saved ? app.go('UI24') : progress.mainComplete ? app.go('UI04') : app.go('UI05', current.levelId),
@@ -71,25 +86,20 @@ function home(app: LabApp): void {
     for (const [path, n, total] of [
         ['CampaignProgress', done, progress.mainLevels.length], ['Collection', progress.collectionCount('FORMAL'), config.menu.size],
     ] as const) {
-        header.text(path + '/Count', n + ' / ' + total);
-        header.bar(path + '/Progress', n / total);
+        controls.text(path + '/Count', n + ' / ' + total);
+        controls.bar(path + '/Progress', n / total);
     }
-    const local = instantiate(controls.at('Lab'));
+    const local = instantiate(controls.at('LevelSelect'));
     local.name = 'Local';
     controls.root.addChild(local);
-    local.setPosition(133, -66);
-    controls.root.getComponent(Widget).bottom = 54;
-    controls.root.getComponent(Widget).updateAlignment();
+    local.setPosition(133, controls.at('LevelSelect').position.y);
     controls.text('Local/Enter/Title', config.modes.get('LOCAL').name);
-    const firstRoute = config.routes.values().next().value;
-    const firstTable = config.levelsByRoute.get(firstRoute.id)[0];
-    const localDish = config.objectives.get(firstTable.levelId).find(goal => goal.type === 'CRAFT_DISH');
-    if (localDish) controls.food('Local/Enter/Artwork', config.itemArt(localDish.targetId));
-    else controls.image('Local/Enter/Artwork', config.artKey(firstRoute.coverArtId), '');
-    controls.food('Lab/Enter/Artwork', config.itemArt('LAB_01'));
+    const dishes = featuredDishes(app);
+    controls.food('Local/Enter/Artwork', dishes.local);
+    controls.food('LevelSelect/Enter/Artwork', dishes.main);
     controls.food('Dark/Enter/Artwork', config.itemArt('LAB_03'));
     controls.button('Local/Enter', () => app.go('UI04', undefined, 'LOCAL'), '八系各有两路');
-    controls.button('Lab/Enter', () => app.lab(), config.modes.get('LAB').name);
+    controls.button('LevelSelect/Enter', () => app.go('UI04'), '全部关卡任选');
     controls.button('Dark/Enter', () => app.go('UI25'), config.modes.get('DARK').name);
     controls.button('Modes', () => app.go('UI03'));
     controls.button('Settings', () => app.go('UI21'));
@@ -97,23 +107,18 @@ function home(app: LabApp): void {
 
 function modes(app: LabApp): void {
     const { screen: v, config } = app;
-    const local = instantiate(v.at('Campaign'));
-    local.name = 'Local';
-    v.root.addChild(local);
+    const dishes = featuredDishes(app);
     const cards = [
-        ['Campaign', 'MAIN', config.itemArt(config.menu.values().next().value.dishId), () => app.go('UI04')],
-        ['Local', 'LOCAL', config.artKey(config.routes.values().next().value.coverArtId), () => app.go('UI04', undefined, 'LOCAL')],
+        ['Campaign', 'MAIN', dishes.main, () => app.go('UI04')],
+        ['Local', 'LOCAL', dishes.local, () => app.go('UI04', undefined, 'LOCAL')],
         ['Dark', 'DARK', config.itemArt('LAB_03'), () => app.go('UI25')],
-        ['Lab', 'LAB', config.itemArt('LAB_01'), () => app.lab()],
     ] as const;
     cards.forEach(([path, id, art, enter], i) => {
         const mode = config.modes.get(id);
-        v.at(path).setPosition(16, -119 - i * 160);
-        v.at(path).setScale(1, .86, 1);
+        v.at(path).setPosition(16, -128 - i * 184);
         v.text(path + '/Title', mode.name);
         v.text(path + '/Description', mode.entry);
-        if (id === 'LOCAL') v.image(path + '/Artwork', art);
-        else v.food(path + '/Artwork', art);
+        v.food(path + '/Artwork', art);
         v.button(path + '/Enter', enter, '进入' + mode.name);
     });
 }
@@ -123,13 +128,14 @@ function tabstrip(app: LabApp, v: View, path: string, names: string[], selected:
     names.forEach((name, i) => app.kit.mount('ChapterTab', list.content, i * 114, 0).button('', () => {
         change(i);
         app.render();
-    }, name, i === selected ? palette.jade : palette.tan));
+    }, name, i === selected ? palette.vermilion : palette.tan));
     const x = Math.max(0, Math.min(selected * 114 - 114, names.length * 114 - list.node.getComponent(UITransform).width));
     list.scrollToOffset(new Vec2(x, 0), 0);
 }
 
 function imageNode(v: View, name: string, key: string, x: number, y: number, width: number, height: number): void {
     const node = new Node(name);
+    node.layer = v.root.layer;
     v.root.addChild(node);
     const box = node.addComponent(UITransform);
     box.setAnchorPoint(0, 1);
@@ -142,11 +148,11 @@ function imageNode(v: View, name: string, key: string, x: number, y: number, wid
 }
 function levelCard(app: LabApp, host: Node, index: number, art: string, title: string, info: string, status: string, tap: () => void): void {
     const card = app.kit.mount('DarkLevelCard', host, 0, index * 102);
-    imageNode(card, 'Cover', art, 7, 7, 72, 72);
+    imageNode(card, 'Cover', art, 7, 7, 84, 73);
     for (const [field, value] of [['Index', title], ['Name', info], ['Status', status]]) {
         const node = card.at(field);
-        node.setPosition(87, node.position.y);
-        node.getComponent(UITransform).width = 245;
+        node.setPosition(102, node.position.y);
+        node.getComponent(UITransform).width = 232;
         node.getComponent(Label).overflow = Label.Overflow.SHRINK;
         card.text(field, value);
     }
@@ -170,14 +176,25 @@ function levels(app: LabApp, dark: boolean): void {
     v.text('Chapter/Name', dark ? '离奇订单' : route?.name ?? (cuisine?.name ?? '八系合席') + (local ? ' · 地方路线' : ''));
     v.text('Chapter/Count', '已完成 ' + done + ' / ' + rows.length);
     v.bar('Chapter/Progress', done / Math.max(1, rows.length));
+    if (!dark && cuisine) {
+        v.at('Chapter/Name').getComponent(UITransform).width = 265;
+        imageNode(v, 'CuisineSeal', config.artKey(cuisine.sealArtId), 310, 96, 37, 37);
+    }
     v.show('Empty', !rows.length);
-    if (local) v.text('Title', '地方委托');
+    if (!dark) v.text('Title', local ? '地方委托' : '主线食单');
     if (!dark) {
         v.show('Tabs', !route);
-        if (!route) tabstrip(app, v, 'Tabs', [...cuisines.map(row => row.name), ...(!local ? ['八系合席'] : [])], chapter, i => {
-            if (local) app.localChapter = i;
-            else app.chapter = i;
-        });
+        if (route) {
+            const list = v.at('Levels');
+            const extra = v.at('Tabs').position.y - list.position.y;
+            list.setPosition(list.position.x, list.position.y + extra);
+            for (const node of [list, v.at('Levels/Viewport')]) node.getComponent(UITransform).height += extra;
+        } else {
+            tabstrip(app, v, 'Tabs', [...cuisines.map(row => row.name), ...(!local ? ['八系合席'] : [])], chapter, i => {
+                if (local) app.localChapter = i;
+                else app.chapter = i;
+            });
+        }
     }
     if (local && !route) {
         const list = v.list('Levels', routes.length * 102);
@@ -193,16 +210,14 @@ function levels(app: LabApp, dark: boolean): void {
     const list = v.list('Levels', rows.length * 102);
     rows.forEach((level, i) => {
         const result = progress.profile.completedLevels[level.levelId];
-        const unlocked = progress.isUnlocked(level.levelId, mode);
         const orders = config.objectives.get(level.levelId).filter(goal => goal.type.startsWith('CRAFT'));
         const names = orders.map(goal => config.item(goal.targetId).name).join('、');
-        const prereq = config.levelIndex.get(level.openAfter);
         const title = local ? '第 ' + level.position + ' 桌' : dark ? level.name : '第 ' + level.position + ' 关 · ' + level.name;
         levelCard(app, list.content, i, orders.length ? config.itemArt(orders[0].targetId) : '', title,
             dark ? level.orderText : names + ' · ' + orders.length + ' 道',
             result ? '已完成 · ' + '★'.repeat(result.bestStars) + ' · ' + result.bestScore + ' 分' :
-                unlocked ? '可开始' : '未开放 · 完成「' + (prereq?.name ?? '前置关卡') + '」',
-            () => unlocked ? app.go('UI05', level.levelId) : app.notify('先完成「' + prereq.name + '」'));
+                '可开始',
+            () => app.go('UI05', level.levelId, mode));
     });
     const next = dark ? rows.find(level => !progress.profile.completedLevels[level.levelId]) ?? rows[0] : progress.current;
     v.button('Enter', route ? () => app.back() : () => app.go('UI05', next.levelId),
@@ -217,7 +232,10 @@ function brief(app: LabApp, level: Level): void {
     const event = config.eventGoals.get(level.levelId);
     const journal = config.journalsByLevel.get(level.levelId);
     const route = config.routes.get(level.routeId);
-    v.text('Order/Index', route ? route.name + ' · 第 ' + level.position + ' 桌' : config.modes.get(level.mode).name);
+    const extra = config.cookbookChallenges.get(level.levelId);
+    const selected = config.recipesByDish.get(app.page.cookbookDishId);
+    v.text('Order/Index', route ? route.name + ' · 第 ' + level.position + ' 桌' :
+        level.mode === 'MAIN' ? '主线 · 第 ' + level.position + ' 关' : config.modes.get(level.mode).name);
     v.text('Order/Name', level.name);
     if (first) v.food('Order/Artwork', config.itemArt(first.targetId));
     const list = v.list('Goals', (goals.length + Number(!!event)) * 49);
@@ -235,9 +253,11 @@ function brief(app: LabApp, level: Level): void {
         .map(tool => tool.name + ' ×' + level.toolStocks[tool.toolId]).join('、');
     v.text('Conditions/Rules', [
         order?.request ?? level.orderText, order && level.orderText, order?.feature,
-        level.trayCapacity + ' 格 · ' + level.boardItemCount + ' 件 · ' + (level.moveLimit ? level.moveLimit + ' 步' : '不限步') +
+        level.trayCapacity + ' 格 · ' + (level.boardItemCount + (extra?.ingredientIds.length ?? 0)) + ' 件 · ' +
+            (level.moveLimit ? level.moveLimit + ' 步' : '不限步') +
             ' · ' + (level.timeLimitSeconds ? level.timeLimitSeconds + ' 秒' : '不限时'),
         '道具 · ' + (stock || '本桌未配备'),
+        extra && (selected && !app.hidden(selected) ? '图鉴加做 · ' + selected.name : '含图鉴加做用料，可选做'),
         level.levelId === 'DARK_03' && '档案首次做出时冰封一份非订单料，两次有效取料后解冻。',
         journal && (progress.received(journal.id) ? '手记工艺图已领取' : '本桌首过获得一张寻艺工艺图'),
     ].filter(Boolean).join('\n'));
@@ -304,7 +324,7 @@ function book(app: LabApp): void {
     const tiers = ['', '日常家味', '地方招牌', '高端宴席'];
     v.button('Tier', () => { app.bookTier = tiers[(tiers.indexOf(app.bookTier) + 1) % tiers.length]; reset(); }, app.bookTier || '全部档次');
     v.button('Rare', () => { app.bookRare = !app.bookRare; reset(); }, app.bookRare ? '仅寻艺' : '含明单',
-        app.bookRare ? palette.jade : palette.tan);
+        app.bookRare ? palette.vermilion : palette.tan);
     v.button('Folio', !!counted && counted.folio ? () => app.go('UI18', 'folio:' + activeCuisine) : undefined, '手艺合页');
     v.button('Revisit', progress.revisit ? () => app.go('UI18', 'revisit') : undefined, '八地回访');
     const formalFilters = !journalView && !app.bookCategory;
@@ -319,7 +339,7 @@ function book(app: LabApp): void {
         toggle.getChildByName('Caption').getComponent(UITransform).setContentSize(65, 42);
         const count = Number(!!app.bookTier) + Number(app.bookRare);
         v.button('FiltersToggle', () => { app.bookFiltersOpen = !expanded; app.render(); },
-            expanded ? '收起' : count ? '筛选 · ' + count : '筛选', expanded || count ? palette.jade : palette.tan);
+            expanded ? '收起' : count ? '筛选 · ' + count : '筛选', expanded || count ? palette.vermilion : palette.tan);
     } else {
         v.at('Search').getComponent(UITransform).width = 343;
         for (const child of v.at('Search').children) child.getComponent(UITransform).width = 321;
@@ -335,7 +355,7 @@ function book(app: LabApp): void {
     ] as const) {
         v.show(path, !journalView);
         v.button(path, () => { app.bookCategory = id; reset(); }, caption,
-            app.bookCategory === id ? palette.jade : palette.tan);
+            app.bookCategory === id ? palette.vermilion : palette.tan);
     }
     const formal = journalView || !app.bookCategory;
     const rows = formal ? Array.from(config.menu.values()).filter(card =>
@@ -343,12 +363,15 @@ function book(app: LabApp): void {
         (journalView ? card.discovery === '寻艺' : (!app.bookTier || card.tier === app.bookTier) &&
             (!app.bookRare || card.discovery === '寻艺'))).map(card => config.recipesByDish.get(card.dishId)) :
         Array.from(config.recipes.values()).filter(recipe => config.item(recipe.outputDishId).collection === app.bookCategory);
-    const filtered = rows.filter(recipe => !app.bookSearch || (!app.hidden(recipe) && recipe.name.includes(app.bookSearch)));
+    const filtered = rows.filter(recipe => !app.bookSearch || (!app.hidden(recipe) && recipe.name.includes(app.bookSearch)))
+        .map(recipe => ({ recipe, known: progress.discoveredDish(recipe.outputDishId) }))
+        .sort((a, b) => Number(b.known) - Number(a.known));
     v.show('Empty', !filtered.length);
-    const cardPitch = 163;
+    const cardPitch = 190;
     v.virtual('Recipes', filtered.length, 2, cardPitch, app.bookScroll, (i, parent) => {
-        const recipe = filtered[i], id = recipe.outputDishId, menu = config.menu.get(id), journal = config.journalsByDish.get(id);
-        const known = progress.discoveredDish(id), hidden = app.hidden(recipe);
+        const { recipe, known } = filtered[i];
+        const id = recipe.outputDishId, menu = config.menu.get(id), journal = config.journalsByDish.get(id);
+        const hidden = app.hidden(recipe);
         const card = app.kit.mount('RecipeCard', parent, (i % 2) * 175, Math.floor(i / 2) * cardPitch);
         const received = journal && progress.received(journal.id);
         const art = journalView && received ? config.artKey(journal.craftArtId) :
@@ -356,16 +379,40 @@ function book(app: LabApp): void {
         if (hidden || (journalView && received)) card.containedImage('Artwork', art, 'unknown');
         else card.food('Artwork', art, config.item(id).iconKey);
         card.text('Name', hidden ? (journal ? '寻艺盖碗' : '待发现料理') : recipe.name);
-        card.text('Category', journal ? (hidden ? '未发现' : '已发现') + ' · ' + (received ? '已领图' : '未领图') :
-            (menu?.tier ?? collectionNames[config.item(id).collection]) + ' · ' + (known ? '已做' : '待做'));
+        const status = known ? '已做' : '未做';
+        card.text('Category', journal ? status + ' · ' + (received ? '已领图' : '未领图') :
+            (menu?.tier ?? collectionNames[config.item(id).collection]) + ' · ' + status);
         const category = card.at('Category');
         category.getComponent(UITransform).width = journal ? 106 : 125;
+        if (known) category.getComponent(Label).color = new Color().fromHEX(palette.cinnabar);
         if (menu && !hidden) imageNode(card, 'TierArt', config.artKey(menu.tierArtId), 142, 131, 21, 21);
         if (journal) imageNode(card, 'Emblem', config.artKey(journal.emblemArtId), 121, 132, 18, 18);
         if (known) card.tint('Mat', palette.gold);
-        app.kit.tap(card.root, () => app.go(known ? 'UI19' : 'UI20', recipe.recipeId));
+        const seeDetails = () => app.go(known ? 'UI19' : 'UI20', recipe.recipeId);
+        const level = config.challengeByDish.get(id);
+        if (level) {
+            const challenge = () => app.challengeFromBook(id);
+            card.root.getComponent(UITransform).height = 182;
+            app.kit.tap(card.at('Artwork'), challenge);
+            app.kit.tap(card.at('Name'), challenge);
+            for (const [name, x, width, caption, action, tone] of [
+                ['Challenge', 4, 105, challengeCaption(level), challenge, palette.vermilion],
+                ['Details', 114, 50, '详情', seeDetails, palette.tan],
+            ] as const) {
+                const button = app.kit.mount('FilterTab', card.root, x, 155);
+                button.root.name = name;
+                button.root.getComponent(UITransform).setContentSize(width, 27);
+                button.at('Caption').getComponent(UITransform).setContentSize(width - 4, 27);
+                button.button('', action, caption, tone);
+            }
+        } else app.kit.tap(card.root, seeDetails);
         return card.root;
     }, y => { app.bookScroll = y; });
+}
+
+function challengeCaption(level: Level): string {
+    if (level.mode === 'MAIN') return '挑战主线第 ' + level.position + ' 关';
+    return level.mode === 'LOCAL' ? '挑战地方委托' : '挑战黑暗订单';
 }
 
 interface BookRow { title: string; body?: string; art?: string; action?: () => void; }
@@ -444,7 +491,9 @@ function detail(app: LabApp, recipe: Recipe): void {
             action: () => app.go(progress.discovered(related.recipeId) ? 'UI19' : 'UI20', related.recipeId) });
     } else if (known && dish.visualBrief) rows.push({ title: '料理观察', body: trialCaptions[dish.id] ?? dish.visualBrief });
     writeRows(app, 'Slots', rows);
-    v.button('Enter', () => app.lab(dish.id), '去试这道菜');
+    const level = config.challengeByDish.get(dish.id);
+    v.button('Enter', level ? () => app.challengeFromBook(dish.id) : undefined,
+        level ? challengeCaption(level) : '暂无对应关卡');
 }
 
 function result(app: LabApp): void {
@@ -457,7 +506,7 @@ function result(app: LabApp): void {
     v.text('Report/Level', title);
     const last = config.recipes.get(g.data.discoveries[g.data.discoveries.length - 1]);
     if (last) v.food('Report/Artwork', config.itemArt(last.outputDishId));
-    const final = level === progress.mainLevels[progress.mainLevels.length - 1];
+    const final = progress.mainComplete && level === progress.mainLevels[progress.mainLevels.length - 1];
     const journal = config.journalsByLevel.get(level.levelId);
     const featured = Array.from(config.routes.values()).filter(row => row.featureLevelId === level.levelId);
     const rows: BookRow[] = g.objectives.map(goal => ({
@@ -477,14 +526,18 @@ function result(app: LabApp): void {
     v.text('Discoveries', '本局新增 ' + discoveryCount + ' · ' + (final ?
         '全册寻艺 ' + progress.rareCount + '/' + config.journals.size : '食单已完成'));
     const next = level.mode === 'MAIN' ? progress.mainLevels[progress.mainLevels.indexOf(level) + 1] : undefined;
-    const unknown = Array.from(config.journals.values()).find(row => !progress.discoveredDish(row.dishId));
+    const unknown = Array.from(config.journals.values()).find(row =>
+        !progress.discoveredDish(row.dishId) && config.challengeByDish.has(row.dishId));
+    const fromBook = app.levelOpenedFromBook;
     v.button('Next', next ? () => app.replace('UI05', next.levelId) : final ?
-        (unknown ? () => app.go('UI20', unknown.recipeId) : undefined) : () => app.leave(),
-        next ? '下一关 · ' + next.name : final ? (unknown ? '去试这道菜' : '寻艺已全齐') :
-            level.mode === 'LOCAL' ? '返回路线 · 四桌任选' : '返回挑战');
-    v.button('Levels', final ? () => app.go('UI18', progress.revisit ? 'revisit' : undefined) :
+        (unknown ? () => app.go('UI20', unknown.recipeId) : () => app.leave()) : () => app.leave(),
+        next ? '下一关 · ' + next.name : final && unknown ? '挑战寻艺' : fromBook ? '返回图鉴' :
+            final ? '返回选关' : level.mode === 'LOCAL' ? '返回路线 · 四桌任选' : '返回挑战');
+    v.show('Levels', !fromBook || !!next || (final && !!unknown));
+    v.button('Levels', fromBook ? () => app.leave() : final ?
+        () => app.go('UI18', progress.revisit ? 'revisit' : undefined) :
         featured.length ? () => app.openRouteFromResult(featured[0].id) : () => app.leave(),
-        final ? '看手艺' : featured.length ? '查看地方路线' : '返回选关');
+        fromBook ? '返回图鉴' : final ? '看手艺' : featured.length ? '查看地方路线' : '返回选关');
     v.button('Replay', () => app.restart(), final ? '再摆一桌' : '重打本桌');
 }
 
@@ -502,7 +555,7 @@ function settings(app: LabApp): void {
             'Preferences/' + id,
             id === 'hapticsOn' && !app.canVibrate ? undefined : () => app.changeSetting(id, !app.settings[id]),
             app.settings[id] ? '开启' : '关闭',
-            app.settings[id] ? palette.jade : palette.tan,
+            app.settings[id] ? palette.vermilion : palette.tan,
         );
     v.show('Preferences/HapticsNote', !app.canVibrate);
     const node = v.at('Preferences/Volume'),
@@ -516,7 +569,7 @@ function settings(app: LabApp): void {
     v.button('About', () => app.go('UI28'));
 }
 function help(app: LabApp): void {
-    const { screen: v, session, config, progress } = app;
+    const { screen: v, session, config } = app;
     if (app.page.key === 'order' && session?.level) {
         v.text('Title', '本桌食单');
         const rows: BookRow[] = [{ title: session.level.name, body: session.level.orderText }];
@@ -530,26 +583,6 @@ function help(app: LabApp): void {
         v.button('Return', () => app.back(), '返回灶台');
         return;
     }
-    if (app.page.key === 'lab' && app.labDish) {
-        const recipe = config.recipesByDish.get(app.labDish);
-        const journal = config.journalsByDish.get(app.labDish);
-        const hidden = app.hidden(recipe), hint = journal && progress.hint(journal.id);
-        const rows: BookRow[] = [];
-        v.text('Title', hidden ? '寻艺线索' : recipe.name + ' · 备料');
-        if (journal && hidden) {
-            rows.push({ title: '谜面', body: journal.riddle });
-            rows.push(hint >= 1 ? { title: '补充线索', body: journal.clue } :
-                { title: '再给一点线索  ›', action: () => app.reveal(journal.id, 1) });
-            rows.push(hint === 2 ? { title: '完整备料', body: journal.reveal } :
-                { title: '看完整备料  ›', action: () => app.reveal(journal.id, 2) });
-        }
-        if (!hidden || hint === 2) for (const line of ingredients(config, recipe).lines)
-            rows.push({ title: (line.depth ? '前置 · ' : '') + line.text, body: line.alternatives || undefined });
-        if (!rows.length) rows.push({ title: '实验线索', body: recipe.hiddenHint ?? '尝试组合不同的食材。' });
-        writeRows(app, 'Topics', rows);
-        v.button('Return', () => app.back(), '返回实验');
-        return;
-    }
     const rows = [
         [
             '叠层与三同',
@@ -557,7 +590,7 @@ function help(app: LabApp): void {
                 app.config.number('tripleCount') +
                 ' 份同种且匹配状态相同的食材会自动消除。',
         ],
-        ['料理合成', '槽内满足配方时，可选择并确认制作。每道料理占一格，部分料理还能继续用于另一道订单。'],
+        ['料理合成', '槽内满足配方时，可选择并确认制作。中间备料留在槽内，图鉴加做的成品会直接上桌。'],
         [
             '连划备料',
             '从一份表层食材滑到上下左右相邻的食材。连划的食材与槽中食材凑成三同就自动消除，凑成配方则由你确认。限步关每次有效连划少用一步。',
@@ -568,6 +601,8 @@ function help(app: LabApp): void {
         ],
         ['特殊状态', '冰封食材需先解冻。变质食材不能参与三同或料理合成。长按食材可查看状态。'],
         ['料理发现', '隐藏配方先给出类别与线索。首次成功制作后，图鉴会收录完整菜谱。'],
+        ['主线选关', '主线从开局即可按关卡编号任选。图鉴中的料理可以直接跳到对应食单。'],
+        ['图鉴加做', '带「加做用料」标记的食材可制作图鉴料理。做成即可收录，也可以照常完成原食单。'],
         ['地方食单与寻艺', '八大菜系的地方路线从开局即可任选，每条路线有四桌食单，也可以先做第四桌。寻艺提示可随时展开，完成指定食单后可领工艺图。'],
         ['订单与道具', '点击前查看步数和道具库存。有候选料理时，即使槽已满仍可确认合成。'],
     ];

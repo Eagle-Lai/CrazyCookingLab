@@ -121,7 +121,7 @@ const stepsFor = id => staging ? plans[id] : witness.filter(row => row.levelId =
 assert.deepEqual(config.baseIngredients.length, 348);
 assert.equal(progress.current.levelId, 'LEVEL_001');
 assert.equal(progress.darkLevels.length, 4);
-assert.equal(progress.newGame(null, 'fresh-lab').data.mode, 'LAB');
+assert.deepEqual([...config.modes.keys()], ['MAIN', 'LOCAL', 'DARK']);
 assert.equal(config.challengeByDish.get('DISH_XIANG_01').levelId, 'LEVEL_001');
 assert.equal(config.challengeByDish.get('DISH_XIANG_11').levelId, 'RT_XIANG_1_04');
 assert.equal(config.challengeByDish.get('LAB_05').levelId, 'DARK_03');

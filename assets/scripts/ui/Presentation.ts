@@ -8,7 +8,7 @@ export function drawFeedback(app: LabApp): void {
     const message = recipe ? recipe.name + ' · +' + event.amount + ' 分 · 腾出 ' + event.released + ' 格' : app.feedback;
     const hint = app.page.id === 'UI07' ? app.screen.at('BoardHint') : null;
     const view = app.kit.mount('UI27', app.kit.root, hint ? hint.position.x : 16,
-        hint ? -hint.position.y : app.page.id === 'UI14' ? 204 : 680);
+        hint ? -hint.position.y : 680);
     if (hint) {
         const bounds = hint.getComponent(UITransform);
         view.root.getComponent(UITransform).setContentSize(bounds.contentSize);

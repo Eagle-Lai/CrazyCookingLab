@@ -62,7 +62,7 @@ export class Game {
             config.cookbookChallenges.get(levelId).dishIds.includes(selectedDish)), '图鉴挑战料理与关卡不符');
         this.data = {
             configVersion: config.version, sessionId, levelId,
-            mode: this.level?.mode ?? (this.level ? undefined : 'LAB'), routeId: this.level?.routeId ?? null,
+            mode: this.level?.mode, routeId: this.level?.routeId ?? null,
             ...(extra.length ? { cookbookDeal: true, cookbookDishId: selectedDish } as const : {}),
             board: [...(config.seeds.get(levelId) ?? []), ...extra].map(item => ({ ...copy(item), removed: false, sequence: 0 })),
             tray: [], capacity: this.level?.trayCapacity ?? config.number('trayCapacity'), revision: 0, sequence: 0,

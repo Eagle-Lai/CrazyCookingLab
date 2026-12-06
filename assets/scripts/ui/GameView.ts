@@ -3,7 +3,6 @@ import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
 import { palette } from './Kit';
-import { ingredients } from './Cookbook';
 import { servingTile } from './ServingTile';
 import { servingLayout } from './ServingLayout';
 
@@ -36,7 +35,7 @@ export function tile(
         ? states.LOCKED
         : (states[item.stateIds.find((s) => !!states[s])] ?? (item.guard ? states.GUARD : undefined));
     card.root.name = (state ? 'UI12 ' + state[0] + ' ' : 'FoodTile ') + item.instanceId;
-    card.tint('', options.selected ? palette.gold : (state?.[1] ?? palette.paper));
+    card.tint('', options.selected ? palette.gold : (state?.[1] ?? palette.porcelain));
     const cfg = app.config.item(item.configId);
     card.food('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
     card.at('Artwork').getComponent(Sprite).color = Color.WHITE;
@@ -51,28 +50,13 @@ export function tile(
     app.kit.tap(card.root, action, hold);
     return card.root;
 }
-const ingredientCats = {
-    MATERIAL: '备料',
-    VEGETABLE: '蔬菜',
-    FRUIT: '水果',
-    PROTEIN: '蛋白',
-    STAPLE: '主食',
-    DAIRY: '乳品',
-    MEAT: '肉类',
-    SEASONING: '调味',
-    SPECIAL: '特殊',
-    DRINK: '饮品',
-    SEAFOOD: '海鲜',
-    SWEETENER: '甜味',
-};
 const traySlotSize = 44;
 const trayRowPitch = 48;
 
 export function renderGame(app: LabApp): void {
     const { screen: v, session: g, kit } = app;
-    if (!g) return;
-    const lab = !g.level,
-        highlight = new Set<string>(),
+    if (!g?.level) return;
+    const highlight = new Set<string>(),
         overlay = app.sheets[app.sheets.length - 1];
     if (overlay?.id === 'UI08' || overlay?.id === 'UI09') {
         const selected = overlay.id === 'UI09' ? overlay.key : app.candidate;
@@ -86,13 +70,11 @@ export function renderGame(app: LabApp): void {
             highlight.add(item.instanceId);
     }
     v.button('Back', () => app.back());
-    v.button('Menu', () => (lab ? app.go('UI22', app.labDish ? 'lab' : undefined) : app.open('UI15')));
-    const route = app.config.routes.get(g.level?.routeId);
-    const trial = app.config.recipesByDish.get(app.labDish);
-    v.text('Title', lab ? '自由实验' : route ? '委托 · 第 ' + g.level.position + ' 桌' :
+    v.button('Menu', () => app.open('UI15'));
+    const route = app.config.routes.get(g.level.routeId);
+    v.text('Title', route ? '委托 · 第 ' + g.level.position + ' 桌' :
         g.level.mode === 'DARK' ? '黑暗挑战' : '第 ' + g.level.position + ' 关');
-    v.text('Subtitle', lab ? trial ? (app.hidden(trial) ? '寻艺盖碗 · 点右上查看线索' : trial.name + ' · 点右上看备料') :
-        '基础备料全年可取' : app.levelTitle(g.level));
+    v.text('Subtitle', app.levelTitle(g.level));
     const host = v.at('Tray/Slots'), slotBox = host.getComponent(UITransform);
     const cols = g.data.capacity > 7 ? 5 : g.data.capacity;
     const rows = Math.ceil(g.data.capacity / cols);
@@ -105,18 +87,16 @@ export function renderGame(app: LabApp): void {
         const node = v.at(path);
         node.setPosition(node.position.x, node.position.y - reclaimed);
     }
-    const field = lab ? ['IngredientTray', 'Ingredients', 'Ingredients/Viewport'] : ['Board', 'Board/Tiles'];
-    for (const path of field) v.at(path).getComponent(UITransform).height += reclaimed;
-    if (!lab) dockRecipeControls(app);
-    if (lab) labBoard(app);
-    else levelBoard(app, highlight);
+    for (const path of ['Board', 'Board/Tiles']) v.at(path).getComponent(UITransform).height += reclaimed;
+    dockRecipeControls(app);
+    levelBoard(app, highlight);
     const candidates = g.candidates(),
         pairs = g.pairs().filter(row => row.config.actionType !== 'HINT'),
         offer = candidates.length ? () => app.offer() : undefined;
     v.show('Offer', !pairs.length);
     v.show('OfferWithPair', !!pairs.length);
     v.show('Pair', !!pairs.length);
-    const tone = candidates.length ? palette.celadon : palette.paper;
+    const tone = candidates.length ? palette.cinnabar : palette.paper;
     v.button(
         'Offer',
         offer,
@@ -152,31 +132,21 @@ export function renderGame(app: LabApp): void {
         }
     }
     app.animateItem = '';
-    if (lab) {
-        v.button('Clear', () =>
-            app.confirm('清空实验槽？', () => {
-                g.clearLab();
-                app.finishOperation();
-            }),
+    for (const [path, id] of [
+        ['Undo', 'TOOL_UNDO'],
+        ['Remove', 'TOOL_REMOVE'],
+        ['Shuffle', 'TOOL_SHUFFLE'],
+        ['Expand', 'TOOL_EXPAND'],
+    ]) {
+        const reason = g.toolReason(id);
+        v.button(
+            path,
+            reason ? undefined : () => pickTool(app, id),
+            g.config.tools.get(id).name + ' ' + g.data.toolStocks[id],
+            reason ? palette.tan : palette.honey,
         );
-        v.button('Recipes', offer, undefined, candidates.length ? palette.plum : palette.tan);
-    } else {
-        for (const [path, id] of [
-            ['Undo', 'TOOL_UNDO'],
-            ['Remove', 'TOOL_REMOVE'],
-            ['Shuffle', 'TOOL_SHUFFLE'],
-            ['Expand', 'TOOL_EXPAND'],
-        ]) {
-            const reason = g.toolReason(id);
-            v.button(
-                path,
-                reason ? undefined : () => pickTool(app, id),
-                g.config.tools.get(id).name + ' ' + g.data.toolStocks[id],
-                reason ? palette.tan : palette.celadon,
-            );
-        }
-        v.button('More', () => app.open('UI13'));
     }
+    v.button('More', () => app.open('UI13'));
     drawFeedback(app);
 }
 function dockRecipeControls(app: LabApp): void {
@@ -270,6 +240,13 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
     v.at('Board/Tiles').getComponent(UITransform).height -= boardInset;
     if (g.level.requireBoardEmpty && g.mechanism('RECIPE_OFFER'))
         v.text('BoardHint', '交单时需清空棋盘，注意为配方留料。');
+    if (g.cookbookIngredientIds.size) {
+        const target = app.config.recipesByDish.get(g.data.cookbookDishId);
+        const label = target && (app.hidden(target) ? '寻艺料理' : target.name);
+        v.text('BoardHint', target ? '图鉴加做 · ' + label +
+            (g.data.discoveries.includes(target.recipeId) ? ' · 已做成' : ' · 选取标记用料') :
+            '带标记的食材可用于图鉴加做');
+    }
     v.show('Station', !!station);
     v.show('Section', !!section);
     if (station)
@@ -317,7 +294,8 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             app.operate(() => g.click(item.instanceId));
         };
         const status = item.locked ? states.LOCKED : states[item.stateIds.find(id => !!states[id])];
-        const cue = highlight.has(item.instanceId) ? '已选' : cues.get(item.instanceId) ?? '';
+        const cue = highlight.has(item.instanceId) ? '已选' : g.cookbookIngredientIds.has(item.instanceId) ?
+            '加做用料' : cues.get(item.instanceId) ?? '';
         const node = servingTile(app, host, item, x, y, layout.side, cue,
             status?.[0] ?? (item.guard ? '保鲜' : undefined));
         node.angle = angle;
@@ -408,79 +386,6 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             app.offer(ids);
         }
     });
-}
-function labBoard(app: LabApp): void {
-    const { screen: v, config, session: g, kit } = app;
-    v.search(app.labSearch, (query) => {
-        app.labSearch = query;
-        app.labScroll = 0;
-        app.render();
-    });
-    const recipe = config.recipesByDish.get(app.labDish);
-    const journal = config.journalsByDish.get(app.labDish);
-    app.labFocus = new Set(recipe && (!app.hidden(recipe) || (journal && app.progress.hint(journal.id) === 2)) ?
-        ingredients(config, recipe).baseIds : []);
-    const all = config.baseIngredients;
-    const filters = ['', ...Array.from(new Set(all.map((i) => i.category)))],
-        tabs = v.list('Filters', filters.length * 70, true);
-    filters.forEach((cat, i) =>
-        kit.mount('FilterTab', tabs.content, i * 70, 0).button(
-            '',
-            () => {
-                app.labCategory = cat;
-                app.labScroll = 0;
-                app.render();
-            },
-            cat ? (ingredientCats[cat] ?? cat) : '全部',
-            app.labCategory === cat ? palette.jade : palette.tan,
-        ),
-    );
-    const rows = all
-        .filter(
-            (i) =>
-                (!app.labCategory || i.category === app.labCategory) &&
-                (!app.labSearch || i.name.includes(app.labSearch)),
-        )
-        .sort((a, b) => Number(app.labFocus.has(b.id)) - Number(app.labFocus.has(a.id)));
-    v.show('Empty', !rows.length);
-    v.virtual(
-        'Ingredients',
-        rows.length,
-        5,
-        71,
-        app.labScroll,
-        (i, parent) => {
-            const cfg = rows[i];
-            const item: Item = {
-                configId: cfg.id,
-                instanceId: cfg.id,
-                stateIds: [],
-                sequence: 0,
-                layer: 0,
-                x: 0,
-                y: 0,
-                blockedBy: [],
-                locked: false,
-                protected: false,
-                removed: false,
-            };
-            return tile(
-                app,
-                parent,
-                item,
-                (i % 5) * 69,
-                Math.floor(i / 5) * 71,
-                65,
-                65,
-                () => app.operate(() => g.addIngredient(cfg.id)),
-                () => app.notify(cfg.inspectText ?? cfg.name, 3),
-                { selected: app.labFocus.has(cfg.id) },
-            );
-        },
-        (offset) => {
-            app.labScroll = offset;
-        },
-    );
 }
 export function pickTool(app: LabApp, id: string): void {
     const g = app.session,

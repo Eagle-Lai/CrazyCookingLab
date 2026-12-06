@@ -71,7 +71,7 @@ function offers(app: LabApp, v: View): void {
         'Confirm',
         () => (hidden ? app.open('UI09', selected.id) : craft(app, selected)),
         hidden ? '查看线索' : '确认制作 · 腾出 ' + (selected.instanceIds.length - 1) + ' 格',
-        hidden ? palette.plum : palette.jade,
+        hidden ? palette.vermilion : palette.cinnabar,
     );
 }
 function interaction(app: LabApp, v: View): void {
@@ -89,7 +89,7 @@ function interaction(app: LabApp, v: View): void {
             p.config.name +
                 ' · ' +
                 config.item(g.data.tray.find((t) => t.instanceId === p.targetId).configId).name,
-            p === selected ? palette.celadon : palette.paper,
+            p === selected ? palette.honey : palette.porcelain,
         ),
     );
     if (!selected) {
@@ -160,7 +160,7 @@ function toolTarget(app: LabApp, v: View, id: string): void {
                   )
             : undefined,
         '确认' + name,
-        target ? palette.jade : palette.tan,
+        target ? palette.cinnabar : palette.tan,
     );
 }
 function itemDetail(app: LabApp, v: View, id: string): void {
@@ -195,7 +195,7 @@ function itemDetail(app: LabApp, v: View, id: string): void {
     if (!thaw) {
         v.at('Cancel').getComponent(UITransform).width = 331;
         v.at('Cancel/Caption').getComponent(UITransform).width = 325;
-        v.tint('Cancel', palette.celadon);
+        v.tint('Cancel', palette.honey);
     }
     v.show('Confirm', thaw);
     v.button('Confirm', () => pickTool(app, 'TOOL_THAW'));
@@ -279,33 +279,19 @@ export function renderSheet(app: LabApp, overlay: Overlay): void {
                     'Use',
                     reason ? undefined : () => pickTool(app, t.toolId),
                     reason ? '不可用' : '使用',
-                    reason ? palette.tan : palette.jade,
+                    reason ? palette.tan : palette.vermilion,
                 );
             });
             v.button('Return', () => app.close());
             break;
         }
         case 'UI15': {
-            v.text(
-                'Status',
-                g.level ? '第 ' + g.level.sortIndex + ' 关 · 已保留当前进度' : '自由实验 · 已保留当前收集槽',
-            );
+            v.text('Status', app.levelTitle(g.level) + ' · 已保留当前进度');
             v.button('Continue', () => {
                 app.resumeSound();
                 app.close();
             });
-            v.button(
-                'Restart',
-                () =>
-                    app.confirm(g.level ? '重新开始实验？' : '清空实验槽？', () => {
-                        if (g.level) app.restart();
-                        else {
-                            g.clearLab();
-                            app.finishOperation();
-                        }
-                    }),
-                g.level ? '重新开始' : '清空实验',
-            );
+            v.button('Restart', () => app.confirm('重新开始实验？', () => app.restart()), '重新开始');
             v.button('Settings', () => app.go('UI21'));
             v.button('Exit', () => app.confirm('退出当前实验？', () => app.leave()));
             break;
