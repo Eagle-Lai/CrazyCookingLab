@@ -62,6 +62,32 @@ def validate_cuisines(d):
     objectives=defaultdict(list)
     for goal in d['LevelObjective']:
         if goal['type'].startswith('CRAFT_'): objectives[goal['levelId']].append(goal['targetId'])
+    order_dishes = {dish for goals in objectives.values() for dish in goals}
+    cookbook_dishes = set()
+
+    def base_cost(dish_id):
+        if dish_id in basics:
+            return Counter({dish_id: 1})
+        cost = Counter()
+        for slot in slots[dishes[dish_id]['recipeId']]:
+            cost.update(base_cost(slot['selector']))
+        return cost
+
+    for row in d['CookbookChallenge']:
+        level_id = row['levelId']
+        level = levels.get(level_id)
+        require(level and level['mode'] == 'MAIN' and not level['requireBoardEmpty'] and
+                not level['moveLimit'] and not level['timeLimitSeconds'], level_id, '图鉴加做应放在无清盘、步数或计时限制的主线')
+        cost = Counter()
+        require(row['dishIds'], level_id, '缺少加做料理')
+        for dish_id in row['dishIds']:
+            require(dish_id in dishes and dish_id not in order_dishes | cookbook_dishes, dish_id, '图鉴加做重复或料理不存在')
+            require(dish_id not in cards or cards[dish_id]['cuisineId'] == level['cuisineId'], dish_id, '加做菜系与主线不一致')
+            cookbook_dishes.add(dish_id)
+            cost |= base_cost(dish_id)
+        require(Counter(row['ingredientIds']) == cost and sum(cost.values()) <= level['trayCapacity'],
+                level_id, '加做区缺料、用料数量不符或超出槽容量')
+    require(order_dishes | cookbook_dishes == dishes.keys(), '图鉴挑战', '缺少对应关卡的料理')
     for ci,c in enumerate(order):
         menu=[r for r in cards.values() if r['cuisineId']==c['id']]
         require(tuple(sum(r['tier']==tier for r in menu) for tier in ('日常家味','地方招牌','高端宴席'))==tier_counts[ci],c['id'],'档次数量不符')

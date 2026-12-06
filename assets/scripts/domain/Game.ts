@@ -17,6 +17,7 @@ export type LevelMode = 'campaign' | 'dark';
 export interface Snapshot {
     configVersion: string; sessionId: string; levelId: string | null;
     mode?: ModeId; routeId?: string | null; levelMode?: LevelMode;
+    cookbookDeal?: true; cookbookDishId?: string;
     board: Item[]; tray: Item[]; capacity: number; revision: number; sequence: number;
     moves: number; extraMoves: number; elapsed: number; peak: number; score: number; chainId: number;
     chainRecipes: string[]; chainClosed: boolean; effectUses: Record<string, number>;
@@ -37,13 +38,14 @@ export class Game {
     readonly eventGoal: EventGoal | undefined;
     readonly mechanisms: Mechanism[];
     readonly rules: Mechanics;
+    readonly cookbookIngredientIds: ReadonlySet<string>;
     readonly events: GameEvent[] = [];
     private readonly queue: EffectQueue;
     private candidatesAt = -1;
     private cachedCandidates: Candidate[] = [];
 
     constructor(readonly config: Config, levelId: string | null, sessionId: string, snapshot?: Snapshot,
-        private readonly wasDiscovered: (dishId: string) => boolean = () => false) {
+        private readonly wasDiscovered: (dishId: string) => boolean = () => false, cookbookDishId?: string) {
         const level = config.levelIndex.get(levelId);
         this.level = level && config.levels.includes(level) ? level : null;
         requireConfig(!levelId || this.level, '关卡不可用 ' + levelId);
@@ -53,10 +55,16 @@ export class Game {
         this.objectives = this.rules.objectives(config.objectives.get(levelId) ?? []);
         this.recipes = new Recipes(config);
         this.queue = new EffectQueue(this);
+        const extra = (!snapshot || snapshot.cookbookDeal === true) ? config.cookbookSeeds(levelId) : [];
+        this.cookbookIngredientIds = new Set(extra.map(seed => seed.instanceId));
+        const selectedDish = snapshot ? snapshot.cookbookDishId : cookbookDishId;
+        requireConfig(selectedDish === undefined || (extra.length > 0 &&
+            config.cookbookChallenges.get(levelId).dishIds.includes(selectedDish)), '图鉴挑战料理与关卡不符');
         this.data = {
             configVersion: config.version, sessionId, levelId,
             mode: this.level?.mode ?? (this.level ? undefined : 'LAB'), routeId: this.level?.routeId ?? null,
-            board: (config.seeds.get(levelId) ?? []).map(item => ({ ...copy(item), removed: false, sequence: 0 })),
+            ...(extra.length ? { cookbookDeal: true, cookbookDishId: selectedDish } as const : {}),
+            board: [...(config.seeds.get(levelId) ?? []), ...extra].map(item => ({ ...copy(item), removed: false, sequence: 0 })),
             tray: [], capacity: this.level?.trayCapacity ?? config.number('trayCapacity'), revision: 0, sequence: 0,
             moves: 0, extraMoves: 0, elapsed: 0, peak: 0, score: 0, chainId: 0, chainRecipes: [], chainClosed: false,
             effectUses: {}, effectKeys: [], pairUses: {}, toolStocks: {}, toolUses: {}, progress: {}, counted: {},
@@ -104,6 +112,7 @@ export class Game {
     private validateSnapshot(s: Snapshot): void {
         requireConfig(s.configVersion === this.config.version && s.levelId === this.data.levelId &&
             s.sessionId === this.data.sessionId && typeof s.sessionId === 'string' && s.sessionId &&
+            s.cookbookDeal === this.data.cookbookDeal &&
             ['PLAYER_INPUT', 'RECIPE_OFFER', 'WIN', 'FAIL'].includes(s.state) &&
             (this.config.contentVersion === 'V1.0' || (s.mode === this.data.mode && s.routeId === this.data.routeId)) &&
             Array.isArray(s.tray) && Array.isArray(s.board) &&
@@ -359,7 +368,9 @@ export class Game {
         const dish = this.createItem(recipe.outputDishId);
         const definition = this.config.item(dish.configId);
         const first = !this.data.discoveries.includes(recipe.recipeId) && !this.wasDiscovered(dish.configId);
-        const inTray = this.config.enabled('dishOccupiesSlot');
+        const serve = this.data.cookbookDeal && !definition.canBeRecipeInput &&
+            this.config.cookbookChallenges.get(this.data.levelId).dishIds.includes(dish.configId);
+        const inTray = this.config.enabled('dishOccupiesSlot') && !serve;
         if (inTray) this.data.tray.push(dish);
         this.data.score += definition.score ?? 0;
         if (!this.data.discoveries.includes(recipe.recipeId)) this.data.discoveries.push(recipe.recipeId);

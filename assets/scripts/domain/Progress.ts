@@ -156,8 +156,8 @@ export class Progress {
     get revisit(): boolean { return this.rareCount >= (this.config.albumRules.get('REVISIT')?.requiredCount ?? Infinity); }
 
     get current(): Level {
-        return this.mainLevels.find(level => this.isUnlocked(level.levelId, 'MAIN') &&
-            !this.profile.completedLevels[level.levelId]) ?? this.mainLevels[this.mainLevels.length - 1];
+        return this.mainLevels.find(level => !this.profile.completedLevels[level.levelId]) ??
+            this.mainLevels[this.mainLevels.length - 1];
     }
     get mainComplete(): boolean { return this.mainLevels.every(level => !!this.profile.completedLevels[level.levelId]); }
     isUnlocked(id: string, requested?: ModeId | LevelMode): boolean {
@@ -169,14 +169,12 @@ export class Progress {
             return this.mainLevels.find(row => !this.profile.completedLevels[row.levelId]) === level ||
                 !!this.profile.completedLevels[id];
         }
-        if (mode && mode !== level.mode) return false;
-        if (level.mode !== 'MAIN') return true;
-        return !level.openAfter || !!this.profile.completedLevels[id] || !!this.profile.completedLevels[level.openAfter];
+        return !mode || mode === level.mode;
     }
 
-    newGame(levelId: string | null, sessionId: string, snapshot?: Snapshot): Game {
+    newGame(levelId: string | null, sessionId: string, snapshot?: Snapshot, cookbookDishId?: string): Game {
         if (levelId && !this.isUnlocked(levelId, snapshot?.mode)) throw new Error('关卡尚未开放 ' + levelId);
-        return new Game(this.config, levelId, sessionId, snapshot, id => this.discoveredDish(id));
+        return new Game(this.config, levelId, sessionId, snapshot, id => this.discoveredDish(id), cookbookDishId);
     }
     restore(snapshot: Snapshot): Game {
         if (!snapshot.levelId || !['PLAYER_INPUT', 'RECIPE_OFFER'].includes(snapshot.state) ||

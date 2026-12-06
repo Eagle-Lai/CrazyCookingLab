@@ -45,10 +45,10 @@ function storage() {
 const disk = storage();
 const progress = new Progress(disk, config);
 const observations = [];
-function replay(level, steps, generate, profile = progress, suffix = '') {
+function replay(level, steps, generate, profile = progress, suffix = '', existingGame) {
     const id = level.levelId;
-    const game = profile.newGame(id, id + suffix);
-    const surface = game.selectable;
+    const game = existingGame ?? profile.newGame(id, id + suffix);
+    const surface = game.selectable.filter(item => !game.cookbookIngredientIds.has(item.instanceId));
     assert.ok(surface.length >= 8 && surface.length <= 16, id + ' opening choices');
     assert.equal(new Set(surface.map(item => item.x + ',' + item.y)).size, surface.length, id + ' overlapping choices');
     assert.ok(new Set(surface.map(item => item.x)).size >= 3, id + ' board width');
@@ -57,10 +57,11 @@ function replay(level, steps, generate, profile = progress, suffix = '') {
             Math.abs(t.x - item.x) < config.gridUnitsPerTile && Math.abs(t.y - item.y) < config.gridUnitsPerTile);
         assert.deepEqual(item.blockedBy.slice().sort(), covers.map(t => t.instanceId).sort(), id + ' physical coverage');
     }
-    const coordinates = axis => game.data.board.map(t => t[axis]);
+    const base = game.data.board.filter(item => !game.cookbookIngredientIds.has(item.instanceId));
+    const coordinates = axis => base.map(t => t[axis]);
     const center = axis => (Math.min(...coordinates(axis)) + Math.max(...coordinates(axis))) / 2;
     const cx = center('x'), cy = center('y');
-    assert.ok(game.data.board.some(t => Math.abs(t.x - cx) <= 1.5 && Math.abs(t.y - cy) <= 1.5),
+    assert.ok(base.some(t => Math.abs(t.x - cx) <= 1.5 && Math.abs(t.y - cy) <= 1.5),
         id + ' center must sit inside an ingredient face');
     const depth = new Map();
     for (const tile of [...game.data.board].sort((a,b) => b.layer - a.layer))
@@ -121,11 +122,31 @@ assert.deepEqual(config.baseIngredients.length, 348);
 assert.equal(progress.current.levelId, 'LEVEL_001');
 assert.equal(progress.darkLevels.length, 4);
 assert.equal(progress.newGame(null, 'fresh-lab').data.mode, 'LAB');
+assert.equal(config.challengeByDish.get('DISH_XIANG_01').levelId, 'LEVEL_001');
+assert.equal(config.challengeByDish.get('DISH_XIANG_11').levelId, 'RT_XIANG_1_04');
+assert.equal(config.challengeByDish.get('LAB_05').levelId, 'DARK_03');
+assert.equal(config.challengeByDish.get('DISH_XIANG_12').levelId, 'LEVEL_002');
+assert.equal(config.challengeByDish.size, 171);
+for (const [dishId, level] of config.challengeByDish) {
+    if (config.cookbookChallenges.get(level.levelId)?.dishIds.includes(dishId)) continue;
+    assert.ok(config.objectives.get(level.levelId).some(goal => goal.targetId === dishId && goal.type.startsWith('CRAFT')));
+    if (!staging) assert.ok(stepsFor(level.levelId).some(row =>
+        row.action === 'CRAFT' && row.target.startsWith(config.recipesByDish.get(dishId).recipeId + '|')));
+}
 for (const level of [...config.levelsByMode.get('LOCAL'), ...progress.darkLevels]) {
     assert.equal(progress.newGame(level.levelId, 'fresh-' + level.levelId).data.mode, level.mode);
     assert.equal(progress.isUnlocked(level.levelId, 'MAIN'), false);
 }
-assert.throws(() => progress.newGame('LEVEL_002', 'locked'));
+const outOfOrder = new Progress(storage(), config);
+for (const level of outOfOrder.mainLevels)
+    assert.equal(outOfOrder.newGame(level.levelId, 'fresh-' + level.levelId).data.mode, 'MAIN');
+const lastMain = outOfOrder.mainLevels.at(-1);
+if (!staging) {
+    replay(lastMain, stepsFor(lastMain.levelId), false, outOfOrder, '-out-of-order');
+    assert.deepEqual(Object.keys(outOfOrder.profile.completedLevels), [lastMain.levelId]);
+}
+assert.equal(outOfOrder.current.levelId, 'LEVEL_001');
+assert.equal(outOfOrder.mainComplete, false);
 for (const level of progress.mainLevels) replay(level, stepsFor(level.levelId), !!staging);
 assert.ok(progress.mainComplete);
 for (const route of config.routes.values()) {
@@ -140,6 +161,64 @@ for (const level of progress.darkLevels) replay(level, stepsFor(level.levelId), 
 assert.equal(Object.keys(progress.profile.completedLevels).length, 104);
 assert.equal(Object.keys(progress.profile.journalRewards).length, 24);
 assert.equal(new Progress(disk, config).profile.completedLevels.RT_XIANG_1_04.mode, 'LOCAL');
+if (!staging) {
+    const collected = new Set(progress.profile.discoveredDishIds);
+    const makeExtra = (game, profile, dishId) => {
+        const recipe = config.recipesByDish.get(dishId);
+        for (const { selector } of config.slots.get(recipe.recipeId)) {
+            if (game.data.tray.some(item => item.configId === selector)) continue;
+            if (!config.isBase(selector)) {
+                makeExtra(game, profile, selector);
+                continue;
+            }
+            const item = game.selectable.find(item => item.configId === selector && game.cookbookIngredientIds.has(item.instanceId));
+            assert.ok(item && game.click(item.instanceId), dishId + ' 加做食材 ' + selector);
+            profile.commit(game);
+        }
+        const candidate = game.candidates().find(candidate => candidate.recipeId === recipe.recipeId);
+        assert.ok(candidate && game.craft(candidate), dishId + ' 加做配方可确认');
+        const saved = profile.commit(game);
+        assert.ok(saved.discoveries.includes(dishId), dishId + ' 成菜立即收录');
+        collected.add(dishId);
+    };
+    for (const { levelId, dishIds, ingredientIds } of config.cookbookChallenges.values()) {
+        const level = config.levelIndex.get(levelId);
+        const regular = progress.newGame(levelId, 'regular-' + levelId);
+        const bonus = regular.selectable.filter(item => regular.cookbookIngredientIds.has(item.instanceId));
+        assert.deepEqual(bonus.map(item => item.configId), ingredientIds, '普通选关也有加做用料');
+        for (const dishId of dishIds) {
+            const save = storage();
+            let profile = new Progress(save, config);
+            let game = profile.newGame(levelId, 'cookbook-' + dishId, undefined, dishId);
+            assert.deepEqual(game.objectives, regular.objectives, '加做料理不加入关卡必做目标');
+            profile.commit(game);
+            profile = new Progress(save, config);
+            game = profile.restore(profile.profile.active);
+            assert.equal(game.data.cookbookDishId, dishId);
+            makeExtra(game, profile, dishId);
+            assert.equal(game.open, true, '完成加做后仍可挑战原食单');
+            assert.deepEqual(Object.keys(profile.profile.completedLevels), []);
+            profile = new Progress(save, config);
+            game = profile.restore(profile.profile.active);
+            assert.ok(profile.discoveredDish(dishId));
+            if (config.item(dishId).collection === 'PREP') {
+                assert.ok(game.data.tray.some(item => item.configId === dishId), '备料可继续使用');
+                const entree = dishIds.find(id => config.slots.get(config.recipesByDish.get(id).recipeId)
+                    .some(slot => slot.selector === dishId));
+                makeExtra(game, profile, entree);
+            }
+            assert.equal(game.data.tray.length, 0, '加做成品上桌后腾出收集槽');
+            replay(level, stepsFor(levelId), false, profile, '-after-cookbook', game);
+            assert.ok(profile.profile.completedLevels[levelId]);
+        }
+    }
+    assert.equal(collected.size, config.recipes.size);
+    const legacy = progress.newGame('LEVEL_004', 'before-cookbook').snapshot();
+    delete legacy.cookbookDeal;
+    legacy.board = legacy.board.filter(item => !item.instanceId.includes('_COOKBOOK_'));
+    assert.deepEqual(progress.restore(legacy).snapshot(), legacy, '旧局按原棋盘恢复');
+    console.log('Cookbook: all 30 extra dishes can be collected, saved, restored and followed by a main-level win.');
+}
 if (process.env.UPDATE_CUISINE_WITNESS) {
     const order = new Map(witness.map((row, i) => [row.levelId + ':' + row.stepIndex, i]));
     observations.sort((a, b) => order.get(a.levelId + ':' + a.stepIndex) - order.get(b.levelId + ':' + b.stepIndex));

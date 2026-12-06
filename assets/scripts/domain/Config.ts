@@ -9,7 +9,7 @@ export const LEGACY_TABLES = [
     'LevelObjective', 'BoardInstance',
 ] as const;
 export const TABLES = [...LEGACY_TABLES, 'Art', 'Cuisine', 'Route', 'Journal', 'MenuCard', 'Mode',
-    'Backdrop', 'EventGoal', 'AlbumRule'] as const;
+    'Backdrop', 'EventGoal', 'AlbumRule', 'CookbookChallenge'] as const;
 
 export type TableName = typeof TABLES[number];
 export type Category = 'NORMAL' | 'ODD' | 'DARK';
@@ -36,6 +36,7 @@ export interface MenuCard {
 }
 export interface EventGoal { levelId: string; event: 'MatchResolved'; groups: number; handler: string; }
 export interface AlbumRule { id: string; collection: 'FORMAL_RARE'; requiredCount: number; reward: string; }
+export interface CookbookChallenge { levelId: string; dishIds: string[]; ingredientIds: string[]; }
 export interface ItemConfig {
     id: string; name: string; itemType: 'INGREDIENT' | 'DISH'; category: string;
     defaultStates: string[]; canTripleMatch: boolean; canBeRecipeInput: boolean; iconKey: string;
@@ -156,6 +157,8 @@ export class Config {
     readonly albumRules: Map<string, AlbumRule>;
     readonly levelsByMode: Map<string, Level[]>;
     readonly levelsByRoute: Map<string, Level[]>;
+    readonly challengeByDish = new Map<string, Level>();
+    readonly cookbookChallenges: Map<string, CookbookChallenge>;
     readonly recipesByDish: Map<string, Recipe>;
     readonly baseIngredients: ItemConfig[];
     private readonly global: Map<string, { key: string; value: unknown }>;
@@ -207,10 +210,19 @@ export class Config {
         this.menuByCuisine = group(Array.from(this.menu.values()), 'cuisineId');
         this.eventGoals = index(data.EventGoal ?? [], 'levelId');
         this.albumRules = index(data.AlbumRule ?? [], 'id');
+        this.cookbookChallenges = index(data.CookbookChallenge ?? [], 'levelId');
         this.levelsByMode = group(this.levels.filter(level => level.mode), 'mode');
         this.levelsByRoute = group(this.levels.filter(level => level.routeId), 'routeId');
         for (const rows of Array.from(this.levelsByMode.values()).concat(Array.from(this.levelsByRoute.values())))
             rows.sort((a, b) => a.position - b.position || a.sortIndex - b.sortIndex);
+        for (const mode of ['MAIN', 'LOCAL', 'DARK'] as const) {
+            for (const level of this.levels.filter(row => row.mode === mode)) {
+                for (const goal of this.objectives.get(level.levelId) ?? []) {
+                    if ((goal.type === 'CRAFT_DISH' || goal.type === 'CRAFT_DARK_DISH') && !this.challengeByDish.has(goal.targetId))
+                        this.challengeByDish.set(goal.targetId, level);
+                }
+            }
+        }
         this.baseIngredients = Array.from(this.items.values()).filter(item => this.isBase(item.id));
         for (const link of data.IngredientTag) {
             requireConfig(this.items.has(link.ingredientId) && this.tags.has(link.tagId), '食材标签引用错误');
@@ -220,7 +232,42 @@ export class Config {
             this.itemTags.set(link.ingredientId, tags);
         }
         this.validate();
-        if (!legacyFixture) this.validateCuisine();
+        if (!legacyFixture) {
+            this.validateCuisine();
+            this.registerCookbookChallenges();
+        }
+    }
+
+    private registerCookbookChallenges(): void {
+        for (const { levelId, dishIds, ingredientIds } of this.cookbookChallenges.values()) {
+            const level = this.levelIndex.get(levelId);
+            requireConfig(level?.mode === 'MAIN' && this.levels.includes(level) && !level.requireBoardEmpty &&
+                !level.moveLimit && !level.timeLimitSeconds &&
+                level.mechanismIds.every(id => ['BLOCK_DAG', 'RECIPE_OFFER'].includes(this.mechanisms.get(id).handlerKey)) &&
+                Array.isArray(dishIds) && dishIds.length > 0 && Array.isArray(ingredientIds) &&
+                ingredientIds.length > 0 && ingredientIds.length <= level.trayCapacity &&
+                ingredientIds.every(id => this.isBase(id)), 'CookbookChallenge 关卡或用料错误 ' + levelId);
+            for (const id of dishIds) {
+                requireConfig(this.recipesByDish.get(id)?.enabled && !this.challengeByDish.has(id),
+                    'CookbookChallenge 配方缺失或关卡重复 ' + id);
+                this.challengeByDish.set(id, level);
+            }
+        }
+        requireConfig(Array.from(this.recipesByDish.values()).every(recipe =>
+            !recipe.enabled || this.challengeByDish.has(recipe.outputDishId)), 'CookbookChallenge 缺少图鉴料理入口');
+    }
+
+    cookbookSeeds(levelId: string): ItemSeed[] {
+        const challenge = this.cookbookChallenges.get(levelId);
+        if (!challenge) return [];
+        const base = this.seeds.get(levelId);
+        const x = base.map(item => item.x), step = this.gridUnitsPerTile;
+        const left = Math.round((Math.min(...x) + Math.max(...x) - (challenge.ingredientIds.length - 1) * step) / 2);
+        const y = Math.min(...base.map(item => item.y)) - step;
+        return challenge.ingredientIds.map((configId, i) => ({
+            instanceId: levelId + '_COOKBOOK_' + (i + 1), configId, x: left + i * step, y, layer: 0,
+            blockedBy: [], stateIds: this.item(configId).defaultStates, locked: false, protected: false,
+        }));
     }
 
     isBase(id: string): boolean {

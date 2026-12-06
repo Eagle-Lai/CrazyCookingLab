@@ -452,6 +452,12 @@
     <var name="reward" type="string!" comment="开放入口" />
   </bean>
   <table name="AlbumRule_图鉴回访" value="AlbumRuleRow" index="id" mode="map" group="run" input="AlbumRule_图鉴回访.xlsx" output="AlbumRule" comment="图鉴回访" />
+  <bean name="CookbookChallengeRow" comment="主线图鉴加做记录">
+    <var name="levelId" type="string!#ref=Level_关卡配置" comment="所属主线关卡" />
+    <var name="dishIds" type="list,string" comment="可加做并收录图鉴的料理 ID" />
+    <var name="ingredientIds" type="list,string" comment="加做区实发基础食材 ID，可重复" />
+  </bean>
+  <table name="CookbookChallenge_图鉴加做" value="CookbookChallengeRow" index="levelId" mode="map" group="run" input="CookbookChallenge_图鉴加做.xlsx" output="CookbookChallenge" comment="主线图鉴加做" />
   <bean name="ContentNoteRow" comment="内容处理记录记录">
     <var name="id" type="string!" comment="记录主键" />
     <var name="original" type="string!" comment="原文或旧ID" />
