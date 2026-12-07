@@ -44,11 +44,13 @@ export function fitFrontPage(app: LabApp, top: number, bottom: number): void {
         controls?.getComponent(Widget).updateAlignment();
         const photoBottom = controls ? top - controls.position.y : pageHeight;
         const photoHeight = Math.max(1, photoBottom - headerHeight);
-        const cover = Math.max(root.width / original.width, photoHeight / original.height);
+        const cover = Math.max(root.width / original.width, photoHeight / original.height) * (controls ? 1.22 : 1);
         const w = original.width * cover, h = original.height * cover;
         photo.getComponent(UITransform).setContentSize(w, h);
-        // Keep the plated food in view when the space between header and controls shrinks.
-        photo.setPosition((root.width - w) / 2, -headerHeight + (h - photoHeight) * (controls ? .40 : .55), 0);
+        // Frame the torn pork and leave the spoon's sauce surface visible above the controls.
+        const overflow = h - photoHeight;
+        const cropTop = controls ? Math.max(0, Math.min(overflow, h * (1251 / 1774) - photoHeight * .92)) : overflow * .55;
+        photo.setPosition((root.width - w) / 2, -headerHeight + cropTop, 0);
     }
     if (app.page.id === 'UI01') {
         const loading = v.at('SafeArea/Loading');
@@ -115,7 +117,11 @@ function modes(app: LabApp): void {
     ] as const;
     cards.forEach(([path, id, art, enter], i) => {
         const mode = config.modes.get(id);
-        v.at(path).setPosition(16, -128 - i * 184);
+        place(v.at(path), 16, 125 + i * 224, 343, 216);
+        place(v.at(path + '/Artwork'), 4, 4, 148, 208);
+        place(v.at(path + '/Title'), 165, 28, 166, 36);
+        place(v.at(path + '/Description'), 165, 73, 166, 62);
+        place(v.at(path + '/Enter'), 164, 153, 168, 46);
         v.text(path + '/Title', mode.name);
         v.text(path + '/Description', mode.entry);
         v.food(path + '/Artwork', art);
@@ -133,7 +139,7 @@ function tabstrip(app: LabApp, v: View, path: string, names: string[], selected:
     list.scrollToOffset(new Vec2(x, 0), 0);
 }
 
-function imageNode(v: View, name: string, key: string, x: number, y: number, width: number, height: number): void {
+function imageNode(v: View, name: string, key: string, x: number, y: number, width: number, height: number, cover = false): void {
     const node = new Node(name);
     node.layer = v.root.layer;
     v.root.addChild(node);
@@ -143,19 +149,42 @@ function imageNode(v: View, name: string, key: string, x: number, y: number, wid
     node.setPosition(x, -y);
     const sprite = node.addComponent(Sprite);
     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    if (key.startsWith('dish/') || key.startsWith('food/')) v.food(name, key);
+    if (cover || key.startsWith('dish/') || key.startsWith('food/')) v.food(name, key);
     else v.containedImage(name, key, '');
 }
-function levelCard(app: LabApp, host: Node, index: number, art: string, title: string, info: string, status: string, tap: () => void): void {
-    const card = app.kit.mount('DarkLevelCard', host, 0, index * 102);
-    imageNode(card, 'Cover', art, 7, 7, 84, 73);
-    for (const [field, value] of [['Index', title], ['Name', info], ['Status', status]]) {
-        const node = card.at(field);
-        node.setPosition(102, node.position.y);
-        node.getComponent(UITransform).width = 232;
-        node.getComponent(Label).overflow = Label.Overflow.SHRINK;
-        card.text(field, value);
+function place(node: Node, x: number, y: number, width: number, height: number): void {
+    node.setPosition(x, -y);
+    node.getComponent(UITransform).setContentSize(width, height);
+}
+
+function levelCard(app: LabApp, host: Node, index: number, pitch: number, art: string[], title: string,
+    info: string, status: string, tap: () => void): void {
+    const card = app.kit.mount('DarkLevelCard', host, 0, index * pitch);
+    const height = pitch - 6, width = card.root.getComponent(UITransform).width;
+    const landscape = height > 170;
+    card.root.getComponent(UITransform).height = height;
+    const cover = card.at('Cover');
+    const left = landscape ? 0 : 78;
+    const split = art.length > 1 ? Math.round(width * .74) : width;
+    place(cover, left, 0, split - left, height);
+    card.food('Cover', art[0] || 'spiceCounter');
+    if (split < width) {
+        const second = instantiate(cover);
+        second.name = 'SecondDish';
+        card.root.addChild(second);
+        second.setSiblingIndex(cover.getSiblingIndex() + 1);
+        place(second, split + 2, 0, width - split - 2, height);
+        card.food('SecondDish', art[1]);
     }
+    place(card.at('Lacquer'), 0, 0, width, height);
+    const contentTop = Math.floor((height - 90) / 2);
+    for (const [name, value, y, h] of [
+        ['Index', title, 0, 30], ['Name', info, 31, 35], ['Status', status, 69, 20],
+    ] as const) {
+        place(card.at(name), 12, contentTop + y, 166, h);
+        card.text(name, value);
+    }
+    place(card.at('BottomRule'), 0, height - 1, width, 1);
     app.kit.tap(card.root, tap);
 }
 
@@ -176,9 +205,10 @@ function levels(app: LabApp, dark: boolean): void {
     v.text('Chapter/Name', dark ? '离奇订单' : route?.name ?? (cuisine?.name ?? '八系合席') + (local ? ' · 地方路线' : ''));
     v.text('Chapter/Count', '已完成 ' + done + ' / ' + rows.length);
     v.bar('Chapter/Progress', done / Math.max(1, rows.length));
+    const region = !dark && (route ?? Array.from(config.routes.values()).find(row => row.cuisineId === cuisine?.id));
+    v.food('Chapter/LocalScene', region ? config.artKey(region.coverArtId) : dark ? 'spiceCounter' : 'homeSignature');
     if (!dark && cuisine) {
-        v.at('Chapter/Name').getComponent(UITransform).width = 265;
-        imageNode(v, 'CuisineSeal', config.artKey(cuisine.sealArtId), 310, 96, 37, 37);
+        imageNode(v, 'CuisineSeal', config.artKey(cuisine.sealArtId), 175, 124, 22, 22);
     }
     v.show('Empty', !rows.length);
     if (!dark) v.text('Title', local ? '地方委托' : '主线食单');
@@ -196,24 +226,26 @@ function levels(app: LabApp, dark: boolean): void {
             });
         }
     }
+    const count = local && !route ? routes.length : rows.length;
+    const viewport = v.at('Levels').getComponent(UITransform).height;
+    const pitch = Math.max(108, Math.floor(viewport / Math.max(1, count)));
+    const list = v.list('Levels', count * pitch);
     if (local && !route) {
-        const list = v.list('Levels', routes.length * 102);
         routes.forEach((row, i) => {
             const count = config.levelsByRoute.get(row.id).filter(level => progress.profile.completedLevels[level.levelId]).length;
-            levelCard(app, list.content, i, config.artKey(row.coverArtId), row.name, '四桌任选 · 已完成 ' + count + '/4',
+            levelCard(app, list.content, i, pitch, [config.artKey(row.coverArtId)], row.name, '四桌任选 · 已完成 ' + count + '/4',
                 '查看四桌食单', () => app.go('UI04', row.id, 'LOCAL'));
         });
         const next = rows.find(level => !progress.profile.completedLevels[level.levelId]) ?? rows[0];
         v.button('Enter', next ? () => app.go('UI05', next.levelId) : undefined, '开始地方委托');
         return;
     }
-    const list = v.list('Levels', rows.length * 102);
     rows.forEach((level, i) => {
         const result = progress.profile.completedLevels[level.levelId];
         const orders = config.objectives.get(level.levelId).filter(goal => goal.type.startsWith('CRAFT'));
         const names = orders.map(goal => config.item(goal.targetId).name).join('、');
         const title = local ? '第 ' + level.position + ' 桌' : dark ? level.name : '第 ' + level.position + ' 关 · ' + level.name;
-        levelCard(app, list.content, i, orders.length ? config.itemArt(orders[0].targetId) : '', title,
+        levelCard(app, list.content, i, pitch, orders.map(goal => config.itemArt(goal.targetId)), title,
             dark ? level.orderText : names + ' · ' + orders.length + ' 道',
             result ? '已完成 · ' + '★'.repeat(result.bestStars) + ' · ' + result.bestScore + ' 分' :
                 '可开始',
@@ -222,6 +254,56 @@ function levels(app: LabApp, dark: boolean): void {
     const next = dark ? rows.find(level => !progress.profile.completedLevels[level.levelId]) ?? rows[0] : progress.current;
     v.button('Enter', route ? () => app.back() : () => app.go('UI05', next.levelId),
         route ? '返回地方路线' : dark ? '挑战 · ' + next.name : '继续主线 · ' + next.name);
+}
+
+function miseEnPlace(app: LabApp, level: Level, recipe: Recipe | undefined, top: number): void {
+    const { screen: v, config } = app;
+    const materials = recipe && !app.hidden(recipe) ? ingredients(config, recipe).baseIds : [];
+    const featured = materials.filter(id => level.ingredientPool.includes(id));
+    const ids = (featured.length ? featured : level.ingredientPool).slice(0, 4);
+    const strip = new View(app.kit, v.at('Mise'));
+    strip.root.active = ids.length > 0;
+    if (!ids.length) return;
+    const height = 548 - top;
+    place(strip.root, 16, top, 343, height);
+    const gap = 4, width = (329 - gap * (ids.length - 1)) / ids.length;
+    for (let i = 0; i < ids.length; i++) {
+        const art = i ? instantiate(strip.at('Sample')) : strip.at('Sample');
+        const name = i ? instantiate(strip.at('IngredientName')) : strip.at('IngredientName');
+        if (i) {
+            art.name = 'Sample' + i;
+            name.name = 'IngredientName' + i;
+            strip.root.addChild(art);
+            strip.root.addChild(name);
+        }
+        const x = 7 + i * (width + gap);
+        place(art, x, 24, width, height - 48);
+        place(name, x, height - 23, width, 20);
+        strip.food(art.name, config.itemArt(ids[i]));
+        strip.text(name.name, config.item(ids[i]).name);
+    }
+}
+
+function fitBriefNotes(v: View): void {
+    const rules = v.at('Conditions/Rules'), box = rules.getComponent(UITransform), label = rules.getComponent(Label);
+    const base = box.height;
+    label.overflow = Label.Overflow.RESIZE_HEIGHT;
+    label.updateRenderData(true);
+    // Measure the wrapped Chinese text at its intended font size before cropping the hero.
+    const gain = Math.max(-32, Math.min(56, Math.ceil(box.height - base)));
+    label.overflow = Label.Overflow.SHRINK;
+    box.height = base + gain;
+    for (const path of ['Order/Name', 'Order/Index', 'Order/ArtworkRule', 'TaskTitle', 'Goals', 'Mise', 'Conditions']) {
+        const node = v.at(path);
+        node.setPosition(node.position.x, node.position.y + gain);
+    }
+    for (const path of ['Conditions/Rule', 'Conditions/Limits']) {
+        const node = v.at(path);
+        node.setPosition(node.position.x, node.position.y - gain);
+    }
+    v.at('Order').getComponent(UITransform).height -= gain;
+    v.at('Order/Artwork').getComponent(UITransform).height -= gain;
+    v.at('Conditions').getComponent(UITransform).height += gain;
 }
 
 function brief(app: LabApp, level: Level): void {
@@ -237,15 +319,18 @@ function brief(app: LabApp, level: Level): void {
     v.text('Order/Index', route ? route.name + ' · 第 ' + level.position + ' 桌' :
         level.mode === 'MAIN' ? '主线 · 第 ' + level.position + ' 关' : config.modes.get(level.mode).name);
     v.text('Order/Name', level.name);
-    if (first) v.food('Order/Artwork', config.itemArt(first.targetId));
-    const list = v.list('Goals', (goals.length + Number(!!event)) * 49);
+    const goalPitch = 33, totalHeight = (goals.length + Number(!!event)) * goalPitch;
+    const goalHeight = Math.min(99, totalHeight);
+    for (const path of ['Goals', 'Goals/Viewport']) v.at(path).getComponent(UITransform).height = goalHeight;
+    const list = v.list('Goals', totalHeight);
+    miseEnPlace(app, level, config.recipesByDish.get(first?.targetId), 358 + goalHeight);
     goals.forEach((g, i) => {
-        const row = app.kit.mount('OrderRow', list.content, 0, i * 49);
+        const row = app.kit.mount('OrderRow', list.content, 0, i * goalPitch);
         row.text('Name', app.objective(g));
         row.text('Count', '×' + g.count);
     });
     if (event) {
-        const row = app.kit.mount('OrderRow', list.content, 0, goals.length * 49);
+        const row = app.kit.mount('OrderRow', list.content, 0, goals.length * goalPitch);
         row.text('Name', '完成三同');
         row.text('Count', event.groups + ' 组');
     }
@@ -253,15 +338,17 @@ function brief(app: LabApp, level: Level): void {
         .map(tool => tool.name + ' ×' + level.toolStocks[tool.toolId]).join('、');
     v.text('Conditions/Rules', [
         order?.request ?? level.orderText, order && level.orderText, order?.feature,
-        level.trayCapacity + ' 格 · ' + (level.boardItemCount + (extra?.ingredientIds.length ?? 0)) + ' 件 · ' +
-            (level.moveLimit ? level.moveLimit + ' 步' : '不限步') +
-            ' · ' + (level.timeLimitSeconds ? level.timeLimitSeconds + ' 秒' : '不限时'),
         '道具 · ' + (stock || '本桌未配备'),
         extra && (selected && !app.hidden(selected) ? '图鉴加做 · ' + selected.name : '含图鉴加做用料，可选做'),
         level.levelId === 'DARK_03' && '档案首次做出时冰封一份非订单料，两次有效取料后解冻。',
         journal && (progress.received(journal.id) ? '手记工艺图已领取' : '本桌首过获得一张寻艺工艺图'),
     ].filter(Boolean).join('\n'));
-    v.at('Conditions/Rules').getComponent(Label).overflow = Label.Overflow.SHRINK;
+    v.text('Conditions/Limits', level.trayCapacity + ' 格　·　' +
+        (level.boardItemCount + (extra?.ingredientIds.length ?? 0)) + ' 件　·　' +
+        (level.moveLimit ? level.moveLimit + ' 步' : '不限步') + '　·　' +
+        (level.timeLimitSeconds ? level.timeLimitSeconds + ' 秒' : '不限时'));
+    fitBriefNotes(v);
+    v.food('Order/Artwork', first ? config.itemArt(first.targetId) : 'homeSignature');
     v.button('Start', () => app.beginLevel(level.levelId));
 }
 
@@ -367,6 +454,10 @@ function book(app: LabApp): void {
         .map(recipe => ({ recipe, known: progress.discoveredDish(recipe.outputDishId) }))
         .sort((a, b) => Number(b.known) - Number(a.known));
     v.show('Empty', !filtered.length);
+    if (!filtered.length) {
+        const height = Math.min(200, Math.max(0, top.getComponent(UITransform).height - 90));
+        if (height > 24) imageNode(v, 'EmptyBowl', 'unknown', 70, -top.position.y + 70, 235, height);
+    }
     const cardPitch = 190;
     v.virtual('Recipes', filtered.length, 2, cardPitch, app.bookScroll, (i, parent) => {
         const { recipe, known } = filtered[i];
@@ -406,6 +497,7 @@ function book(app: LabApp): void {
                 button.button('', action, caption, tone);
             }
         } else app.kit.tap(card.root, seeDetails);
+        if (app.settings.highContrast) app.kit.contrast(card.root);
         return card.root;
     }, y => { app.bookScroll = y; });
 }
@@ -415,8 +507,8 @@ function challengeCaption(level: Level): string {
     return level.mode === 'LOCAL' ? '挑战地方委托' : '挑战黑暗订单';
 }
 
-interface BookRow { title: string; body?: string; art?: string; action?: () => void; }
-function writeRows(app: LabApp, path: string, rows: BookRow[]): void {
+interface BookRow { title: string; body?: string; art?: string; thumbnail?: string; action?: () => void; }
+function writeRows(app: LabApp, path: string, rows: BookRow[]): number {
     const list = app.screen.list(path, 0);
     let y = 0;
     for (const row of rows) {
@@ -425,14 +517,21 @@ function writeRows(app: LabApp, path: string, rows: BookRow[]): void {
         const title = card.at('Title').getComponent(Label);
         title.overflow = Label.Overflow.SHRINK;
         const body = card.at('Body'), bounds = body.getComponent(UITransform), label = body.getComponent(Label);
+        if (row.thumbnail) {
+            const heading = card.at('Title');
+            place(heading, 80, -heading.position.y, 251, heading.getComponent(UITransform).height);
+            place(body, 80, -body.position.y, 251, bounds.height);
+        }
         const text = row.body ?? '';
-        const lines = Math.max(1, text.split('\n').reduce((n, line) =>
-            n + Math.max(1, Math.ceil(line.length / Math.max(1, Math.floor(bounds.width / label.fontSize)))), 0));
-        const extra = Math.max(0, lines * label.lineHeight - bounds.height);
-        bounds.height += extra;
-        card.text('Body', text);
+        body.active = !!text;
+        if (text) {
+            card.text('Body', text);
+            label.overflow = Label.Overflow.RESIZE_HEIGHT;
+            label.updateRenderData(true);
+        }
         const size = card.root.getComponent(UITransform);
-        size.height += extra;
+        size.height = Math.max(row.thumbnail ? 66 : 42, text ? -body.position.y + bounds.height + 8 : 0);
+        if (row.thumbnail) imageNode(card, 'Thumbnail', row.thumbnail, 5, 4, 65, size.height - 8);
         if (row.art) {
             imageNode(card, 'Reference', row.art, 24, size.height, 293, 146);
             size.height += 152;
@@ -441,6 +540,7 @@ function writeRows(app: LabApp, path: string, rows: BookRow[]): void {
         if (row.action) app.kit.tap(card.root, row.action);
     }
     app.screen.list(path, y);
+    return Math.max(0, y - 7);
 }
 
 function detail(app: LabApp, recipe: Recipe): void {
@@ -475,6 +575,7 @@ function detail(app: LabApp, recipe: Recipe): void {
     if (!hidden || hint >= 2) {
         const materials = ingredients(config, recipe);
         for (const line of materials.lines) rows.push({ title: (line.depth ? '前置 · ' : '') + line.text,
+            thumbnail: line.itemId ? config.itemArt(line.itemId) : undefined,
             body: line.alternatives ? '可替代 · ' + line.alternatives : undefined });
     } else if (!journal) rows.push({ title: '实验线索', body: recipe.hiddenHint ?? '尝试组合不同的食材。' });
     if (card && !hidden) {
@@ -505,13 +606,14 @@ function result(app: LabApp): void {
     v.text('Report/Score', g.data.score + ' 分 · 用步 ' + (g.data.moves - g.data.extraMoves) + ' · 峰值 ' + g.data.peak);
     v.text('Report/Level', title);
     const last = config.recipes.get(g.data.discoveries[g.data.discoveries.length - 1]);
-    if (last) v.food('Report/Artwork', config.itemArt(last.outputDishId));
-    const final = progress.mainComplete && level === progress.mainLevels[progress.mainLevels.length - 1];
+    const served = last?.outputDishId ?? g.objectives.find(goal => goal.type.startsWith('CRAFT'))?.targetId;
+    const final = level.mode === 'MAIN' && progress.mainComplete && victory?.firstWin;
     const journal = config.journalsByLevel.get(level.levelId);
     const featured = Array.from(config.routes.values()).filter(row => row.featureLevelId === level.levelId);
     const rows: BookRow[] = g.objectives.map(goal => ({
         title: app.objective(goal) + ' · ' + Math.min(goal.count, g.data.progress[goal.objectiveId]) + '/' + goal.count,
         body: config.menu.get(goal.targetId)?.caption,
+        thumbnail: !final && goal.type.startsWith('CRAFT') ? config.itemArt(goal.targetId) : undefined,
         art: final && goal.type === 'CRAFT_DISH' ? config.itemArt(goal.targetId) : undefined,
     }));
     if (g.eventGoal) rows.push({ title: '完成三同 · ' + Math.min(g.data.matchCount, g.eventGoal.groups) + '/' + g.eventGoal.groups + ' 组' });
@@ -522,10 +624,25 @@ function result(app: LabApp): void {
         action: () => app.go(progress.discoveredDish(journal.dishId) ? 'UI19' : 'UI20', journal.recipeId) });
     if (final) rows.unshift({ title: '主线完成 · 八系发现', body: config.orderedCuisines.map(cuisine =>
         cuisine.name + ' ' + progress.cuisineCounts(cuisine.id).found + '/20').join('  ') });
-    writeRows(app, 'Goals', rows);
+    const used = writeRows(app, 'Goals', rows);
+    // Give a short report's spare height to the plated photograph above it.
+    const list = v.at('Goals'), viewport = list.getComponent(UITransform);
+    const gain = Math.max(0, viewport.height - used - 5);
+    if (gain > 0) {
+        for (const node of v.at('Report').children) {
+            if (node.name !== 'Artwork') node.setPosition(node.position.x, node.position.y - gain);
+        }
+        v.at('Report').getComponent(UITransform).height += gain;
+        v.at('Report/Artwork').getComponent(UITransform).height += gain;
+        list.setPosition(list.position.x, list.position.y - gain);
+        viewport.height -= gain;
+        v.at('Goals/Viewport').getComponent(UITransform).height = viewport.height;
+        v.list('Goals', used);
+    }
+    v.food('Report/Artwork', served ? config.itemArt(served) : 'homeSignature');
     v.text('Discoveries', '本局新增 ' + discoveryCount + ' · ' + (final ?
         '全册寻艺 ' + progress.rareCount + '/' + config.journals.size : '食单已完成'));
-    const next = level.mode === 'MAIN' ? progress.mainLevels[progress.mainLevels.indexOf(level) + 1] : undefined;
+    const next = level.mode === 'MAIN' && !progress.mainComplete ? progress.current : undefined;
     const unknown = Array.from(config.journals.values()).find(row =>
         !progress.discoveredDish(row.dishId) && config.challengeByDish.has(row.dishId));
     const fromBook = app.levelOpenedFromBook;
@@ -567,6 +684,7 @@ function settings(app: LabApp): void {
     slider.handle.node.on(Node.EventType.TOUCH_END, save);
     v.button('HelpLink', () => app.go('UI22'));
     v.button('About', () => app.go('UI28'));
+    imageNode(v, 'KitchenStillLife', 'homeSignature', 16, 696, 343, 95, true);
 }
 function help(app: LabApp): void {
     const { screen: v, session, config } = app;
@@ -576,6 +694,7 @@ function help(app: LabApp): void {
         for (const goal of session.objectives) {
             const menu = config.menu.get(goal.targetId);
             rows.push({ title: app.objective(goal) + ' · ' + session.data.progress[goal.objectiveId] + '/' + goal.count,
+                thumbnail: menu ? config.itemArt(goal.targetId) : undefined,
                 body: menu ? menu.request + '\n' + menu.feature : goal.description });
         }
         if (session.eventGoal) rows.push({ title: '完成三同', body: Math.min(session.data.matchCount, session.eventGoal.groups) + '/' + session.eventGoal.groups + ' 组' });
@@ -660,6 +779,8 @@ export function renderPage(app: LabApp): void {
                 'Record/Level',
                 level ? app.config.modes.get(level.mode).name + ' · ' + app.levelTitle(level) : '旧版实验',
             );
+            const goal = level && app.config.objectives.get(level.levelId).find(row => row.type.startsWith('CRAFT'));
+            imageNode(v, 'SavedDish', goal ? app.config.itemArt(goal.targetId) : 'homeSignature', 16, 92, 343, 276, true);
             if (app.restoredError) v.text('Record/Message', app.restoredError);
             else if (level) v.text('Record/Message', [app.config.routes.get(level.routeId)?.name, level.orderText].filter(Boolean).join(' · '));
             v.button('Record/Resume', s && !app.restoredError ? () => app.resumeSnapshot(s) : undefined);
@@ -668,7 +789,7 @@ export function renderPage(app: LabApp): void {
             break;
         }
         case 'UI28': {
-            v.image('Lab/Logo', 'dish/n002');
+            v.food('Lab/Logo', 'homeSignature');
             v.text('Lab/Version', '游戏 1.1 · 配置 ' + app.config.contentFingerprint);
             v.button('HelpLink', () => app.go('UI22'));
             for (const [name, key] of [

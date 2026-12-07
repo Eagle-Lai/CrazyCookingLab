@@ -1,6 +1,6 @@
 import type { Config, Recipe } from '../domain/Config';
 
-export interface IngredientLine { text: string; depth: number; alternatives: string; }
+export interface IngredientLine { itemId?: string; text: string; depth: number; alternatives: string; }
 
 export function ingredients(config: Config, recipe: Recipe): { lines: IngredientLine[]; baseIds: string[] } {
     const lines: IngredientLine[] = [];
@@ -19,7 +19,7 @@ export function ingredients(config: Config, recipe: Recipe): { lines: Ingredient
             ];
             const options = Array.from(new Set([...slot.alternativeIds, ...alternatives]));
             const prep = exact && config.recipesByDish.get(exact.id);
-            lines.push({ depth,
+            lines.push({ depth, itemId: exact?.id,
                 text: (exact?.name ?? config.tags.get(slot.selector).name) + ' × ' + slot.count +
                     (states.length ? ' · ' + states.join('、') : '') + (prep ? ' · 先确认制成' : ''),
                 alternatives: options.map(id => config.item(id).name).join('、'),

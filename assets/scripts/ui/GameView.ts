@@ -116,7 +116,7 @@ export function renderGame(app: LabApp): void {
     v.text('Tray/Count', g.data.tray.length + ' / ' + g.data.capacity);
     const step = Math.min(64, slotBox.width / cols);
     for (let i = 0; i < g.data.capacity; i++) {
-        const x = (i % cols) * step,
+        const x = (slotBox.width - (cols - 1) * step - traySlotSize) / 2 + (i % cols) * step,
             y = Math.floor(i / cols) * trayRowPitch,
             item = g.data.tray[i];
         if (!item) {
@@ -139,6 +139,7 @@ export function renderGame(app: LabApp): void {
         ['Expand', 'TOOL_EXPAND'],
     ]) {
         const reason = g.toolReason(id);
+        if (reason) v.at(path + '/Utensil').getComponent(Sprite).color = new Color(201, 191, 172, 215);
         v.button(
             path,
             reason ? undefined : () => pickTool(app, id),
@@ -217,6 +218,14 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
     }));
     if (g.eventGoal) goals.push({ name: '完成三同',
         count: Math.min(g.data.matchCount, g.eventGoal.groups) + '/' + g.eventGoal.groups + ' 组' });
+    const dish = g.objectives.length === 1 && app.config.recipesByDish.get(g.objectives[0].targetId);
+    if (dish && !g.eventGoal && !app.hidden(dish)) {
+        v.show('Orders/Dish', true);
+        v.food('Orders/Dish', app.config.itemArt(dish.outputDishId));
+        const limits = v.at('Orders/Limits');
+        limits.setPosition(113, limits.position.y);
+        limits.getComponent(UITransform).width = 145;
+    }
     const goalBox = v.at('Orders/Goals').getComponent(UITransform);
     const rowHeight = goalBox.height, rows = Math.ceil(goals.length / 2);
     const extraOrderHeight = rows > 1 ? rowHeight : 0;

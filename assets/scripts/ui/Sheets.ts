@@ -6,6 +6,24 @@ import { palette, View } from './Kit';
 import { pickTool, tile } from './GameView';
 import { collectionNames, trialCaptions } from './Cookbook';
 
+// Keep the sheet bottom and its action buttons anchored when only a few choices are available.
+function choiceList(v: View, path: string, length: number) {
+    const node = v.at(path), box = node.getComponent(UITransform);
+    const height = Math.min(box.height, Math.max(1, length));
+    const spare = box.height - height;
+    if (spare > 0) {
+        const sheet = v.root;
+        for (const child of sheet.children) {
+            if (child.position.y < node.position.y) child.setPosition(child.position.x, child.position.y + spare);
+        }
+        sheet.setPosition(sheet.position.x, sheet.position.y - spare);
+        sheet.getComponent(UITransform).height -= spare;
+        box.height = height;
+        v.at(path + '/Viewport').getComponent(UITransform).height = height;
+    }
+    return v.list(path, length);
+}
+
 function inputs(app: LabApp, view: View, ids: string[], size: number): void {
     const host = view.at('Inputs'),
         w = host.getComponent(UITransform).width;
@@ -39,7 +57,7 @@ function offers(app: LabApp, v: View): void {
         rows = g.candidates(),
         selected = rows.find((c) => c.id === app.candidate) ?? rows[0];
     v.text('Count', rows.length + ' 个候选 · 选择一份确认');
-    const list = v.list('Recipes', rows.length * 64);
+    const list = choiceList(v, 'Recipes', rows.length * 64);
     rows.forEach((r, i) => {
         const recipe = config.recipes.get(r.recipeId),
             hidden = app.hidden(recipe),
@@ -78,7 +96,7 @@ function interaction(app: LabApp, v: View): void {
     const { session: g, config } = app,
         pairs = g.pairs().filter(row => row.config.actionType !== 'HINT'),
         selected = pairs.find((row) => row.id === app.pair) ?? pairs[0],
-        list = v.list('Pairs', pairs.length * 49);
+        list = choiceList(v, 'Pairs', pairs.length * 49);
     pairs.forEach((p, i) =>
         app.kit.mount('PairChoice', list.content, 0, i * 49).button(
             '',
@@ -122,7 +140,7 @@ function toolTarget(app: LabApp, v: View, id: string): void {
         targets = tool ? g.toolTargets(id) : g.rules.stationTargets(station);
     const target = targets.find((t) => t.instanceId === app.toolTarget);
     v.text('Title', '选择' + name + '目标');
-    const list = v.list('Targets', Math.ceil(targets.length / 5) * 63);
+    const list = choiceList(v, 'Targets', Math.ceil(targets.length / 5) * 63);
     targets.forEach((item, i) => {
         const select = () => {
             app.toolTarget = item.instanceId;
@@ -189,7 +207,7 @@ function itemDetail(app: LabApp, v: View, id: string): void {
     if (item.freeze) facts.push('冰封 · 还剩 ' + item.freeze + ' 次有效取料');
     if (item.protected) facts.push('受保护 · 部分效果无法移除');
     if (tags.length) facts.push('食材标签  ' + tags.join('、'));
-    const list = v.list('Facts', facts.length * 50);
+    const list = choiceList(v, 'Facts', facts.length * 50);
     facts.forEach((t, i) => app.kit.mount('FactRow', list.content, 0, i * 50).text('Text', t));
     const thaw = !g.toolReason('TOOL_THAW') && g.toolTargets('TOOL_THAW').some((i) => i.instanceId === id);
     if (!thaw) {

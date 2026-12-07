@@ -9,6 +9,23 @@ const tables = Object.fromEntries(fs.readdirSync(base).filter(name => name.endsW
     path.basename(name, '.json'), read(path.join(base, name)),
 ]));
 const legacy = [...new Set(['Ingredient', 'Dish', 'Tool'].flatMap(name => tables[name].map(row => row.iconKey)))];
+// The source-side index is independent of the bundle being tested. An index change
+// must also be reviewed against the accepted contact-sheet layout.
+const indexText = fs.readFileSync('assets/scripts/ui/FoodPhotoIndex.ts', 'utf8');
+const cells = {};
+const layout = [];
+for (const line of indexText.split('\n').filter(line => line.trim().startsWith('["'))) {
+    const [sheet, columns, rows, ids] = JSON.parse(line.trim().replace(/,$/, ''));
+    layout.push([sheet, columns, rows, ids]);
+    ids.split(' ').forEach((id, i) => {
+        const key = sheet.split('/')[0] + '/art_' + id;
+        assert.ok(!cells[key], key);
+        cells[key] = { sheet, columns, rows, i };
+    });
+}
+// Accepted row-major contact sheets. Review the changed cells before updating this baseline.
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(layout)).digest('hex'),
+    '235f2c92e55fe51216ddca406ef8402e13ec2ce6b1c7f194badbaf2206931f94', 'photo atlas layout changed');
 const dimensions = Object.fromEntries(read('config/luban/json/DOC/ArtSource.json').map(row => {
     const file = fs.readFileSync(row.targetPath);
     return [row.artId, [file.readUInt32BE(16), file.readUInt32BE(20)]];
@@ -33,7 +50,7 @@ async function run() {
             return app?.page?.id === 'UI02';
         }, null, { timeout: 60000 });
         const bootMs = Math.round(await page.evaluate(() => performance.now()));
-        const result = await page.evaluate(async ({ names, rows, dimensions, legacy }) => {
+        const result = await page.evaluate(async ({ names, rows, dimensions, legacy, cells }) => {
             const started = performance.now();
             const app = cc.director.getScene().getChildByName('Canvas').getComponent('LabApp');
             const bundle = name => new Promise((ok, fail) => cc.assetManager.loadBundle(name, (error, b) => error ? fail(error) : ok(b)));
@@ -61,6 +78,14 @@ async function run() {
                 for (const aspect of [1.2, 2.05]) {
                     const shot = await app.kit.photography.frame(app.kit, row.liveKey, aspect);
                     assertFrame(shot, row.liveKey);
+                    const cell = cells[row.liveKey];
+                    if (!cell) throw Error('Missing photo cell ' + row.liveKey);
+                    const atlas = await app.kit.frame(cell.sheet);
+                    const cw = atlas.rect.width / cell.columns, ch = atlas.rect.height / cell.rows;
+                    const x = atlas.rect.x + cell.i % cell.columns * cw + Math.floor((cw - shot.rect.width) / 2);
+                    const y = atlas.rect.y + Math.floor(cell.i / cell.columns) * ch + Math.floor((ch - shot.rect.height) / 2);
+                    if (shot.texture !== atlas.texture || shot.rect.x !== x || shot.rect.y !== y)
+                        throw Error('Incorrect photograph cell ' + row.liveKey);
                     if (shot.name !== row.liveKey || Math.abs(shot.rect.width / shot.rect.height - aspect) > .025 ||
                         shot.rect.x < 0 || shot.rect.y < 0 || shot.rect.xMax > shot.texture.width || shot.rect.yMax > shot.texture.height)
                         throw Error('Invalid food photo crop: ' + row.label);
@@ -71,7 +96,7 @@ async function run() {
                 if (!(frame instanceof cc.SpriteFrame)) throw Error(key);
             }
             return { tables, verified, errors, photos: photos.length, durationMs: Math.round(performance.now() - started) };
-        }, { names: Object.keys(tables), rows: tables.Art, dimensions, legacy });
+        }, { names: Object.keys(tables), rows: tables.Art, dimensions, legacy, cells });
         assert.deepEqual(result.tables, tables);
         assert.deepEqual(result.errors, []);
         assert.equal(result.verified.length, 570);

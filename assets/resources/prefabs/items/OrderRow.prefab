@@ -86,7 +86,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 343,
-      "height": 43
+      "height": 30
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -201,7 +201,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 253,
-      "height": 43
+      "height": 30
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -321,7 +321,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 68,
-      "height": 43
+      "height": 30
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
