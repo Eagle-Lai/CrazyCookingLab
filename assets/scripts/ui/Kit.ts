@@ -115,7 +115,7 @@ export class View {
             input = node.getComponent(EditBox);
         input.string = value;
         node.on('editing-did-ended', () => {
-            if (value !== input.string.trim()) apply(input.string.trim());
+            if (node.isChildOf(this.kit.root) && value !== input.string.trim()) apply(input.string.trim());
         });
     }
     list(path: string, length: number, horizontal = false): ScrollView {
@@ -239,9 +239,14 @@ export class Kit {
             node.destroy();
         }
     }
-    reset(): void {
-        for (const node of Array.from(this.pooled)) this.release(node);
-        for (const node of [...this.root.children]) this.release(node);
+    reset(root = this.root): void {
+        // A turning menu page may still own tray tiles until the fold leaves the screen.
+        for (const node of Array.from(this.pooled)) {
+            if (!node.isChildOf(root)) continue;
+            if (root !== this.root) node.resumeSystemEvents(true);
+            this.release(node);
+        }
+        for (const node of [...root.children]) this.release(node);
     }
     destroy(): void {
         this.itemPool.clear();
@@ -307,8 +312,8 @@ export class Kit {
         this.art.clear();
         for (const row of rows.values()) if (row.liveKey) this.art.set(row.liveKey, row);
     }
-    contrast(): void {
-        for (const label of this.root.getComponentsInChildren(Label)) {
+    contrast(root = this.root): void {
+        for (const label of root.getComponentsInChildren(Label)) {
             const { r, g, b } = label.color;
             label.color = (r + g + b) / 3 < 160 ? new Color(25, 19, 13) : Color.WHITE;
             label.enableOutline = true;

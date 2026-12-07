@@ -1,0 +1,103 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: food-vs:vert
+      frag: food-fs:frag
+      depthStencilState: { depthTest: false, depthWrite: false }
+      rasterizerState: { cullMode: none }
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      properties:
+        finish: { value: [0, 0, 1, 0] }
+        alphaThreshold: { value: 0.5 }
+}%
+
+CCProgram food-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec4 tint;
+  out vec2 uv;
+  out vec2 lightPlane;
+  vec4 vert () {
+    vec4 position = vec4(a_position, 1.0);
+    #if USE_LOCAL
+      position = cc_matWorld * position;
+    #endif
+    lightPlane = position.xy / 320.0;
+    uv = a_texCoord;
+    tint = a_color;
+    return cc_matViewProj * position;
+  }
+}%
+
+CCProgram food-fs %{
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+  #include <builtin/internal/alpha-test>
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  uniform FoodFinish { vec4 finish; };
+  in vec4 tint;
+  in vec2 uv;
+  in vec2 lightPlane;
+
+  #if SIGNATURE_SAUCE
+    float ripple (float radius, float age) {
+      float t = clamp(age, 0.0, 1.0);
+      float crest = abs(radius - mix(2.0, 53.0, 1.0 - (1.0 - t) * (1.0 - t)));
+      return (1.0 - smoothstep(0.9, 3.8, crest)) * smoothstep(0.0, 0.09, t) * (1.0 - t);
+    }
+
+    vec3 drippingSauce (vec3 rgb, vec2 pixel, float phase) {
+      // Anchors measured on the original portrait, from the glaze bead to the spoon.
+      vec2 tip = vec2(539.0, 1164.0), landing = vec2(539.0, 1251.0);
+      float fall = clamp((phase - 0.24) / 0.22, 0.0, 1.0);
+      float radius = mix(2.1, 6.8, smoothstep(0.0, 0.24, phase));
+      vec2 drop = pixel - mix(tip, landing, fall * fall);
+      drop.y -= radius * (1.0 - fall);
+      vec2 silhouette = drop / vec2(radius, radius * (1.18 + 0.62 * fall));
+      silhouette.x *= 1.0 + 0.45 * smoothstep(0.0, 1.0, -silhouette.y);
+      float edge = length(silhouette);
+      float bead = (1.0 - smoothstep(0.76, 1.05, edge)) * (1.0 - smoothstep(0.445, 0.465, phase));
+      float glint = 1.0 - smoothstep(0.07, 0.48, length(silhouette - vec2(-0.31, -0.28)));
+      vec3 amber = mix(vec3(0.56, 0.18, 0.015), vec3(0.97, 0.59, 0.09), smoothstep(-0.1, 0.77, silhouette.y));
+      amber = mix(amber, vec3(1.0, 0.92, 0.65), glint);
+      rgb = mix(rgb, amber, bead * finish.z);
+      vec2 ring = (pixel - landing) / vec2(1.0, 0.205);
+      float age = (phase - 0.452) / 0.46;
+      float crests = ripple(length(ring), age) + 0.66 * ripple(length(ring), age - 0.18);
+      float reflection = mix(0.37, 0.85, smoothstep(-14.0, 14.0, ring.y - ring.x * 0.21));
+      return mix(rgb, vec3(1.0, 0.78, 0.38), crests * reflection * finish.z);
+    }
+  #endif
+
+  vec4 frag () {
+    vec4 food = CCSampleWithAlphaSeparated(cc_spriteTexture, uv);
+    float high = max(food.r, max(food.g, food.b));
+    float chroma = high - min(food.r, min(food.g, food.b));
+    float gloss = smoothstep(0.42, 0.91, high) * mix(0.12, 1.0, smoothstep(0.04, 0.32, chroma));
+    // Vary the light on existing highlights. Every frame samples the same texel.
+    float sweep = abs(fract(lightPlane.x * 0.79 + lightPlane.y * 0.38
+                         + 0.055 * sin(lightPlane.y * 9.0) - finish.x) - 0.5);
+    float light = 0.31 * (1.0 - smoothstep(0.015, 0.155, sweep))
+                + 0.29 * (1.0 - smoothstep(0.005, 0.041, sweep));
+    food.rgb += (1.0 - food.rgb) * vec3(1.0, 0.83, 0.57) * gloss * light * finish.z;
+    #if SIGNATURE_SAUCE
+      if (uv.x > 0.54 && uv.x < 0.68 && uv.y > 0.643 && uv.y < 0.719)
+        food.rgb = drippingSauce(food.rgb, uv * vec2(887.0, 1774.0), finish.y);
+    #endif
+    food *= tint;
+    ALPHA_TEST(food);
+    return food;
+  }
+}%

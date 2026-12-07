@@ -1,4 +1,4 @@
-import { Color, Graphics, Label, Node, Sprite, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, tween, UIOpacity, UITransform } from 'cc';
 import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
 import { palette, View } from './Kit';
@@ -55,10 +55,9 @@ export function servingTile(app: LabApp, parent: Node, item: Item, x: number, y:
     art.color = ready ? Color.WHITE : ink('#D2B7A2');
     new View(app.kit, root).food('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
     if (ready && app.kit.motion && item.blockedBy.includes(app.animateItem)) {
-        const rest = art.node.position.clone();
-        art.node.setPosition(rest.x, rest.y - 5, rest.z);
-        tween(art.node).to(.16, { position: new Vec3(rest.x, rest.y + 2, rest.z) }, { easing: 'sineOut' })
-            .to(.13, { position: rest }, { easing: 'sineInOut' }).start();
+        const reveal = art.node.addComponent(UIOpacity);
+        reveal.opacity = 160;
+        tween(reveal).to(.29, { opacity: 255 }, { easing: 'sineOut' }).start();
     }
     textOn(root, 'Name', cfg.name, 4, side-31, side-8, 28, 20, palette.text);
     if (!ready) {

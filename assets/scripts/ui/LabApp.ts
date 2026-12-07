@@ -6,6 +6,8 @@ import { Config, Level, ModeId, Objective, Recipe, TABLES, TableName } from '../
 import { Game, GameEvent, LevelMode, Snapshot } from '../domain/Game';
 import { CommitResult, Progress } from '../domain/Progress';
 import { Kit, View } from './Kit';
+import { KitchenMotion } from './KitchenMotion';
+import { MenuTransition } from './MenuTransition';
 import { platform } from './Platform';
 import { bindNavigation, fitFrontPage, renderPage } from './Pages';
 import { renderGame } from './GameView';
@@ -86,6 +88,8 @@ export class LabApp extends Component {
     private lastClock = 0;
     private music: AudioSource;
     private sound: AudioSource;
+    private readonly kitchenMotion = new KitchenMotion();
+    private readonly transition = new MenuTransition();
     private sfx = new Map<string, AudioClip>();
 
     get page(): Route { return this.pages[this.pages.length - 1]; }
@@ -100,7 +104,7 @@ export class LabApp extends Component {
         profiler.hideStats();
         this.uiRoot ??= this.node.getChildByName('UIRoot');
         this.kit = new Kit(this.uiRoot, [this.loadingScreen, this.errorScreen]);
-        view.on('canvas-resize', this.refit, this);
+        view.on('canvas-resize', this.resize, this);
         this.hideListener = platform.lifecycle(() => this.hide(), () => this.show());
         input.on(Input.EventType.KEY_DOWN, this.onKey, this);
         this.music = this.node.addComponent(AudioSource);
@@ -111,10 +115,12 @@ export class LabApp extends Component {
     }
 
     onDestroy(): void {
-        view.off('canvas-resize', this.refit, this);
+        view.off('canvas-resize', this.resize, this);
         input.off(Input.EventType.KEY_DOWN, this.onKey, this);
         this.releaseProfileLock?.();
         this.hideListener?.();
+        this.transition.finish();
+        this.kitchenMotion.dispose();
         this.kit?.destroy();
     }
 
@@ -183,6 +189,10 @@ export class LabApp extends Component {
 
     update(dt: number): void {
         if (!this.kit) return;
+        if (!this.frozen) {
+            this.kitchenMotion.tick(dt);
+            this.transition.tick(dt);
+        }
         const g = this.session;
         if (!g || this.frozen || this.savePending || this.sheets.length || this.page.id !== 'UI07' || !g.open) return;
         if (Number.isFinite(g.secondsLeft) && g.secondsLeft > 0) {
@@ -197,6 +207,11 @@ export class LabApp extends Component {
         }
     }
 
+    private resize(): void {
+        this.transition.finish();
+        this.refit();
+    }
+
     private refit(): void {
         const { top, bottom } = platform.insets();
         if (['UI01', 'UI02', 'UI18'].includes(this.screen?.root.name)) fitFrontPage(this, top, bottom);
@@ -206,16 +221,22 @@ export class LabApp extends Component {
     render(): void {
         if (!this.kit) return;
         this.kit.motion = !this.progress?.profile.settings.reducedMotion;
+        const overlays = ['UI05', 'UI07', 'UI24'].includes(this.page.id) ? this.sheets : [];
+        const sheet = overlays[overlays.length - 1];
+        this.transition.prepare(this.kit, this.screen?.root, this.page, this.pages.length, sheet, overlays.length,
+            this.kit.motion && !this.frozen);
         this.kit.reset();
         this.screen = this.kit.mount(this.page.id);
         if (this.page.id === 'UI02' || this.page.id === 'UI18') bindNavigation(this);
         this.refit();
         if (this.page.id === 'UI07') renderGame(this);
         else renderPage(this);
-        if (['UI05', 'UI07', 'UI24'].includes(this.page.id)) {
-            for (const sheet of this.sheets) renderSheet(this, sheet);
-        }
+        for (const overlay of overlays) renderSheet(this, overlay);
         if (this.progress?.profile.settings.highContrast) this.kit.contrast();
+        const top = this.kit.root.children[this.kit.root.children.length - 1];
+        const onSheet = sheet && top?.name === sheet.id;
+        this.kitchenMotion.present(this, onSheet ? top : this.screen.root, onSheet ? sheet.id : this.page.id);
+        this.transition.bind(onSheet ? top : this.screen.root);
     }
 
     private route(id: PageId, key?: string, mode?: ModeId | LevelMode): Route {
@@ -578,6 +599,7 @@ export class LabApp extends Component {
     }
     private hide(): void {
         this.frozen = true;
+        this.transition.finish();
         this.music.pause();
         if (!this.sheets.length && this.page.id === 'UI07') {
             this.persist();
