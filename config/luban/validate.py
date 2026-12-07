@@ -35,6 +35,9 @@ def validate(tables, source):
     tools = {r["toolId"] for r in data["Tool"]}
     levels = {r["levelId"]: r for r in data["Level"]}
 
+    flags = {r["key"]: r["value"] for r in data["GlobalSetting"]}
+    for key in ("dishOccupiesSlot", "dishCanTriple", "prepSwipeEnabled"):
+        require(type(flags.get(key)) is bool, key, "缺少必需的布尔规则")
     for row in data["GlobalSetting"]:
         kind = {"int": int, "boolean": bool, "string": str}.get(row["valueType"])
         require(type(row["value"]) is kind, row["key"], "值与 valueType 不一致")

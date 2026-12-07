@@ -257,10 +257,17 @@ def run(args):
             build_workbooks(args, work, tables, source)
 
         output = work / "output"
+        cli = [args.dotnet, str(args.luban_dll.resolve())]
+        help_text = subprocess.run([*cli, "--help"], capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace")
+        options = help_text.stdout + help_text.stderr
+        strict = "--strict" if "--strict" in options else "--validationFailAsError"
+        if strict not in options:
+            raise ValueError("Luban 不支持严格校验参数，请使用受支持版本")
         subprocess.run(
             [
                 args.dotnet, str(args.luban_dll.resolve()), "--conf", str(conf),
-                "-t", "all", "-d", "json", "--validationFailAsError",
+                "-t", "all", "-d", "json", strict,
                 "-x", f"outputDataDir={output}",
             ],
             check=True,
@@ -279,17 +286,6 @@ def run(args):
                 actual = read_json(OUTPUTS[table["group"]] / filename)
                 assert_rows_equal(table, exported[name], actual)
         validate(tables, exported)
-        if not args.check:
-            for table in tables:
-                if rebuild:
-                    filename = table["input"]
-                    target = ROOT / "Datas" / filename
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    staging = target.with_suffix(".xlsx.tmp")
-                    shutil.copyfile(work / "Datas" / filename, staging)
-                    staging.replace(target)
-                filename = f'{table["output"]}.json'
-                write_rows(OUTPUTS[table["group"]] / filename, exported[table["name"]])
         culture = []
         culture_name = next(table["name"] for table in tables if table["output"] == "CultureSource")
         for row in exported[culture_name]:
@@ -304,7 +300,39 @@ def run(args):
             if CULTURE_INDEX.read_text(encoding="utf-8") != content:
                 raise ValueError("客户端文化来源白名单与 Luban 不一致")
         else:
-            CULTURE_INDEX.write_text(content, encoding="utf-8")
+            staged = {}
+            for table in tables:
+                if rebuild:
+                    staged[ROOT / "Datas" / table["input"]] = work / "Datas" / table["input"]
+                filename = table["output"] + ".json"
+                source_file = work / filename
+                write_rows(source_file, exported[table["name"]])
+                staged[OUTPUTS[table["group"]] / filename] = source_file
+            ts = work / CULTURE_INDEX.name
+            ts.write_text(content, encoding="utf-8")
+            staged[CULTURE_INDEX] = ts
+            previous = {}
+            try:
+                for target, source_file in staged.items():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    old = target.read_bytes() if target.exists() else None
+                    payload = source_file.read_bytes()
+                    if old == payload:
+                        continue
+                    temporary = target.with_suffix(target.suffix + ".publishing")
+                    try:
+                        temporary.write_bytes(payload)
+                        temporary.replace(target)
+                    finally:
+                        temporary.unlink(missing_ok=True)
+                    previous[target] = old
+            except OSError:
+                for target, old in reversed(previous.items()):
+                    if old is None:
+                        target.unlink()
+                    else:
+                        target.write_bytes(old)
+                raise
         print(f"Verified {len(exported)} tables, {sum(map(len, exported.values()))} records")
 
 

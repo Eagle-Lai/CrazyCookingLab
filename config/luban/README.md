@@ -6,17 +6,18 @@
 
 ## 重导出与校验
 
-在项目根目录执行。以下是本机已使用的 Python、.NET 与 Luban 路径，其他工作站把三个变量指向本机安装。PDF/图片/源表复核用到 pdfplumber、Pillow、openpyxl。PowerShell 检查使用项目的 Creator 3.8.8 编译器。
+从项目根目录运行。源表工具使用 Python 3.12、.NET 8 和 Luban 4.12 或 5.1。将环境变量 LUBAN_DLL 指向本机 Luban.dll。导出器按 CLI 能力选择严格校验参数。
 
 ~~~powershell
-$python = "$env:USERPROFILE/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
-$dotnet = "$env:TEMP/CrazyCookingLubanV1Verify/dotnet/dotnet.exe"
-$luban = "$env:TEMP/CrazyCookingLubanV1Verify/luban/Luban/Luban.dll"
+$python = (Get-Command python).Source
+$dotnet = (Get-Command dotnet).Source
+$luban = (Resolve-Path $env:LUBAN_DLL).Path
+& $python -m pip install -r config/luban/requirements.txt
 $env:PYTHONIOENCODING = 'utf-8'
 & $python config/luban/export.py --dotnet $dotnet --luban-dll $luban
 & $python config/luban/export.py --dotnet $dotnet --luban-dll $luban --check
 & $python config/luban/audit_sources.py
-pwsh -File tools/check.ps1 -FullCoverage
+pwsh -File tools/check.ps1 -FullCoverage -Python $python
 ~~~
 
 `export.py` 先在临时目录调用 Luban，再核对结构、主外键和 V1.1 内容条件后发布。QA 路径按回放时每步实际事件和槽数保存，改盘面、配方或限制后需要同步核对这两张快照。完整检查编译当前域逻辑，重放新版路径，并在临时隔离目录对 V1.0 固定案例做回归。原 34 张表及旧脚本已保存在 [V1.0 归档](archive/V1.0.zip)。

@@ -19,12 +19,14 @@ PDF = PROJECT / 'output/pdf/疯狂料理研究所_八大菜系美食内容策划
 def check_books():
     tables = read_schema()
     data = {}
+    differences = []
     for t in tables:
         rows = read_json(OUTPUTS[t['group']] / (t['output'] + '.json'))
         data[t['output']] = rows
         w = load_workbook(ROOT / 'Datas' / t['input'], read_only=True, data_only=True)
         try:
-            assert w.sheetnames == [t['sheet']], t['input']
+            if w.sheetnames != [t['sheet']]:
+                differences.append(f"{t['input']} 页签 {w.sheetnames}，预期 {t['sheet']}")
             sheet = w.active
             for i, (cells, expected) in enumerate(zip(sheet.values, workbook_rows(t, rows), strict=True), 1):
                 for col,(value,want) in enumerate(zip(cells,expected,strict=True),1):
@@ -32,9 +34,12 @@ def check_books():
                     if i > 3 and isinstance(want,str) and isinstance(value,str) and want[:1] in ('[','{'):
                         import json
                         value,want = json.loads(value),json.loads(want)
-                    assert value == want and type(value) is type(want), (t['input'],i,col,value,want)
+                    if value != want or type(value) is not type(want):
+                        differences.append(f"{t['input']} 行 {i} 列 {col}: {value!r}，预期 {want!r}")
         finally:
             w.close()
+    if differences:
+        raise ValueError("\n".join(differences))
     validate(tables,{t['name']:data[t['output']] for t in tables})
     for group,root in OUTPUTS.items():
         assert {f.stem for f in root.glob('*.json')} == {t['output'] for t in tables if t['group']==group}, root
