@@ -175,7 +175,8 @@ export class Config {
         this.contentFingerprint = fingerprint(names.map(name => data[name]));
         const presentation = new Set(['name', 'label', 'description', 'feedback', 'hiddenHint', 'iconKey', 'artId',
             'visualBrief', 'animationKey', 'designBasis', 'orderText', 'source', 'inspectText', 'featureLevelId']);
-        const rules = [...LEGACY_TABLES, 'Route', 'EventGoal'] as const;
+        for (const field of ['resolution', 'condition', 'handlerContract', 'precondition']) presentation.add(field);
+        const rules = [...LEGACY_TABLES, 'Route', 'EventGoal', 'CookbookChallenge'] as const;
         this.version = legacyFixture ? 'V1.0-' + this.contentFingerprint : 'SESSION-1-' + fingerprint(
             JSON.stringify(rules.map(name => data[name]), (key, value) => presentation.has(key) ? undefined : value));
         this.global = index(data.GlobalSetting, 'key');
@@ -469,7 +470,7 @@ export class Config {
             'maxRecipeInputs', 'maxChainDepth', 'maxEventsPerAction', 'moveCost', 'pairMaxPerInstance', 'prepSwipeMoveRefund']) {
             requireConfig(Number.isInteger(this.number(key)) && this.number(key) >= 0, '无效全局配置 ' + key);
         }
-        this.enabled('prepSwipeEnabled');
+        for (const key of ['prepSwipeEnabled', 'dishOccupiesSlot', 'dishCanTriple']) this.enabled(key);
         requireConfig(this.number('prepSwipeMoveRefund') <= this.number('moveCost'), '连划返步不能超过单步消耗');
         requireConfig(this.levels.length && this.number('tripleCount') >= 2 &&
             this.number('minRecipeInputs') >= 2 && this.number('maxRecipeInputs') >= this.number('minRecipeInputs') &&

@@ -146,6 +146,8 @@ export function renderGame(app: LabApp): void {
             reason ? palette.tan : palette.honey,
         );
     }
+    const equipped = Array.from(g.config.tools.values()).some(t => (g.level.toolStocks[t.toolId] ?? t.initialStock) > 0);
+    for (const path of ['Undo', 'Remove', 'Shuffle', 'Expand', 'More']) v.show(path, equipped);
     v.button('More', () => app.open('UI13'));
     drawFeedback(app);
 }
@@ -172,14 +174,17 @@ function dockRecipeControls(app: LabApp): void {
     v.at('Board/Tiles').getComponent(UITransform).height += extra;
 }
 
+const cueCache = new WeakMap<LabApp['session'], { revision: number; hint: boolean; cues: Map<string, string> }>();
+
 function boardCues(app: LabApp): Map<string, string> {
     const game = app.session, cues = new Map<string, string>();
     if (app.sheets.length || game.data.tray.length >= game.data.capacity) return cues;
+    const previous = cueCache.get(game);
+    if (previous?.revision === game.data.revision && previous.hint === app.hintActive) return previous.cues;
     const order = new Set(game.objectives.filter(o => o.type.startsWith('CRAFT') &&
         game.data.progress[o.objectiveId] < o.count).map(o => app.config.recipesByDish.get(o.targetId)?.recipeId));
     const choices = game.selectable;
-    const hintTool = game.events.some(e => e.type === 'ToolUsed' && e.effectId &&
-        app.config.effects.get(e.effectId)?.effectType === 'HINT');
+    const hintTool = app.hintActive;
     for (const item of choices) {
         const tray = [...game.data.tray, item];
         if (game.recipes.triple(tray).includes(item)) cues.set(item.instanceId, '可三同');
@@ -192,6 +197,7 @@ function boardCues(app: LabApp): Map<string, string> {
             Array.from(order).some(id => app.config.slots.get(id)?.some(slot => game.recipes.accepts(slot, item))));
         if (match) cues.set(match.instanceId, '食单用料');
     }
+    cueCache.set(game, { revision: game.data.revision, hint: app.hintActive, cues });
     return cues;
 }
 
@@ -294,8 +300,9 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             app.operate(() => g.click(item.instanceId));
         };
         const status = item.locked ? states.LOCKED : states[item.stateIds.find(id => !!states[id])];
-        const cue = highlight.has(item.instanceId) ? '已选' : g.cookbookIngredientIds.has(item.instanceId) ?
-            '加做用料' : cues.get(item.instanceId) ?? '';
+        const boardCue = cues.get(item.instanceId);
+        const ingredientCue = g.cookbookIngredientIds.has(item.instanceId) ? '加做用料' : boardCue;
+        const cue = highlight.has(item.instanceId) ? '已选' : (app.hintActive && boardCue) || ingredientCue || '';
         const node = servingTile(app, host, item, x, y, layout.side, cue,
             status?.[0] ?? (item.guard ? '保鲜' : undefined));
         node.angle = angle;

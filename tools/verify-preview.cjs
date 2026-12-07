@@ -134,11 +134,11 @@ async function hold(page, tile) {
 
 async function run() {
     const { address, close } = await serveBuild();
-    const browser = await chromium.launch({ executablePath: process.env.COOKING_BROWSER || undefined,
-        args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+    let browser;
     const errors = [];
-    async function open(width, height, route = 'UI02', wx = false) {
-        const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+    async function open(width, height, route = 'UI02', wx = false, shared = false) {
+        const options = { viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 };
+        const page = shared ? await (await browser.newContext(options)).newPage() : await browser.newPage(options);
         if (wx) await page.addInitScript(({width,height}) => {
             window.wx = {
                 getWindowInfo: () => ({ screenWidth: width, screenHeight: height, safeArea: {top:55,bottom:height-34} }),
@@ -152,6 +152,8 @@ async function run() {
         return page;
     }
     try {
+        browser = await chromium.launch({ executablePath: process.env.COOKING_BROWSER || undefined,
+            args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
         let page = await open(375, 812);
         await imageReady(page, 'Backdrop/Artwork', 'homeSignature');
         await screenshot(page, 'home');
@@ -466,6 +468,28 @@ async function run() {
         await pathClick(small, homeControls + 'Campaign/Enter');
         await click(small, '开始实验'); await click(small, '跳过');
         await screenshot(small,'narrow-contrast-board');
+        await small.evaluate(() => {
+            const app = cookingApp();
+            app.startLevel('LEVEL_013', undefined, 'MAIN', true);
+            if (['Undo', 'Remove', 'Shuffle', 'Expand', 'More'].some(path => app.screen.at(path).active))
+                throw Error('Empty tool inventory exposes actions');
+            const game = app.session;
+            const recipe = game.config.recipesByDish.get('LAB_01');
+            const slot = game.config.slots.get(recipe.recipeId)[0];
+            const ingredient = game.selectable.find(tile => game.cookbookIngredientIds.has(tile.instanceId) &&
+                game.recipes.accepts(slot, tile));
+            if (!ingredient || !game.click(ingredient.instanceId)) throw Error('Test ingredient unavailable');
+            app.finishOperation();
+            game.level.toolStocks.TOOL_HINT = game.data.toolStocks.TOOL_HINT = 1;
+            if (!game.useTool('TOOL_HINT')) throw Error('Hint unavailable');
+            app.finishOperation();
+            const tiles = app.screen.at('Board/Tiles');
+            if (!tiles.getComponentsInChildren(cc.Label).some(label => label.string === '可配菜'))
+                throw Error('Missing recipe cue after hint');
+            if (!game.click(game.selectable[0].instanceId)) throw Error('Following move unavailable');
+            app.finishOperation();
+            if (app.hintActive) throw Error('Hint outlasted the following move');
+        });
         await small.close();
 
         const tall = await open(393, 932, 'UI02', true);
@@ -479,13 +503,19 @@ async function run() {
         assert.ok(fit.top >= 90 && fit.bottom >= 50);
         await tall.close();
 
-        const bad = await open(375, 812);
+        const bad = await open(375, 812, 'UI02', false, true);
+        const concurrent = await bad.context().newPage();
+        await concurrent.goto(address);
+        await startEngine(concurrent, 'UI29');
+        assert.match(await concurrent.evaluate(() => cookingApp().errorMessage), /另一个窗口/);
+        await concurrent.close();
         await bad.evaluate(() => localStorage.setItem('crazy-cooking.profile.v1.1','{bad'));
         await bad.reload();
         await startEngine(bad, 'UI29');
         assert.equal(await bad.evaluate(() => localStorage.getItem('crazy-cooking.profile.v1.1')), '{bad');
-        await bad.evaluate(() => localStorage.removeItem('crazy-cooking.profile.v1.1'));
-        await click(bad,'重试');
+        await click(bad, '新建档案');
+        await click(bad, '确认新建档案');
+        assert.equal(await bad.evaluate(() => localStorage.getItem('crazy-cooking.profile.v1.1.damaged')), '{bad');
         await startEngine(bad,'UI02');
         await bad.evaluate(async () => {
             const original = cc.resources.load;
@@ -519,7 +549,7 @@ async function run() {
         console.log('320×680 contrast + reduced motion, 393×932 simulated capsule, corrupt profile, missing table retry and art fallback passed.');
         console.log('Chromium ' + browser.version());
     } finally {
-        await browser.close();
+        await browser?.close();
         close();
     }
 }

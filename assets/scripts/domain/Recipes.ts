@@ -3,6 +3,7 @@ import { Config, Recipe, Slot } from './Config';
 export interface Item {
     instanceId: string; configId: string; stateIds: string[]; sequence: number;
     layer: number; x: number; y: number; blockedBy: string[]; locked: boolean; protected: boolean;
+    ingredientFrom?: string;
     removed: boolean; freeze?: number; guard?: number;
 }
 export interface Candidate {
@@ -24,13 +25,20 @@ export function subsets<T>(items: T[], size: number): T[][] {
 }
 
 export class Recipes {
+    private readonly exact = new Map<string, Recipe[]>();
     private readonly bySize = new Map<number, Recipe[]>();
 
     constructor(readonly config: Config) {
         for (const recipe of config.recipes.values()) {
             if (!recipe.enabled) continue;
             const list = this.bySize.get(recipe.inputCount) ?? [];
-            list.push(recipe);
+            const slots = config.slots.get(recipe.recipeId);
+            if (slots.every(s => s.selectorType === 'ID' && !s.alternativeIds.length)) {
+                const key = JSON.stringify(slots.flatMap(s => Array(s.count).fill(s.selector)).sort());
+                const bucket = this.exact.get(key) ?? [];
+                bucket.push(recipe);
+                this.exact.set(key, bucket);
+            } else list.push(recipe);
             this.bySize.set(recipe.inputCount, list);
         }
     }
@@ -65,7 +73,8 @@ export class Recipes {
             for (const selected of subsets(items, size)) {
                 const matches: Candidate[] = [];
                 const instanceIds = selected.map(item => item.instanceId);
-                for (const recipe of recipes) {
+                const key = JSON.stringify(selected.map(item => item.configId).sort());
+                for (const recipe of [...(this.exact.get(key) ?? []), ...recipes]) {
                     const kind = this.allocate(recipe, selected);
                     if (kind) matches.push({ id: JSON.stringify([recipe.recipeId, instanceIds]),
                         recipeId: recipe.recipeId, instanceIds, revision, kind });

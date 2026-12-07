@@ -70,7 +70,7 @@ function offers(app: LabApp, v: View): void {
     v.button(
         'Confirm',
         () => (hidden ? app.open('UI09', selected.id) : craft(app, selected)),
-        hidden ? '查看线索' : '确认制作 · 腾出 ' + (selected.instanceIds.length - 1) + ' 格',
+        hidden ? '查看线索' : '确认制作 · 腾出 ' + g.releasedSlots(selected) + ' 格',
         hidden ? palette.vermilion : palette.cinnabar,
     );
 }

@@ -8,6 +8,7 @@ export interface Settings {
 interface Completion { mode: ModeId; bestStars: number; bestScore: number; }
 export interface Profile {
     schemaVersion: 2;
+    finishedEpoch?: number;
     selectedTab: 'home' | 'book';
     completedLevels: Record<string, Completion>;
     discoveredDishIds: string[];
@@ -60,6 +61,11 @@ const emptyResult = (): CommitResult => ({ discoveries: [], journals: [], firstW
 export class Progress {
     profile = defaults();
     readError = false;
+    damaged = false;
+    private lastRaw: string | null = null;
+    private damagedKey = PROFILE_KEY;
+    private damagedRaw: string | null = null;
+    backup: Profile | null = null;
     readonly darkLevels: Level[];
     readonly mainLevels: Level[];
 
@@ -70,25 +76,53 @@ export class Progress {
         try {
             const raw = storage.getItem(PROFILE_KEY);
             if (raw !== null) {
-                this.profile = this.read(JSON.parse(raw));
+                try { this.profile = this.read(JSON.parse(raw)); }
+                catch (error) { this.markDamaged(PROFILE_KEY, raw); throw error; }
+                this.lastRaw = raw;
                 return;
             }
             if (config.contentVersion === 'V1.0') return;
             const legacy = storage.getItem(OLD_KEY);
-            if (legacy !== null) this.migrate(JSON.parse(legacy));
+            if (legacy !== null) {
+                let parsed: unknown;
+                try { parsed = JSON.parse(legacy); }
+                catch (error) { this.markDamaged(OLD_KEY, legacy); throw error; }
+                this.migrate(parsed, legacy);
+            }
         } catch (error) {
             this.readError = true;
             console.warn('读取研究所存档失败', error);
         }
     }
 
-    private migrate(old: unknown): void {
+    private markDamaged(key: string, raw: string): void {
+        this.damaged = true;
+        this.damagedKey = key;
+        this.damagedRaw = raw;
+        const backup = this.storage.getItem(PROFILE_KEY + '.backup');
+        if (backup) {
+            try { this.backup = this.read(JSON.parse(backup)); } catch { this.backup = null; }
+        }
+    }
+
+    recover(): void {
+        if (!this.damaged || this.storage.getItem(this.damagedKey) !== this.damagedRaw ||
+            (this.damagedKey !== PROFILE_KEY && this.storage.getItem(PROFILE_KEY) !== null))
+            throw new Error('档案已变化，请重新读取');
+        this.storage.setItem(PROFILE_KEY + '.damaged', this.damagedRaw);
+        this.write(this.backup ?? defaults());
+        this.readError = this.damaged = false;
+    }
+
+    private migrate(old: unknown, raw: string): void {
         if (!record(old) || old.schemaVersion !== 1 || !record(old.completedLevels) ||
             !Object.values(old.completedLevels).every(validCompletion) || !strings(old.discoveredRecipeIds) ||
             !strings(old.processedResultIds) || !record(old.tutorialFlags) ||
             (old.active !== null && (!record(old.active) || typeof old.active.levelId !== 'string' ||
-                typeof old.active.configVersion !== 'string' || typeof old.active.sessionId !== 'string')))
+                typeof old.active.configVersion !== 'string' || typeof old.active.sessionId !== 'string'))) {
+            this.markDamaged(OLD_KEY, raw);
             throw new Error('旧存档结构不完整');
+        }
         const next = defaults();
         next.settings = settings(old.settings);
         next.selectedTab = old.selectedTab === 'book' ? 'book' : 'home';
@@ -98,6 +132,7 @@ export class Progress {
 
     private read(value: unknown): Profile {
         if (!record(value) || value.schemaVersion !== 2 ||
+            (value.finishedEpoch !== undefined && !(Number.isSafeInteger(value.finishedEpoch) && value.finishedEpoch >= 0)) ||
             !record(value.completedLevels) || !strings(value.discoveredDishIds) ||
             !record(value.journalRewards) || !record(value.journalHints) || !record(value.tutorialFlags) ||
             !strings(value.processedResultIds) || typeof value.legacyActive !== 'boolean' ||
@@ -118,12 +153,16 @@ export class Progress {
     }
 
     private write(next: Profile): void {
-        this.storage.setItem(PROFILE_KEY, JSON.stringify(next));
+        const raw = JSON.stringify(next);
+        if (this.lastRaw !== null) this.storage.setItem(PROFILE_KEY + '.backup', this.lastRaw);
+        this.storage.setItem(PROFILE_KEY, raw);
+        this.lastRaw = raw;
         this.profile = next;
     }
 
     update(change: (next: Profile) => void): void {
         if (this.readError) throw new Error('本地存档无法读取');
+        if (this.storage.getItem(PROFILE_KEY) !== this.lastRaw) throw new Error('档案已由其他窗口更新，请重新进入');
         const next = copy(this.profile);
         change(next);
         this.write(next);
@@ -174,10 +213,15 @@ export class Progress {
 
     newGame(levelId: string | null, sessionId: string, snapshot?: Snapshot, cookbookDishId?: string): Game {
         if (levelId && !this.isUnlocked(levelId, snapshot?.mode)) throw new Error('关卡尚未开放 ' + levelId);
-        return new Game(this.config, levelId, sessionId, snapshot, id => this.discoveredDish(id), cookbookDishId);
+        const game = new Game(this.config, levelId, sessionId, snapshot, id => this.discoveredDish(id), cookbookDishId);
+        if (levelId && !snapshot) game.data.sessionEpoch = (this.profile.finishedEpoch ?? 0) + 1;
+        return game;
     }
     restore(snapshot: Snapshot): Game {
         if (!snapshot.levelId || !['PLAYER_INPUT', 'RECIPE_OFFER'].includes(snapshot.state) ||
+            (snapshot.sessionEpoch !== undefined && snapshot.sessionEpoch <= (this.profile.finishedEpoch ?? 0)) ||
+            (snapshot.sessionEpoch === undefined && this.profile.finishedEpoch &&
+                this.profile.active?.sessionId !== snapshot.sessionId) ||
             this.profile.processedResultIds.includes(snapshot.sessionId)) throw new Error('没有可继续的关卡');
         return this.newGame(snapshot.levelId, snapshot.sessionId, snapshot);
     }
@@ -190,7 +234,9 @@ export class Progress {
         const snapshot = game.snapshot();
         const result = emptyResult();
         if (game.level) {
-            if (this.profile.processedResultIds.includes(snapshot.sessionId)) return result;
+            if ((this.profile.finishedEpoch && snapshot.sessionEpoch === undefined &&
+                this.profile.active?.sessionId !== snapshot.sessionId) || this.profile.processedResultIds.includes(snapshot.sessionId) ||
+                (snapshot.sessionEpoch !== undefined && snapshot.sessionEpoch <= (this.profile.finishedEpoch ?? 0))) return result;
             const active = this.profile.active;
             if (active && active.sessionId !== snapshot.sessionId && active.sessionId !== replaceSessionId)
                 throw new Error('另一个关卡仍有进行中的记录');
@@ -212,7 +258,12 @@ export class Progress {
                 bestStars: Math.max(previous?.bestStars ?? 0, this.stars(game)),
                 bestScore: Math.max(previous?.bestScore ?? 0, snapshot.score),
             };
+            if (snapshot.sessionEpoch) next.finishedEpoch = snapshot.sessionEpoch;
             next.processedResultIds.push(snapshot.sessionId);
+            const rewards = new Set(Object.values(next.journalRewards).map(entry => entry.sessionId));
+            if (next.processedResultIds.length > 128 + rewards.size) {
+                next.processedResultIds = [...new Set([...rewards, ...next.processedResultIds.slice(-128)])];
+            }
             if (!result.firstWin) return;
             const journal = this.config.journalsByLevel.get(id);
             if (journal && !next.journalRewards[journal.id]) {

@@ -42,6 +42,40 @@ function storage() {
         },
     };
 }
+// Current-rules regression cases that cannot run with the zero-stock shipping boards.
+{
+    const tables = Object.fromEntries(TABLES.map(name => [name, table(name)]));
+    const flag = 'dishOccupiesSlot';
+    assert.throws(() => new Config({ ...tables, GlobalSetting: tables.GlobalSetting.filter(r => r.key !== flag) }), /dishOccupiesSlot/);
+    const edited = structuredClone(tables);
+    edited.ConflictRule[0].resolution += '。';
+    assert.equal(new Config(edited).version, config.version);
+    edited.CookbookChallenge[0].ingredientIds.reverse();
+    assert.notEqual(new Config(edited).version, config.version);
+    const level = structuredClone(tables.Level);
+    Object.assign(level[0].toolStocks, { TOOL_SHUFFLE: 1, TOOL_HINT: 1 });
+    const equipped = new Config({ ...tables, Level: level });
+    const disk = storage();
+    const profile = new Progress(disk, equipped);
+    const game = profile.newGame(level[0].levelId, 'tool-regression');
+    assert.ok(game.useTool('TOOL_SHUFFLE'));
+    profile.commit(game);
+    const again = profile.restore(profile.profile.active);
+    assert.deepEqual(again.snapshot(), game.snapshot());
+    assert.ok(again.click(again.selectable[0].instanceId));
+    const incomplete = game.snapshot();
+    delete incomplete.effectKeys;
+    assert.throws(() => profile.restore(incomplete), /存档/);
+    const stale = new Progress(disk, equipped);
+    profile.update(next => { next.settings.musicOn = false; });
+    assert.throws(() => stale.update(next => { next.active = null; }), /其他窗口/);
+    disk.files.set(PROFILE_KEY, '{bad');
+    const recovery = new Progress(disk, equipped);
+    assert.ok(recovery.damaged && recovery.backup);
+    recovery.recover();
+    assert.equal(recovery.profile.active.sessionId, game.data.sessionId);
+    assert.equal(disk.files.get(PROFILE_KEY + '.damaged'), '{bad');
+}
 const disk = storage();
 const progress = new Progress(disk, config);
 const observations = [];

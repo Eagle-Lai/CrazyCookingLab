@@ -689,8 +689,20 @@ export function renderPage(app: LabApp): void {
         case 'UI29':
             v.text('Problem/Message', app.errorMessage);
             v.button('Problem/Retry', () => app.retry());
-            v.show('Problem/Home', !!app.progress && !app.progress.readError && !app.savePending);
-            v.button('Problem/Home', () => app.home());
+            v.show('Problem/Home', !!app.progress && (!app.progress.readError || app.progress.damaged) && !app.savePending);
+            if (app.progress?.damaged) {
+                const action = app.progress.backup ? '恢复上一份存档' : '新建档案';
+                v.button('Problem/Home', () => {
+                    if (!app.confirmRecovery) {
+                        app.confirmRecovery = true;
+                        app.errorMessage = '将保留损坏记录。再次点击以确认' + action + '。';
+                        app.render();
+                        return;
+                    }
+                    try { app.progress.recover(); void app.boot(); }
+                    catch { app.errorMessage = '恢复未成功，请重试读取档案。'; app.render(); }
+                }, (app.confirmRecovery ? '确认' : '') + action);
+            } else v.button('Problem/Home', () => app.home());
             break;
     }
     drawFeedback(app);

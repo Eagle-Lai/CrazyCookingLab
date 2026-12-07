@@ -50,6 +50,7 @@ export class LabApp extends Component {
     toolTarget = '';
     toolRevision = 0;
     private feedbackSequence = 0;
+    hintActive = false;
     feedback = '';
     craftFeedback: GameEvent | null = null;
     animateItem = '';
@@ -57,6 +58,22 @@ export class LabApp extends Component {
     discoveryCount = 0;
     victory: CommitResult | null = null;
     private replacingSession: string;
+    confirmRecovery = false;
+    private releaseProfileLock?: () => void;
+
+    private async acquireProfileLock(): Promise<boolean> {
+        if (this.releaseProfileLock || typeof navigator === 'undefined' || !navigator.locks) return true;
+        return new Promise((resolve, reject) => {
+            void navigator.locks.request('crazy-cooking-profile', { ifAvailable: true }, async lock => {
+                if (!lock || !this.isValid) { resolve(false); return; }
+                await new Promise<void>(release => {
+                    this.releaseProfileLock = release;
+                    resolve(true);
+                });
+            }).catch(reject);
+        });
+    }
+
     loading = false;
     loadedCount = 0;
     errorMessage = '';
@@ -96,6 +113,7 @@ export class LabApp extends Component {
     onDestroy(): void {
         view.off('canvas-resize', this.refit, this);
         input.off(Input.EventType.KEY_DOWN, this.onKey, this);
+        this.releaseProfileLock?.();
         this.hideListener?.();
         this.kit?.destroy();
     }
@@ -111,6 +129,11 @@ export class LabApp extends Component {
         this.pages = [{ id: 'UI01' }];
         this.render();
         try {
+            this.confirmRecovery = false;
+            if (!await this.acquireProfileLock()) {
+                this.error('另一个窗口正在使用此档案。关闭那个窗口后重试。', () => void this.boot());
+                return;
+            }
             const tables = await Promise.all(TABLES.map(async name => {
                 const asset = await load('config/' + name, JsonAsset).catch(error => {
                     throw new Error('读取配置表 ' + name + ' 失败 · ' + error.message);
@@ -270,8 +293,9 @@ export class LabApp extends Component {
                 this.progress.newGame(levelId, this.sessionId(), undefined, cookbookDishId);
             this.replacingSession = replaceActive ? active?.sessionId : undefined;
             this.sheets = [];
-            this.discoveryCount = 0;
+            this.discoveryCount = this.session.data.newDishIds?.length ?? 0;
             this.discovery = [];
+            this.hintActive = false;
             this.victory = null;
             this.guideKey = '';
             this.restoredError = '';
@@ -373,6 +397,9 @@ export class LabApp extends Component {
         if (!g) return;
         this.sheets = [];
         const events = [...g.events];
+        if (events.length || this.replacingSession || !g.data.turns)
+            this.hintActive = events.some(e => e.type === 'ToolUsed' && e.effectId &&
+                this.config.effects.get(e.effectId)?.effectType === 'HINT');
         let result: CommitResult;
         try {
             result = this.progress.commit(g, this.replacingSession);

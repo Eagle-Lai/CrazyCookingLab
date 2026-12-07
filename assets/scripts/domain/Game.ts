@@ -23,6 +23,8 @@ export interface Snapshot {
     chainRecipes: string[]; chainClosed: boolean; effectUses: Record<string, number>;
     effectKeys: string[]; pairUses: Record<string, number>; toolStocks: Record<string, number>;
     toolUses: Record<string, number>; progress: Record<string, number>; counted: Record<string, string[]>;
+    sessionEpoch?: number;
+    newDishIds?: string[];
     discoveries: string[]; eventNumber: number; anchor: Item | null; undo: Undo | null;
     turns: number; matchCount: number; wave: number; section: number; mechanismUses: Record<string, number>;
     state: State; failReason: string;
@@ -80,8 +82,11 @@ export class Game {
             // These releases share identical board and simulation rules. Only mode entry changed.
             const compatible = config.version === 'SESSION-1-ef463eb2' && migrated.configVersion === 'SESSION-1-ce1e81fd'
                 ? { ...migrated, configVersion: config.version } : migrated;
-            const restored = config.version === 'SESSION-1-bf0df54d' && compatible.configVersion === 'SESSION-1-1a9c1991'
-                ? this.restoreOffsetDeal(compatible) : compatible;
+            const previousDeal = config.version === 'SESSION-1-22589ccc';
+            const restored = previousDeal && compatible.configVersion === 'SESSION-1-1a9c1991'
+                ? this.restoreOffsetDeal(compatible)
+                : previousDeal && compatible.configVersion === 'SESSION-1-bf0df54d'
+                    ? { ...compatible, configVersion: config.version } : compatible;
             this.validateSnapshot(restored);
             this.data = copy(restored);
         } else {
@@ -118,6 +123,20 @@ export class Game {
             Array.isArray(s.tray) && Array.isArray(s.board) &&
             Number.isInteger(s.capacity) && s.capacity >= this.data.capacity &&
             s.capacity <= this.config.number('maxTrayCapacity') && s.tray.length <= s.capacity, '存档版本或槽位错误');
+        const dict = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v);
+        const strings = (v: unknown) => Array.isArray(v) && v.every(id => typeof id === 'string');
+        const counts = [s.effectUses, s.pairUses, s.toolStocks, s.toolUses, s.progress, s.mechanismUses];
+        requireConfig(counts.every(v => dict(v) && Object.values(v).every(n => Number.isSafeInteger(n) && n >= 0)) &&
+            dict(s.counted) && Object.values(s.counted).every(strings) && strings(s.effectKeys) &&
+            typeof s.chainClosed === 'boolean' && typeof s.failReason === 'string', '存档效果或进度记录错误');
+        requireConfig(s.newDishIds === undefined || (strings(s.newDishIds) && s.newDishIds.every(id =>
+            this.config.items.get(id)?.itemType === 'DISH')), '存档新菜记录错误');
+        requireConfig(s.sessionEpoch === undefined || Number.isSafeInteger(s.sessionEpoch) && s.sessionEpoch > 0,
+            '存档会话序号错误');
+        const validAnchor = (v: Item | null) => v === null || (dict(v) && s.board.some(item =>
+            item.instanceId === v.instanceId && item.configId === v.configId && item.x === v.x && item.y === v.y));
+        requireConfig(validAnchor(s.anchor) && (s.undo === null || (dict(s.undo) &&
+            s.tray.some(item => item.instanceId === s.undo.instanceId) && validAnchor(s.undo.anchor))), '存档撤回位置错误');
         const seeds = new Map(this.data.board.map(item => [item.instanceId, item]));
         requireConfig(s.board.length === seeds.size, '存档棋盘数量错误');
         this.config.validateBoard(s.board);
@@ -130,9 +149,12 @@ export class Game {
                 (!turns || item.stateIds.includes('FROZEN')) &&
                 Number.isSafeInteger(item.guard ?? 0) && (item.guard ?? 0) >= 0;
         };
+        requireConfig(new Set(s.board.map(item => item.ingredientFrom ?? item.instanceId)).size === seeds.size,
+            '存档洗牌实例重复');
         for (const item of s.board) {
             const seed = seeds.get(item.instanceId);
-            requireConfig(seed && seed.configId === item.configId && seed.layer === item.layer &&
+            requireConfig(seed && seeds.get(item.ingredientFrom ?? item.instanceId)?.configId === item.configId &&
+                (!item.ingredientFrom || (s.toolUses.TOOL_SHUFFLE > 0 && !this.cookbookIngredientIds.has(item.instanceId))) && seed.layer === item.layer &&
                 JSON.stringify(seed.blockedBy) === JSON.stringify(item.blockedBy) &&
                 typeof item.removed === 'boolean' && validTimer(item) &&
                 (this.config.contentVersion === 'V1.0' || (seed.x === item.x && seed.y === item.y &&
@@ -354,6 +376,13 @@ export class Game {
         this.data.state = 'PLAYER_INPUT';
     }
 
+    releasedSlots(candidate: Candidate): number {
+        const dish = this.config.item(this.config.recipes.get(candidate.recipeId).outputDishId);
+        const serve = this.data.cookbookDeal && !dish.canBeRecipeInput &&
+            this.config.cookbookChallenges.get(this.data.levelId).dishIds.includes(dish.id);
+        return candidate.instanceIds.length - Number(this.config.enabled('dishOccupiesSlot') && !serve);
+    }
+
     craft(candidate: Candidate): boolean {
         if (!this.open || candidate.revision !== this.data.revision) return false;
         const actual = this.candidates().find(row => row.id === candidate.id && row.recipeId === candidate.recipeId &&
@@ -362,15 +391,14 @@ export class Game {
         const recipe = this.config.recipes.get(actual.recipeId);
         const selected = this.data.tray.filter(item => actual.instanceIds.includes(item.instanceId));
         if (!this.recipes.allocate(recipe, selected)) return false;
+        const inTray = this.releasedSlots(actual) < actual.instanceIds.length;
         this.begin('CRAFTING');
         this.ensureChain();
         this.removeTray(actual.instanceIds);
         const dish = this.createItem(recipe.outputDishId);
         const definition = this.config.item(dish.configId);
         const first = !this.data.discoveries.includes(recipe.recipeId) && !this.wasDiscovered(dish.configId);
-        const serve = this.data.cookbookDeal && !definition.canBeRecipeInput &&
-            this.config.cookbookChallenges.get(this.data.levelId).dishIds.includes(dish.configId);
-        const inTray = this.config.enabled('dishOccupiesSlot') && !serve;
+        if (first) (this.data.newDishIds ??= []).push(dish.configId);
         if (inTray) this.data.tray.push(dish);
         this.data.score += definition.score ?? 0;
         if (!this.data.discoveries.includes(recipe.recipeId)) this.data.discoveries.push(recipe.recipeId);
@@ -438,7 +466,7 @@ export class Game {
         if (tool.targetMode === 'PLAYER_CHOSEN') return this.toolTargets(id).length ? '' : '没有可用目标';
         switch (effect.effectType) {
         case 'UNDO': return this.data.undo ? '' : '没有可撤回的点击';
-        case 'SHUFFLE': return this.selectable.length >= 2 ? '' : '至少需要两个可选食材';
+        case 'SHUFFLE': return this.selectable.filter(item => !this.cookbookIngredientIds.has(item.instanceId)).length >= 2 ? '' : '至少需要两个可选食材';
         case 'EXPAND': return this.data.capacity < Math.min(effect.params.cap, this.config.number('maxTrayCapacity')) ? '' : '已达槽位上限';
         case 'HINT': return this.hint() ? '' : '没有可行的料理方向';
         case 'MOVE_ADD': return this.level.moveLimit ? '' : '本关没有步数限制';

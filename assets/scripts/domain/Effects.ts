@@ -114,12 +114,23 @@ export function executeEffect(game: Game, effect: Effect, trigger: string, targe
     case 'DELIVER_DISH':
         return !!target && targetEligible(game, effect, target) && game.clearItems([target], !!p.countAsClear);
     case 'SHUFFLE':
+        for (let i = selectable.length - 1; i >= 0; i--)
+            if (game.cookbookIngredientIds.has(selectable[i].instanceId)) selectable.splice(i, 1);
         if (selectable.length < 2) return false;
         for (let i = selectable.length - 1; i > 0; i--) {
             const j = Math.floor(game.random(i) * (i + 1));
             const a = selectable[i], b = selectable[j];
-            [a.x, b.x] = [b.x, a.x];
-            [a.y, b.y] = [b.y, a.y];
+            if (game.config.contentVersion === 'V1.0') {
+                [a.x, b.x] = [b.x, a.x];
+                [a.y, b.y] = [b.y, a.y];
+            } else {
+                // Keep the physical slots and all blocker references stationary.
+                [a.ingredientFrom, b.ingredientFrom] = [b.ingredientFrom ?? b.instanceId, a.ingredientFrom ?? a.instanceId];
+                [a.configId, b.configId] = [b.configId, a.configId];
+                [a.stateIds, b.stateIds] = [b.stateIds, a.stateIds];
+                [a.freeze, b.freeze] = [b.freeze, a.freeze];
+                [a.guard, b.guard] = [b.guard, a.guard];
+            }
         }
         return true;
     case 'UNDO': return game.undo();
