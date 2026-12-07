@@ -1,6 +1,6 @@
 # V1.1 内容例外与剩余验收
 
-新版客户端从 Main.scene 启动 28 张 RUN 表。三同事件、独立玩法、手记领奖、料理首制及新版资源已接入。历史交付时的接入合同和源证据见 [Integration](json/DOC/Integration.json) 与 [CultureSource](json/DOC/CultureSource.json)。当前执行结果见 [客户端实现验收](../../output/疯狂料理研究所_八大菜系客户端实现验收_V1.1.md)。
+新版客户端从 Main.scene 启动 29 张 RUN 表。三同事件、独立玩法、手记领奖、料理首制及新版资源已接入。历史交付时的接入合同和源证据见 [Integration](json/DOC/Integration.json) 与 [CultureSource](json/DOC/CultureSource.json)。当前执行结果见 [客户端实现验收](../../output/疯狂料理研究所_八大菜系客户端实现验收_V1.1.md)。
 
 | 范围 | 状态 |
 | --- | --- |
