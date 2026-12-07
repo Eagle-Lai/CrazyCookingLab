@@ -1,6 +1,10 @@
 {
   "name": "CrazyCookingLab",
   "uuid": "fd4543f2-f201-4eaf-806f-838d3435f4ae",
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "sharp": "0.34.5"
+  },
   "creator": {
     "version": "3.8.8"
   }

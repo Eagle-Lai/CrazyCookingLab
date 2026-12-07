@@ -22,3 +22,13 @@ const main = total - [...subpackages.values()].reduce((sum, bytes) => sum + byte
 console.log(JSON.stringify({ total, main, subpackages: Object.fromEntries(subpackages) }, null, 2));
 assert.ok(main <= 4_000_000, '主包超过 4 MB');
 assert.ok(total <= 30_000_000, '完整包超过 30 MB');
+if (process.argv.includes('--record')) {
+    const baseline = path.join(__dirname, '../temp/wechat-package-sizes.json');
+    const current = { total, mainPackage: main, ...Object.fromEntries(subpackages) };
+    if (fs.existsSync(baseline)) {
+        const previous = JSON.parse(fs.readFileSync(baseline, 'utf8'));
+        console.log('较上次成功构建的字节变化', Object.fromEntries(
+            Object.entries(current).map(([name, bytes]) => [name, bytes - (previous[name] ?? 0)])));
+    }
+    fs.writeFileSync(baseline, JSON.stringify(current));
+}

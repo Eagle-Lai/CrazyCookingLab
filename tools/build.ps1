@@ -31,9 +31,14 @@ if ($Platform -eq 'wechatgame') {
 $optionsPath = Join-Path $buildTemp "$Platform-build.json"
 $buildOptions | ConvertTo-Json -Depth 15 | Set-Content -Encoding utf8NoBOM -LiteralPath $optionsPath
 $runner = Start-Process -FilePath $creatorPath -ArgumentList @('--project', ('"' + $projectPath + '"'),
-    '--build', ('"configPath=' + $optionsPath + '"')) -WindowStyle Hidden -PassThru -Wait
+    '--build', ('"configPath=' + $optionsPath + '"')) -WindowStyle Hidden -PassThru
+$runner.WaitForExit()
 if ($runner.ExitCode -ne 36) {
     throw "Creator build failed with exit code $($runner.ExitCode). See $buildLog"
+}
+if ($Platform -eq 'wechatgame') {
+    & node (Join-Path $PSScriptRoot 'verify-wechat-package.cjs') (Join-Path $projectPath 'build/wechatgame') --record
+    if ($LASTEXITCODE -ne 0) { throw '微信包结构或大小检查失败' }
 }
 Write-Output (Join-Path $projectPath "build/$Platform")
 

@@ -7,14 +7,14 @@ Cocos Creator 3.8.8 与 TypeScript 工程。将项目根目录导入 Creator，�
 | 路径 | 用途 |
 | --- | --- |
 | `assets/scenes/Main.scene` | 挂载 `LabApp` 与 Canvas 的主场景 |
-| `assets/resources/prefabs` | screens 目录存放 30 个界面、弹层与状态预制体，items 目录存放列表与槽位预制体 |
+| `assets/resources/prefabs` | screens 目录存放 29 个界面、弹层与状态预制体，items 目录存放列表与槽位预制体 |
 | `assets/scripts/ui` | 界面路由、滚动列表、弹层、棋盘表现及平台适配 |
 | `assets/scripts/domain` | 配方实例分配、会话、效果、机制、订单与存档 |
 | `assets/resources/config` | 客户端启动读取并校验的 29 张八大菜系 V1.1 RUN 表 |
 | `assets/bundles` | 食材和成品 Asset Bundle，按配置的生效资源键加载 |
 | `tools` | Creator 构建入口和规则、可解性、资源及预览验收 |
 
-主场景在启动、选关和局内路由之间保留 Canvas。界面通过 Cocos 原生组件和预制体生成，在 assets/resources/prefabs/screens 中双击对应的 UI01–UI30 资源即可编辑页面或弹层，在 items 中调整列表条目。点击、长按与相邻食材连划发送实例命令，显示状态来自已结算的领域会话。30 张设计图用于布局与样式参考，预览中的关名、进度、可用工具和候选料理随实际数据变化。
+主场景在启动、选关和局内路由之间保留 Canvas。界面通过 Cocos 原生组件和预制体生成，在 assets/resources/prefabs/screens 中双击对应的 UI01–UI13、UI15–UI30 资源即可编辑页面或弹层，在 items 中调整列表条目。点击、长按与相邻食材连划发送实例命令，显示状态来自已结算的领域会话。30 张历史设计图用于布局与样式参考，预览中的关名、进度、可用工具和候选料理随实际数据变化。
 
 首页的「主线选关」从开局开放全部 36 关，「继续主线」指向编号最早的未完成关卡。地方委托的 16 条路线共 64 桌，4 张黑暗挑战也可任选。图鉴的 171 个条目都可直达对应关卡，优先使用主线，其次是地方委托和黑暗挑战。同种玩法内选编号最早的对应食单。原食单之外的 30 个条目分布于 24 个主线关卡。正常选关和图鉴直达都会摆上标有「加做用料」的食材，完成料理后立即收录，原食单照常结算。
 
@@ -22,9 +22,12 @@ Cocos Creator 3.8.8 与 TypeScript 工程。将项目根目录导入 Creator，�
 
 ## 本地验证
 
+预览与美术工具使用 Node.js 24。在根目录运行 `npm ci` 安装已登记版本，再运行 `npx playwright install chromium` 或设置 `COOKING_BROWSER`。
+
 用 Creator 打开项目并完成资源导入后，从项目根目录运行以下命令。脚本默认使用本机 Creator 3.8.8 路径。安装在其他位置时传入 `-Creator`。
 
 ```powershell
+python -m pip install -r config/luban/requirements.txt
 pwsh -File tools/check.ps1 -FullCoverage
 pwsh -File tools/build.ps1 -Platform web-mobile
 ```
