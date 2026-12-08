@@ -10,8 +10,9 @@ import { KitchenMotion } from './KitchenMotion';
 import { MenuTransition } from './MenuTransition';
 import { platform } from './Platform';
 import { bindNavigation, fitFrontPage, renderPage } from './Pages';
-import { renderGame } from './GameView';
+import { renderGame, updateOrderLimits } from './GameView';
 import { renderSheet } from './Sheets';
+import { cancelAllLongPresses } from './LongPress';
 import { cultureSources } from './CultureSources';
 
 const { ccclass, property } = _decorator;
@@ -204,8 +205,10 @@ export class LabApp extends Component {
             if (!g.open) this.finishOperation();
             else if (Math.ceil(g.secondsLeft) !== second && this.lastClock !== Math.ceil(g.secondsLeft)) {
                 this.lastClock = Math.ceil(g.secondsLeft);
-                this.persist();
-                this.render();
+                // Keep the touch target alive when a countdown tick falls inside a press or a stroke.
+                try { this.progress.commit(g); }
+                catch { this.handleSaveFailure(); return; }
+                updateOrderLimits(this);
             }
         }
     }
@@ -431,11 +434,7 @@ export class LabApp extends Component {
             this.replacingSession = undefined;
             g.events.length = 0;
         } catch {
-            this.savePending = true;
-            this.error('本地记录暂未保存。请重试保存本次实验。', () => {
-                this.pages.pop();
-                this.finishOperation();
-            });
+            this.handleSaveFailure();
             return;
         }
         const recipes = result.discoveries.map(id => this.config.recipesByDish.get(id).recipeId);
@@ -600,7 +599,15 @@ export class LabApp extends Component {
         if (!this.session?.open || this.savePending) return;
         this.finishOperation();
     }
+    private handleSaveFailure(): void {
+        this.savePending = true;
+        this.error('本地记录暂未保存。请重试保存本次实验。', () => {
+            this.pages.pop();
+            this.finishOperation();
+        });
+    }
     private hide(): void {
+        cancelAllLongPresses();
         this.frozen = true;
         this.transition.finish();
         this.music.pause();

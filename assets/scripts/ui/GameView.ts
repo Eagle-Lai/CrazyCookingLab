@@ -1,4 +1,5 @@
-import { Color, EventTouch, instantiate, Label, Node, Sprite, UITransform, Vec2 } from 'cc';
+import { Color, instantiate, Label, Node, Sprite, UITransform } from 'cc';
+import { bindPrepGesture } from './PrepGesture';
 import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
@@ -100,8 +101,7 @@ export function renderGame(app: LabApp): void {
     v.button(
         'Offer',
         offer,
-        candidates.length ? g.level?.levelId === 'LEVEL_001' && !g.data.discoveries.length ?
-            '留青椒和肉片 · 确认做菜  ›' : '发现 ' + candidates.length + ' 个可合成配方  ›' : '暂无可合成配方',
+        candidates.length ? '发现 ' + candidates.length + ' 个可合成配方  ›' : '暂无可合成配方',
         tone,
     );
     v.button('OfferWithPair', offer, candidates.length ? candidates.length + ' 个配方' : '暂无配方', tone);
@@ -360,78 +360,7 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         node.angle = angle;
         surface.push({ node, item, choose });
     }
-    // The board owns the gesture. A drag remains captured when it crosses tile boundaries.
-    let path: typeof surface = [],
-        started = 0,
-        revision = 0,
-        moved = false,
-        pointer = -1,
-        invalid = false,
-        hovered: Item | undefined;
-    let origin = new Vec2();
-    const hit = (e: EventTouch) => {
-        const point = e.getLocation();
-        for (let i = surface.length - 1; i >= 0; i--)
-            if (surface[i].node.getComponent(UITransform).hitTest(point, e.windowId)) return surface[i];
-        return undefined;
-    };
-    const accents = new Map<Node, boolean>();
-    const append = (e: EventTouch) => {
-        const entry = hit(e);
-        if (!entry || entry.item === hovered) return;
-        hovered = entry.item;
-        // Crossing the exposed edge of a covered tile on the way to its top card is a gap in the stroke.
-        if (path.length && !g.available(entry.item)) return;
-        if (path.includes(entry) || path.length >= g.config.number('maxRecipeInputs')) {
-            invalid = true;
-            return;
-        }
-        path.push(entry);
-        const accent = entry.node.getChildByName('Accent');
-        accents.set(accent, accent.active);
-        accent.active = true;
-    };
-    const clear = () => {
-        for (const [node, active] of accents) node.active = active;
-        accents.clear();
-        path = [];
-        pointer = -1;
-        hovered = undefined;
-    };
-    host.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
-        if (pointer !== -1) return;
-        pointer = e.getID();
-        origin = e.getUILocation();
-        started = Date.now();
-        revision = g.data.revision;
-        moved = false;
-        invalid = false;
-        append(e);
-    });
-    host.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
-        if (pointer !== e.getID()) return;
-        if (Vec2.distance(origin, e.getUILocation()) > 14) {
-            moved = true;
-            append(e);
-        }
-    });
-    host.on(Node.EventType.TOUCH_CANCEL, (e: EventTouch) => {
-        if (pointer === e.getID()) clear();
-    });
-    host.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
-        if (pointer !== e.getID()) return;
-        if (Vec2.distance(origin, e.getUILocation()) > 14) moved = true;
-        if (moved) append(e);
-        const chosen = path.slice();
-        clear();
-        if (!chosen.length) return;
-        if (!moved) {
-            if (Date.now() - started >= 430) app.open('UI30', chosen[0].item.instanceId);
-            else chosen[0].choose();
-            return;
-        }
-        if (!g.config.enabled('prepSwipeEnabled')) return;
-        const ids = chosen.map((entry) => entry.item.instanceId);
+    bindPrepGesture(host, g, surface, id => app.open('UI30', id), (ids, revision, invalid) => {
         if (invalid || app.frozen || app.savePending || !g.collectStroke(ids, revision)) {
             app.notify('连划相邻的表层食材，凑成三同或一份可确认的配方');
             return;

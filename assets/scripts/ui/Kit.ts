@@ -23,6 +23,7 @@ import {
 } from 'cc';
 import type { Art } from '../domain/Config';
 import { FoodPhotography } from './FoodPhotography';
+import { cancelAllLongPresses, cancelLongPress, startLongPress } from './LongPress';
 
 export const palette = {
     paper: '#FFF0D9',
@@ -216,6 +217,7 @@ export class Kit {
         return new View(this, node);
     }
     release(node: Node): void {
+        cancelLongPress(node);
         if (this.pooled.delete(node)) {
             Tween.stopAllByTarget(node);
             const artwork = node.getChildByName('Artwork').getComponent(Sprite);
@@ -240,6 +242,7 @@ export class Kit {
         }
     }
     reset(root = this.root): void {
+        if (root === this.root) cancelAllLongPresses();
         // A turning menu page may still own tray tiles until the fold leaves the screen.
         for (const node of Array.from(this.pooled)) {
             if (!node.isChildOf(root)) continue;
@@ -249,27 +252,40 @@ export class Kit {
         for (const node of [...root.children]) this.release(node);
     }
     destroy(): void {
+        cancelAllLongPresses();
         this.itemPool.clear();
         this.photography.destroy();
     }
     tap(node: Node, action: () => void, hold?: () => void): void {
         let x = 0,
             y = 0,
-            start = 0,
+            pointer = -1,
             moved = false;
         node.on(Node.EventType.TOUCH_START, (event: EventTouch) => {
+            if (pointer !== -1) return;
+            pointer = event.getID();
             const p = event.getUILocation();
             x = p.x;
             y = p.y;
-            start = Date.now();
             moved = false;
+            if (hold) startLongPress(node, () => { pointer = -1; hold(); }, () => { pointer = -1; });
         });
         node.on(Node.EventType.TOUCH_MOVE, (event: EventTouch) => {
+            if (event.getID() !== pointer) return;
             const p = event.getUILocation();
             moved ||= Math.hypot(p.x - x, p.y - y) > 16;
+            if (moved && hold) cancelLongPress(node);
         });
-        node.on(Node.EventType.TOUCH_END, () => {
-            if (!moved) (hold && Date.now() - start >= 430 ? hold : action)();
+        node.on(Node.EventType.TOUCH_CANCEL, (event: EventTouch) => {
+            if (event.getID() !== pointer) return;
+            pointer = -1;
+            if (hold) cancelLongPress(node);
+        });
+        node.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+            if (event.getID() !== pointer) return;
+            pointer = -1;
+            if (hold) cancelLongPress(node);
+            if (!moved) action();
         });
     }
     pop(node: Node): void {
