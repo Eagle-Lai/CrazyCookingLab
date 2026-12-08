@@ -253,5 +253,10 @@
   {"enumName":"Mode.id","value":"DARK","name":"DARK","description":"模式键"},
   {"enumName":"Mode.id","value":"LAB","name":"LAB","description":"模式键"},
   {"enumName":"EventGoal.event","value":"MatchResolved","name":"MatchResolved","description":"消除三同事件"},
-  {"enumName":"EventGoal.handler","value":"PENDING","name":"PENDING","description":"待接程序"}
+  {"enumName":"EventGoal.handler","value":"PENDING","name":"PENDING","description":"待接程序"},
+  {"enumName":"DarkRecipe.darkGroup","value":"地方风味","name":"地方风味","description":"风味挑战页签"},
+  {"enumName":"DarkRecipe.darkGroup","value":"味道反差","name":"味道反差","description":"风味挑战页签"},
+  {"enumName":"DarkRecipe.darkGroup","value":"口感变化","name":"口感变化","description":"风味挑战页签"},
+  {"enumName":"DarkRecipe.darkGroup","value":"香气碰撞","name":"香气碰撞","description":"风味挑战页签"},
+  {"enumName":"DarkRecipe.darkGroup","value":"南北差异","name":"南北差异","description":"同种食物的两种当地吃法，可双向查看"}
 ]

@@ -2,9 +2,9 @@
   {"metric":"正式菜","actual":160,"target":160,"notes":"按V1.1生效集统计；正式菜不含另册与备料"},
   {"metric":"寻艺","actual":24,"target":24,"notes":"按V1.1生效集统计；正式菜不含另册与备料"},
   {"metric":"路线","actual":16,"target":16,"notes":"按V1.1生效集统计；正式菜不含另册与备料"},
-  {"metric":"关卡","actual":104,"target":104,"notes":"按V1.1生效集统计；正式菜不含另册与备料"},
-  {"metric":"配方","actual":171,"target":171,"notes":"按V1.1生效集统计；正式菜不含另册与备料"},
+  {"metric":"关卡","actual":187,"target":187,"notes":"含风味挑战扩展"},
+  {"metric":"配方","actual":254,"target":254,"notes":"含风味挑战扩展"},
   {"metric":"末步原料名","actual":344,"target":344,"notes":"按V1.1生效集统计；正式菜不含另册与备料"},
   {"metric":"末步用料位","actual":498,"target":498,"notes":"按V1.1生效集统计；正式菜不含另册与备料"},
-  {"metric":"源图","actual":570,"target":570,"notes":"按V1.1生效集统计；正式菜不含另册与备料"}
+  {"metric":"源图","actual":653,"target":653,"notes":"含风味挑战扩展"}
 ]

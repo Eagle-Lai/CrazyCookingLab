@@ -43,7 +43,10 @@ export interface ItemConfig {
     enabled?: boolean; unlockLevel?: number; effectIds?: string[]; score?: number; recipeId?: string; rarity?: string;
     artId?: string; acquisition?: 'BASE' | 'CONFIRM'; collection?: Collection; inspectText?: string; visualBrief?: string;
 }
+export const darkGroups = ['南北差异', '地方风味', '味道反差', '口感变化', '香气碰撞'] as const;
+export type DarkGroup = typeof darkGroups[number];
 export interface Recipe {
+    darkGroup?: DarkGroup; originLabel?: string; tastingNote?: string; partnerDishId?: string | null;
     recipeId: string; outputDishId: string; name: string; category: Category; inputCount: number;
     priority: number; isHidden: boolean; hiddenHint: string | null; outputCount: number;
     forbiddenTags: string[]; effectIds: string[]; enabled: boolean;
@@ -174,7 +177,7 @@ export class Config {
         const data = tables as Record<TableName, any[]>;
         this.contentFingerprint = fingerprint(names.map(name => data[name]));
         const presentation = new Set(['name', 'label', 'description', 'feedback', 'hiddenHint', 'iconKey', 'artId',
-            'visualBrief', 'animationKey', 'designBasis', 'orderText', 'source', 'inspectText', 'featureLevelId']);
+            'darkGroup', 'partnerDishId', 'originLabel', 'tastingNote', 'visualBrief', 'animationKey', 'designBasis', 'orderText', 'source', 'inspectText', 'featureLevelId']);
         for (const field of ['resolution', 'condition', 'handlerContract', 'precondition']) presentation.add(field);
         const rules = [...LEGACY_TABLES, 'Route', 'EventGoal', 'CookbookChallenge'] as const;
         this.version = legacyFixture ? 'V1.0-' + this.contentFingerprint : 'SESSION-1-' + fingerprint(
@@ -361,6 +364,13 @@ export class Config {
         }
         for (const recipe of this.recipes.values()) {
             const dish = this.items.get(recipe.outputDishId);
+            if (recipe.category === 'DARK') requireConfig(darkGroups.includes(recipe.darkGroup) &&
+                present(recipe.originLabel) && present(recipe.tastingNote), 'DarkRecipe 分类说明缺失 ' + recipe.recipeId);
+            if (recipe.darkGroup === '南北差异') {
+                const partner = this.recipesByDish.get(recipe.partnerDishId);
+                requireConfig(partner?.darkGroup === '南北差异' && partner !== recipe &&
+                    partner.partnerDishId === dish.id, '南北差异配方关联错误 ' + recipe.recipeId);
+            } else requireConfig(!recipe.partnerDishId, '意外的南北差异关联 ' + recipe.recipeId);
             const expected = dish.collection === 'ODD' || dish.collection === 'DARK' ? dish.collection : 'NORMAL';
             requireConfig(recipe.category === expected && dish.category === expected && present(recipe.name) &&
                 typeof recipe.enabled === 'boolean' && typeof recipe.isHidden === 'boolean' &&
@@ -415,13 +425,13 @@ export class Config {
         }
         const main = this.levelsByMode.get('MAIN') ?? [];
         const dark = this.levelsByMode.get('DARK') ?? [];
-        requireConfig(main.length === 36 && dark.length === 4 && this.routes.size === 16 &&
-            this.levelsByMode.get('LOCAL')?.length === 64 && this.levels.length === 104 &&
+        requireConfig(main.length === 36 && dark.length === Array.from(this.recipes.values()).filter(row => row.category === 'DARK').length && this.routes.size === 16 &&
+            this.levelsByMode.get('LOCAL')?.length === 64 && this.levels.length === 100 + dark.length &&
             unique(this.levels.map(level => level.sortIndex)), 'Level 模式数量或排序错误');
         for (const [i, level] of main.entries())
             requireConfig(level.position === i + 1 && level.openAfter === (main[i - 1]?.levelId ?? null) &&
                 level.routeId === null && (i < 32 ? this.cuisines.has(level.cuisineId) : level.cuisineId === null),
-                'Level 主线顺序或前置错误 ' + level.levelId);
+                'Level 正篇顺序或前置错误 ' + level.levelId);
         for (const [i, level] of dark.entries())
             requireConfig(level.position === i + 1 && level.openAfter === null && level.routeId === null &&
                 level.cuisineId === null, 'Level 挑战归属错误 ' + level.levelId);

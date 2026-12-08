@@ -88,7 +88,7 @@ def check_pdf(d):
                     if j<8:assert name in goals[f"{rt['id']}_{(j+1)//2:02}"],where
                 elif j<4: assert goals[f'LEVEL_{ci*4+j:03}']==[name],where
             if not part:
-                lines=source.extract_text().split('四张主线食单\n')[1].split('\n寻艺手记')[0].splitlines()
+                lines=source.extract_text().split('四张正篇食单\n')[1].split('\n寻艺手记')[0].splitlines()
                 for j,line in enumerate(lines,1):
                     r=levels[f'LEVEL_{ci*4+j:03}']
                     title,brief=line.split('｜')[1].split(' ',1)
@@ -109,7 +109,7 @@ def check_images(d):
     manifest={r['相对路径']:r for r in rows}
     registered={r['sourcePath']:r for r in d['ArtSource']}
     disk={f.relative_to(ART).as_posix() for f in ART.rglob('*.png')}
-    require(set(manifest)==set(registered)==disk and len(rows)==len(disk)==570,'资源清单',
+    require(set(manifest)==set(registered)==disk and len(rows)==len(disk)==len(d['Art']),'资源清单',
             f'未登记 {disk-set(registered)}；缺文件 {set(registered)-disk}')
     groups=Counter()
     for p,r in registered.items():
@@ -119,12 +119,14 @@ def check_images(d):
             assert image.format=='PNG' and image.size==(r['width'],r['height']) and image.mode==r['colorMode'],p
             groups[(*image.size,image.mode)]+=1
             image.verify()
-    assert groups=={(1024,1024,'RGBA'):525,(1200,900,'RGB'):25,(1536,1024,'RGB'):16,(750,1624,'RGB'):4}
+    assert groups=={(384,256,'RGB'):83,(1024,1024,'RGBA'):525,(1200,900,'RGB'):25,(1536,1024,'RGB'):16,(750,1624,'RGB'):4}
     path_of={r['artId']:r['sourcePath'] for r in registered.values()}
     for row in d['Ingredient']+d['Dish']:
         group=row['collection']
         if group in ('BASE','PREP','ODD','DARK'):
             folder='原料与备料' if group in ('BASE','PREP') else '研究所试作'
+            if group=='DARK' and path_of[row['artId']].startswith('挑战料理/'):
+                folder='挑战料理'
             assert path_of[row['artId']]==f"{folder}/{row['name']}.png",row['id']
     for r in d['Backdrop']: assert path_of[r['artId']]==f"背景/界面/{r['label']}.png"
     for r in d['MenuCard']: assert path_of[r['tierArtId']]==f"图鉴/{r['tier']}标记.png"

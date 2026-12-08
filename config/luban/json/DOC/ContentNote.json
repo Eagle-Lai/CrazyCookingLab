@@ -22,5 +22,5 @@
   {"id":"NOTE_FFDAF13A2C","original":"日常家味标记","target":"ART_4925FD4292","reason":"共用于58张同档菜卡；中文标签取tier","status":"共享"},
   {"id":"NOTE_BBFC909642","original":"地方招牌标记","target":"ART_6BCFCC06C8","reason":"共用于69张同档菜卡；中文标签取tier","status":"共享"},
   {"id":"NOTE_D59C00205C","original":"高端宴席标记","target":"ART_9760A185F7","reason":"共用于33张同档菜卡；中文标签取tier","status":"共享"},
-  {"id":"NOTE_ED2B0DE4FF","original":"LEVEL_001–LEVEL_036","target":"Level.levelId","reason":"保留原主线序号供教学与外部入口定位；订单内容替换，旧通关星级没有逐关等价依据。","status":"入口兼容，存档待迁移"}
+  {"id":"NOTE_ED2B0DE4FF","original":"LEVEL_001–LEVEL_036","target":"Level.levelId","reason":"保留原正篇序号供教学与外部入口定位；订单内容替换，旧通关星级没有逐关等价依据。","status":"入口兼容，存档待迁移"}
 ]

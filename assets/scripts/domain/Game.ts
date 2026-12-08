@@ -82,13 +82,22 @@ export class Game {
             // These releases share identical board and simulation rules. Only mode entry changed.
             const compatible = config.version === 'SESSION-1-ef463eb2' && migrated.configVersion === 'SESSION-1-ce1e81fd'
                 ? { ...migrated, configVersion: config.version } : migrated;
-            const previousDeal = config.version === 'SESSION-1-22589ccc';
-            const restored = previousDeal && compatible.configVersion === 'SESSION-1-1a9c1991'
+            const menuVersions = ['SESSION-1-d7d5f264', 'SESSION-1-4acee75b', 'SESSION-1-d0b037b3', 'SESSION-1-1ae8086e'];
+            const menuVersion = menuVersions.indexOf(config.version);
+            const expandedOrders = menuVersion > 0;
+            const tunedDeal = expandedOrders || config.version === 'SESSION-1-d7d5f264';
+            const offsetDeal = config.version === 'SESSION-1-22589ccc' || tunedDeal;
+            const restored = offsetDeal && compatible.configVersion === 'SESSION-1-1a9c1991'
                 ? this.restoreOffsetDeal(compatible)
-                : previousDeal && compatible.configVersion === 'SESSION-1-bf0df54d'
-                    ? { ...compatible, configVersion: config.version } : compatible;
-            this.validateSnapshot(restored);
-            this.data = copy(restored);
+                : offsetDeal && compatible.configVersion === 'SESSION-1-bf0df54d'
+                    ? { ...compatible, configVersion: 'SESSION-1-22589ccc' } : compatible;
+            if (tunedDeal && restored.configVersion === 'SESSION-1-22589ccc') this.keepPreviousDeal(restored);
+            // Existing boards retain their geometry and ingredients in the expanded menu.
+            const olderMenu = menuVersions.slice(0, menuVersion).includes(restored.configVersion);
+            const current = expandedOrders && olderMenu
+                ? { ...restored, configVersion: config.version } : restored;
+            this.validateSnapshot(current);
+            this.data = copy(current);
         } else {
             this.rules.prepare();
             this.settle();
@@ -96,6 +105,26 @@ export class Game {
     }
 
     snapshot(): Snapshot { return copy(this.data); }
+
+    private keepPreviousDeal(saved: Snapshot): void {
+        // The retune permutes occupants across the same physical slots. Validate an
+        // ongoing round against that geometry and keep its version on subsequent saves.
+        const board = this.data.board;
+        requireConfig(Array.isArray(saved.board) && saved.board.length === board.length, '存档棋盘数量错误');
+        const position = (item: Item) => [item.layer, item.x, item.y].join(',');
+        const savedById = new Map(saved.board.map(item => [item.instanceId, item]));
+        const occupants = new Map(saved.board.map(item => [position(item), item.instanceId]));
+        const slots = new Map(board.map(item => [position(item), item]));
+        const occupantByNewId = new Map(board.map(slot => [slot.instanceId, occupants.get(position(slot))]));
+        requireConfig(savedById.size === board.length && occupants.size === board.length &&
+            board.every(item => savedById.has(item.instanceId) && occupants.has(position(item))), '存档棋盘位置错误');
+        this.data.board = board.map(seed => {
+            const slot = slots.get(position(savedById.get(seed.instanceId)));
+            return { ...seed, x: slot.x, y: slot.y, layer: slot.layer,
+                blockedBy: slot.blockedBy.map(id => occupantByNewId.get(id)) };
+        });
+        this.data.configVersion = saved.configVersion;
+    }
 
     private restoreOffsetDeal(snapshot: Snapshot): Snapshot {
         const saved = copy(snapshot);
@@ -115,7 +144,7 @@ export class Game {
     }
 
     private validateSnapshot(s: Snapshot): void {
-        requireConfig(s.configVersion === this.config.version && s.levelId === this.data.levelId &&
+        requireConfig(s.configVersion === this.data.configVersion && s.levelId === this.data.levelId &&
             s.sessionId === this.data.sessionId && typeof s.sessionId === 'string' && s.sessionId &&
             s.cookbookDeal === this.data.cookbookDeal &&
             ['PLAYER_INPUT', 'RECIPE_OFFER', 'WIN', 'FAIL'].includes(s.state) &&

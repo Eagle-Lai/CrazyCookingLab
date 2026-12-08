@@ -44,7 +44,7 @@ def validate_cuisines(d):
         if not more: break
         reachable.update(more)
     require(reachable==items.keys(),'配方可达性',f'未从常驻基础料到达 {sorted(items.keys()-reachable)}')
-    require(Counter(v['collection'] for v in dishes.values())=={'FORMAL':160,'PREP':5,'ODD':2,'DARK':4},'产物归属','收藏分母错误')
+    require(Counter(v['collection'] for v in dishes.values())=={'FORMAL':160,'PREP':5,'ODD':2,'DARK':len(d['DarkRecipe'])},'产物归属','收藏分母错误')
     require(set(cards)==set(evidence)=={k for k,v in dishes.items() if v['collection']=='FORMAL'},'正式册','卡片或溯源缺失')
     require(set(journals)=={k for k,v in cards.items() if v['discovery']=='寻艺'},'手记','寻艺指向不一致')
     source_ids=set(index(d['CultureSource'],'id'))
@@ -77,12 +77,12 @@ def validate_cuisines(d):
         level_id = row['levelId']
         level = levels.get(level_id)
         require(level and level['mode'] == 'MAIN' and not level['requireBoardEmpty'] and
-                not level['moveLimit'] and not level['timeLimitSeconds'], level_id, '图鉴加做应放在无清盘、步数或计时限制的主线')
+                not level['moveLimit'] and not level['timeLimitSeconds'], level_id, '图鉴加做应放在无清盘、步数或计时限制的正篇')
         cost = Counter()
         require(row['dishIds'], level_id, '缺少加做料理')
         for dish_id in row['dishIds']:
             require(dish_id in dishes and dish_id not in order_dishes | cookbook_dishes, dish_id, '图鉴加做重复或料理不存在')
-            require(dish_id not in cards or cards[dish_id]['cuisineId'] == level['cuisineId'], dish_id, '加做菜系与主线不一致')
+            require(dish_id not in cards or cards[dish_id]['cuisineId'] == level['cuisineId'], dish_id, '加做菜系与正篇不一致')
             cookbook_dishes.add(dish_id)
             cost |= base_cost(dish_id)
         require(Counter(row['ingredientIds']) == cost and sum(cost.values()) <= level['trayCapacity'],
@@ -91,13 +91,27 @@ def validate_cuisines(d):
     for ci,c in enumerate(order):
         menu=[r for r in cards.values() if r['cuisineId']==c['id']]
         require(tuple(sum(r['tier']==tier for r in menu) for tier in ('日常家味','地方招牌','高端宴席'))==tier_counts[ci],c['id'],'档次数量不符')
-        require(Counter((bool(r['routeId']),r['discovery']) for r in menu)=={(False,'明单'):3,(False,'寻艺'):1,(True,'明单'):14,(True,'寻艺'):2},c['id'],'主线/地方分布错误')
+        require(Counter((bool(r['routeId']),r['discovery']) for r in menu)=={(False,'明单'):3,(False,'寻艺'):1,(True,'明单'):14,(True,'寻艺'):2},c['id'],'正篇/地方分布错误')
         require((c['sealCount'],c['folioCount'])==(20,3),c['id'],'收藏阈值错误')
-    require(Counter(r['mode'] for r in levels.values())=={'MAIN':36,'LOCAL':64,'DARK':4},'关卡','模式数量错误')
+    groups = {'南北差异','地方风味','味道反差','口感变化','香气碰撞'}
+    require({r['darkGroup'] for r in d['DarkRecipe']} == groups and
+            all(r['originLabel'] and r['tastingNote'] and (r['originLabel'] != '研究所试作') == (r['darkGroup'] in ('地方风味','南北差异'))
+                for r in d['DarkRecipe']), 'DarkRecipe', '分类、来源或品尝说明错误')
+    dark_recipes = {r['outputDishId']: r for r in d['DarkRecipe']}
+    for dish, recipe in dark_recipes.items():
+        partner = recipe['partnerDishId']
+        if recipe['darkGroup'] == '南北差异':
+            require(partner != dish and partner in dark_recipes and dark_recipes[partner]['partnerDishId'] == dish,
+                    dish, '南北差异应双向关联两道不同的料理')
+        else:
+            require(partner is None, dish, '只有南北差异有配对成品')
+    dark_orders = [k for l in levels.values() if l['mode']=='DARK' for k in objectives[l['levelId']] if dishes[k]['collection']=='DARK']
+    require(Counter(dark_orders)==Counter(r['outputDishId'] for r in d['DarkRecipe']), 'DarkRecipe', '挑战与菜谱应逐一对应')
+    require(Counter(r['mode'] for r in levels.values())=={'MAIN':36,'LOCAL':64,'DARK':len(d['DarkRecipe'])},'关卡','模式数量错误')
     main=sorted((r for r in levels.values() if r['mode']=='MAIN'),key=lambda r:r['position'])
     for previous,current in zip([None]+main,main):
-        require(current['openAfter']==(previous['levelId'] if previous else None),current['levelId'],'主线解锁错误')
-        require(all(cards[k]['discovery']=='明单' for k in objectives[current['levelId']]),current['levelId'],'主线必做菜含寻艺或另册')
+        require(current['openAfter']==(previous['levelId'] if previous else None),current['levelId'],'正篇解锁错误')
+        require(all(cards[k]['discovery']=='明单' for k in objectives[current['levelId']]),current['levelId'],'正篇必做菜含寻艺或另册')
     for l in levels.values():
         seen=set()
         k=l['levelId']

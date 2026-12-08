@@ -162,6 +162,10 @@
     <var name="exampleInputIds" type="list,(string#ref=ItemGroup)" comment="一个可达组合的输入ID数组" />
     <var name="enabled" type="bool" comment="开关" />
     <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
+    <var name="darkGroup" type="string!#set=南北差异,地方风味,味道反差,口感变化,香气碰撞" comment="按饮食背景或试作特色分类" />
+    <var name="originLabel" type="string!" comment="地方名称或研究所试作" />
+    <var name="tastingNote" type="string!" comment="当地吃法与初尝体验，或试作的风味说明" />
+    <var name="partnerDishId" type="string?#ref=Dish_料理成品" comment="南北差异的另一道成品" />
   </bean>
   <table name="DarkRecipe_黑暗配方" value="DarkRecipeRow" index="recipeId" mode="map" group="run" input="DarkRecipe_黑暗配方.xlsx" output="DarkRecipe" comment="黑暗配方" />
   <bean name="RecipeInputRow" comment="配方输入记录">
@@ -258,7 +262,7 @@
     <var name="cuisineId" type="string?#ref=Cuisine_菜系" comment="所属菜系" />
     <var name="routeId" type="string?#ref=Route_地方路线" comment="所属路线" />
     <var name="position" type="int" comment="模式或路线内顺序" />
-    <var name="openAfter" type="string?#ref=Level_关卡配置" comment="主线内的上一关，其他模式留空" />
+    <var name="openAfter" type="string?#ref=Level_关卡配置" comment="正篇内的上一关，其他模式留空" />
     <var name="orderText" type="string!" comment="接单提示" />
     <var name="source" type="string!" comment="PDF页与段落" />
     <var name="rewardJournalId" type="string?#ref=Journal_寻艺手记" comment="首过奖励" />
@@ -452,12 +456,12 @@
     <var name="reward" type="string!" comment="开放入口" />
   </bean>
   <table name="AlbumRule_图鉴回访" value="AlbumRuleRow" index="id" mode="map" group="run" input="AlbumRule_图鉴回访.xlsx" output="AlbumRule" comment="图鉴回访" />
-  <bean name="CookbookChallengeRow" comment="主线图鉴加做记录">
-    <var name="levelId" type="string!#ref=Level_关卡配置" comment="所属主线关卡" />
+  <bean name="CookbookChallengeRow" comment="正篇图鉴加做记录">
+    <var name="levelId" type="string!#ref=Level_关卡配置" comment="所属正篇关卡" />
     <var name="dishIds" type="list,string" comment="可加做并收录图鉴的料理 ID" />
     <var name="ingredientIds" type="list,string" comment="加做区实发基础食材 ID，可重复" />
   </bean>
-  <table name="CookbookChallenge_图鉴加做" value="CookbookChallengeRow" index="levelId" mode="map" group="run" input="CookbookChallenge_图鉴加做.xlsx" output="CookbookChallenge" comment="主线图鉴加做" />
+  <table name="CookbookChallenge_图鉴加做" value="CookbookChallengeRow" index="levelId" mode="map" group="run" input="CookbookChallenge_图鉴加做.xlsx" output="CookbookChallenge" comment="正篇图鉴加做" />
   <bean name="ContentNoteRow" comment="内容处理记录记录">
     <var name="id" type="string!" comment="记录主键" />
     <var name="original" type="string!" comment="原文或旧ID" />

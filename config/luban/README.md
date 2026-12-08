@@ -26,7 +26,7 @@ pwsh -File tools/check.ps1 -FullCoverage -Python $python
 
 - `Dish.recipeId` 对应三个 Recipe 表中的唯一配方。`RecipeInput(recipeId,slotIndex)` 指向同一个物品身份，每槽消耗一个不同实例。制成备料用 Dish 表示，可继续作输入。
 - 正式册以 `MenuCard.dishId` 计数。菜卡的中文档次、发现方式与料理类别独立。`LevelObjective` 引用委托要做的菜。`Level.rewardJournalId` 引用领图手记，`Journal.dishId` 引用亲手发现的成品。
-- `CookbookChallenge` 为 30 个额外图鉴条目登记主线归属与加做用料。食材放在基础棋盘之外的一排，原食单的制作目标和过关条件沿用 `LevelObjective`。
+- `CookbookChallenge` 为 30 个额外图鉴条目登记正篇归属与加做用料。食材放在基础棋盘之外的一排，原食单的制作目标和过关条件沿用 `LevelObjective`。
 - `ArtSource.sourcePath` 相对于 `output/八大菜系_明亮日光美术资源_V1.1`。运行图用 `tools/import-cuisine-art.py` 从带 SHA-256 的母稿生成。`Art.loadKey` 是包内加载地址，`liveKey` 登记通过引擎加载验证的业务键，`iconKey` 用于掉图时降级。改图后复跑 Creator 构建与逐图探针。
 - 启动主动加载 29 张 RUN 表。QA/DOC 放在运行时目录之外；导出从 `CultureSource` 同步客户端白名单，仅保留 ID、题名和 URI。
 
@@ -42,37 +42,37 @@ pwsh -File tools/check.ps1 -FullCoverage -Python $python
 | [IngredientTag · 食材标签](Datas/IngredientTag_食材标签.xlsx) | `ingredientId+tagId` | 348 | 基础牌与标签的关系 | [JSON](../../assets/resources/config/IngredientTag.json) |
 | [State · 状态定义](Datas/State_状态定义.xlsx) | `stateId` | 7 | 可取、可入配方、参与匹配键的状态 | [JSON](../../assets/resources/config/State.json) |
 | [StateTransition · 状态变化](Datas/StateTransition_状态变化.xlsx) | `transitionId` | 14 | 效果触发的状态变化 | [JSON](../../assets/resources/config/StateTransition.json) |
-| [Dish · 料理成品](Datas/Dish_料理成品.xlsx) | `id` | 171 | 正式菜、备料、趣作、黑暗挑战的独立产物身份 | [JSON](../../assets/resources/config/Dish.json) |
+| [Dish · 料理成品](Datas/Dish_料理成品.xlsx) | `id` | 254 | 正式菜、备料、趣作、黑暗挑战的独立产物身份 | [JSON](../../assets/resources/config/Dish.json) |
 | [NormalRecipe · 普通配方](Datas/NormalRecipe_普通配方.xlsx) | `recipeId` | 165 | 正式菜与中间备料的确定配方 | [JSON](../../assets/resources/config/NormalRecipe.json) |
 | [OddRecipe · 奇葩配方](Datas/OddRecipe_奇葩配方.xlsx) | `recipeId` | 2 | 两道趣作的确定配方 | [JSON](../../assets/resources/config/OddRecipe.json) |
-| [DarkRecipe · 黑暗配方](Datas/DarkRecipe_黑暗配方.xlsx) | `recipeId` | 4 | 四道独立挑战的确定配方 | [JSON](../../assets/resources/config/DarkRecipe.json) |
-| [RecipeInput · 配方输入](Datas/RecipeInput_配方输入.xlsx) | `recipeId+slotIndex` | 523 | 按配方和槽号指定精确输入、状态、数量、替代 | [JSON](../../assets/resources/config/RecipeInput.json) |
+| [DarkRecipe · 黑暗配方](Datas/DarkRecipe_黑暗配方.xlsx) | `recipeId` | 87 | 87 道挑战的配方、分类、出处、品尝说明与对照成品 | [JSON](../../assets/resources/config/DarkRecipe.json) |
+| [RecipeInput · 配方输入](Datas/RecipeInput_配方输入.xlsx) | `recipeId+slotIndex` | 772 | 按配方和槽号指定精确输入、状态、数量、替代 | [JSON](../../assets/resources/config/RecipeInput.json) |
 | [ConflictRule · 兼容冲突规则](Datas/ConflictRule_兼容冲突规则.xlsx) | `ruleId` | 24 | 运行时的三同顺序及候选处理 | [JSON](../../assets/resources/config/ConflictRule.json) |
 | [IngredientInteraction · 食材交互](Datas/IngredientInteraction_食材交互.xlsx) | `interactionId` | 1 | 虾仁与笋丁同槽的非消耗提示 | [JSON](../../assets/resources/config/IngredientInteraction.json) |
 | [DishEffect · 料理效果](Datas/DishEffect_料理效果.xlsx) | `effectId` | 24 | 道具效果及葱香茶雪的冰封处理 | [JSON](../../assets/resources/config/DishEffect.json) |
 | [Tool · 道具表](Datas/Tool_道具表.xlsx) | `toolId` | 10 | 道具库存、生效条件及真实图标 | [JSON](../../assets/resources/config/Tool.json) |
 | [LevelMechanism · 关卡机制](Datas/LevelMechanism_关卡机制.xlsx) | `mechanismId` | 4 | 开放、叠层、候选与木耳预装槽 | [JSON](../../assets/resources/config/LevelMechanism.json) |
-| [Level · 关卡配置](Datas/Level_关卡配置.xlsx) | `levelId` | 104 | 模式、所属路线、顺序、前置、限制、库存、食单、来源与奖励 | [JSON](../../assets/resources/config/Level.json) |
-| [LevelObjective · 关卡目标](Datas/LevelObjective_关卡目标.xlsx) | `objectiveId` | 171 | 成菜、黑暗成菜与清盘的现有事件目标 | [JSON](../../assets/resources/config/LevelObjective.json) |
-| [BoardInstance · 棋盘实例](Datas/BoardInstance_棋盘实例.xlsx) | `levelId+instanceId` | 3660 | 逐关实例的占位、状态、层级与遮挡 | [JSON](../../assets/resources/config/BoardInstance.json) |
-| [Art · 资源键](Datas/Art_资源键.xlsx) | `artId` | 570 | 稳定资源ID、中文标签、分包及计划或生效加载键 | [JSON](../../assets/resources/config/Art.json) |
+| [Level · 关卡配置](Datas/Level_关卡配置.xlsx) | `levelId` | 187 | 模式、所属路线、顺序、前置、限制、库存、食单、来源与奖励 | [JSON](../../assets/resources/config/Level.json) |
+| [LevelObjective · 关卡目标](Datas/LevelObjective_关卡目标.xlsx) | `objectiveId` | 254 | 成菜、黑暗成菜与清盘的现有事件目标 | [JSON](../../assets/resources/config/LevelObjective.json) |
+| [BoardInstance · 棋盘实例](Datas/BoardInstance_棋盘实例.xlsx) | `levelId+instanceId` | 6300 | 逐关实例的占位、状态、层级与遮挡 | [JSON](../../assets/resources/config/BoardInstance.json) |
+| [Art · 资源键](Datas/Art_资源键.xlsx) | `artId` | 653 | 稳定资源ID、中文标签、分包及计划或生效加载键 | [JSON](../../assets/resources/config/Art.json) |
 | [Cuisine · 菜系](Datas/Cuisine_菜系.xlsx) | `id` | 8 | 八系顺序与席印、手艺合页阈值 | [JSON](../../assets/resources/config/Cuisine.json) |
-| [Route · 地方路线](Datas/Route_地方路线.xlsx) | `id` | 16 | 地方路线、封面、可选的主线结算推荐位（四桌开局任选） | [JSON](../../assets/resources/config/Route.json) |
+| [Route · 地方路线](Datas/Route_地方路线.xlsx) | `id` | 16 | 地方路线、封面、可选的正篇结算推荐位（四桌开局任选） | [JSON](../../assets/resources/config/Route.json) |
 | [Journal · 寻艺手记](Datas/Journal_寻艺手记.xlsx) | `id` | 24 | 盖碗、谜面、关键线索、完整揭底、特写及首过来源 | [JSON](../../assets/resources/config/Journal.json) |
 | [MenuCard · 正式菜卡](Datas/MenuCard_正式菜卡.xlsx) | `dishId` | 160 | 正式菜的版本、场景、档次、发现方式、识别点、文案、关联菜与资料索引 | [JSON](../../assets/resources/config/MenuCard.json) |
-| [Mode · 玩法模式](Datas/Mode_玩法模式.xlsx) | `id` | 3 | 主线、地方委托与黑暗挑战 | [JSON](../../assets/resources/config/Mode.json) |
+| [Mode · 玩法模式](Datas/Mode_玩法模式.xlsx) | `id` | 3 | 正篇、风味寻访与黑暗挑战 | [JSON](../../assets/resources/config/Mode.json) |
 | [Backdrop · 界面底图](Datas/Backdrop_界面底图.xlsx) | `id` | 4 | 四个界面与背景图的引用 | [JSON](../../assets/resources/config/Backdrop.json) |
 | [EventGoal · 三同组目标](Datas/EventGoal_三同组目标.xlsx) | `levelId` | 2 | 按实际三同消除事件计组的额外必选目标 | [JSON](../../assets/resources/config/EventGoal.json) |
 | [AlbumRule · 图鉴回访](Datas/AlbumRule_图鉴回访.xlsx) | `id` | 1 | 收齐24道寻艺后的八地回访入口 | [JSON](../../assets/resources/config/AlbumRule.json) |
-| [CookbookChallenge · 图鉴加做](Datas/CookbookChallenge_图鉴加做.xlsx) | `levelId` | 24 | 主线关卡、加做料理及实发基础食材 | [JSON](../../assets/resources/config/CookbookChallenge.json) |
+| [CookbookChallenge · 图鉴加做](Datas/CookbookChallenge_图鉴加做.xlsx) | `levelId` | 24 | 正篇关卡、加做料理及实发基础食材 | [JSON](../../assets/resources/config/CookbookChallenge.json) |
 
 ### QA · 回放与覆盖（4 张）
 
 | 源表 | 主键 | 行 | 用途 | 导出 |
 |---|---|---:|---|---|
-| [LevelWitness · 关卡路径](Datas/LevelWitness_关卡路径.xlsx) | `levelId+stepIndex` | 3774 | 104关按顺序执行的点击、连划和确认实例 | [JSON](json/QA/LevelWitness.json) |
-| [LevelCheck · 关卡校验](Datas/LevelCheck_关卡校验.xlsx) | `levelId` | 104 | 回放获得的峰值、目标数、用步与结果 | [JSON](json/QA/LevelCheck.json) |
-| [CandidateIndex · 精确候选索引](Datas/CandidateIndex_精确候选索引.xlsx) | `recipeId` | 171 | 每个正式、备料、支线配方的精确料组索引 | [JSON](json/QA/CandidateIndex.json) |
+| [LevelWitness · 关卡路径](Datas/LevelWitness_关卡路径.xlsx) | `levelId+stepIndex` | 6497 | 187关按顺序执行的点击、连划和确认实例 | [JSON](json/QA/LevelWitness.json) |
+| [LevelCheck · 关卡校验](Datas/LevelCheck_关卡校验.xlsx) | `levelId` | 187 | 回放获得的峰值、目标数、用步与结果 | [JSON](json/QA/LevelCheck.json) |
+| [CandidateIndex · 精确候选索引](Datas/CandidateIndex_精确候选索引.xlsx) | `recipeId` | 254 | 每个正式、备料、支线配方的精确料组索引 | [JSON](json/QA/CandidateIndex.json) |
 | [CoverageSummary · 覆盖范围](Datas/CoverageSummary_覆盖范围.xlsx) | `size` | 3 | 大料池理论分母、完整匹配数与小池穷举范围 | [JSON](json/QA/CoverageSummary.json) |
 
 ### DOC · 来源与审稿（10 张）
@@ -81,9 +81,9 @@ pwsh -File tools/check.ps1 -FullCoverage -Python $python
 |---|---|---:|---|---|
 | [Overview · 总览](Datas/Overview_总览.xlsx) | `metric` | 8 | 内容规模与策划目标 | [JSON](json/DOC/Overview.json) |
 | [WorkbookGuide · 使用说明](Datas/WorkbookGuide_使用说明.xlsx) | `topic` | 7 | 编辑与导出流程 | [JSON](json/DOC/WorkbookGuide.json) |
-| [FieldEnum · 字段枚举](Datas/FieldEnum_字段枚举.xlsx) | `enumName+value` | 255 | 逐表逐字段允许的枚举 | [JSON](json/DOC/FieldEnum.json) |
-| [DataDictionary · 数据字典](Datas/DataDictionary_数据字典.xlsx) | `sheet+fieldName` | 365 | 字段类型、中文释义、必填性、主键、引用与枚举 | [JSON](json/DOC/DataDictionary.json) |
-| [ArtSource · 美术源文件](Datas/ArtSource_美术源文件.xlsx) | `artId` | 570 | CSV相对原图、SHA-256、实测规格、目标位置、导入及加载状态 | [JSON](json/DOC/ArtSource.json) |
+| [FieldEnum · 字段枚举](Datas/FieldEnum_字段枚举.xlsx) | `enumName+value` | 260 | 逐表逐字段允许的枚举 | [JSON](json/DOC/FieldEnum.json) |
+| [DataDictionary · 数据字典](Datas/DataDictionary_数据字典.xlsx) | `sheet+fieldName` | 369 | 字段类型、中文释义、必填性、主键、引用与枚举 | [JSON](json/DOC/DataDictionary.json) |
+| [ArtSource · 美术源文件](Datas/ArtSource_美术源文件.xlsx) | `artId` | 653 | CSV相对原图、SHA-256、实测规格、目标位置、导入及加载状态 | [JSON](json/DOC/ArtSource.json) |
 | [MenuEvidence · 菜单逐行对照](Datas/MenuEvidence_菜单逐行对照.xlsx) | `dishId` | 160 | PDF页、表内行、原始菜名地点与逐槽代表料 | [JSON](json/DOC/MenuEvidence.json) |
 | [CultureSource · 文化出处](Datas/CultureSource_文化出处.xlsx) | `id` | 39 | PDF链接注释地址、锚文本与资料覆盖范围 | [JSON](json/DOC/CultureSource.json) |
 | [ContentNote · 内容处理记录](Datas/ContentNote_内容处理记录.xlsx) | `id` | 24 | 旧ID沿用、别名、共享图与末步之外的材料 | [JSON](json/DOC/ContentNote.json) |
