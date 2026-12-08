@@ -4,7 +4,9 @@ param(
 
     [string] $Creator = 'C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe',
 
-    [string] $AppId
+    [string] $AppId,
+
+    [string] $Python = 'python'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +39,8 @@ if ($runner.ExitCode -ne 36) {
     throw "Creator build failed with exit code $($runner.ExitCode). See $buildLog"
 }
 if ($Platform -eq 'wechatgame') {
+    & $Python -B (Join-Path $PSScriptRoot 'pack-wechat-portraits.py') (Join-Path $projectPath 'build/wechatgame')
+    if ($LASTEXITCODE -ne 0) { throw '微信兼容小图打包失败' }
     & node (Join-Path $PSScriptRoot 'verify-wechat-package.cjs') (Join-Path $projectPath 'build/wechatgame') --record
     if ($LASTEXITCODE -ne 0) { throw '微信包结构或大小检查失败' }
 }
