@@ -23,7 +23,7 @@ def import_art(row):
         limit = {
             # The transparent renditions serve compact icons and the missing-photo fallback.
             # Full-colour board and cookbook photos are rendered from the masters by import-food-photos.cjs.
-            '原料与备料': (112, 112), '成品': (128, 128), '研究所试作': (128, 128),
+            '原料与备料': (112, 112), '成品': (128, 128), '研究所试作': (128, 128), '挑战料理': (144, 96),
             '工艺': (424, 318), '图鉴': (256, 256), '背景': (480, 1040),
         }[category]
         image.thumbnail(limit, Image.Resampling.LANCZOS)

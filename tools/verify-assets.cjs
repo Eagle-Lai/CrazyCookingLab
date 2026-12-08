@@ -29,7 +29,7 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const imported = new Map();
 for(const file of files('assets')) imported.set(sha(fs.readFileSync(file)),file);
 const paths=new Set();
-const specs=new Map([['成品',[1024,1024,'RGBA']],['原料与备料',[1024,1024,'RGBA']],['研究所试作',[1024,1024,'RGBA']],['工艺',[1200,900,'RGB']],['背景/界面',[750,1624,'RGB']],['背景/地方路线',[1536,1024,'RGB']]]);
+const specs=new Map([['挑战料理',[384,256,'RGB']],['成品',[1024,1024,'RGBA']],['原料与备料',[1024,1024,'RGBA']],['研究所试作',[1024,1024,'RGBA']],['工艺',[1200,900,'RGB']],['背景/界面',[750,1624,'RGB']],['背景/地方路线',[1536,1024,'RGB']]]);
 const count={};
 for(const a of sources){
     const category=a.category.startsWith('背景/')?a.category:a.category.split('/')[0];
@@ -70,7 +70,7 @@ for(const a of sources){
 }
 const disk=[...files(root)].map(f=>path.relative(root,f).split(path.sep).join('/'));
 assert.deepEqual(disk.sort(),[...paths].sort());
-assert.deepEqual(count,{'成品':160,'原料与备料':353,'工艺':24,'研究所试作':6,'图鉴':7,'背景/界面':4,'背景/地方路线':16});
+assert.deepEqual(count,{'挑战料理':83,'成品':160,'原料与备料':353,'工艺':24,'研究所试作':6,'图鉴':7,'背景/界面':4,'背景/地方路线':16});
 for(const bundle of ['food-art','dish-art']){
     const meta=read('assets/bundles/'+bundle+'.meta');
     assert.ok(meta.userData.isBundle && meta.userData.bundleName===bundle);

@@ -25,7 +25,7 @@ for (const line of indexText.split('\n').filter(line => line.trim().startsWith('
 }
 // Accepted row-major contact sheets. Review the changed cells before updating this baseline.
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(layout)).digest('hex'),
-    '235f2c92e55fe51216ddca406ef8402e13ec2ce6b1c7f194badbaf2206931f94', 'photo atlas layout changed');
+    'd8aaf1d392b7f69f8f3fee5bed3281f3f24f58bb1e962ca2a3304e9c01af4639', 'photo atlas layout changed');
 const dimensions = Object.fromEntries(read('config/luban/json/DOC/ArtSource.json').map(row => {
     const file = fs.readFileSync(row.targetPath);
     return [row.artId, [file.readUInt32BE(16), file.readUInt32BE(20)]];
@@ -99,7 +99,7 @@ async function run() {
         }, { names: Object.keys(tables), rows: tables.Art, dimensions, legacy, cells });
         assert.deepEqual(result.tables, tables);
         assert.deepEqual(result.errors, []);
-        assert.equal(result.verified.length, 570);
+        assert.equal(result.verified.length, tables.Art.length);
         assert.equal(result.photos, tables.Ingredient.length + tables.Dish.length);
         console.log(result.photos + ' food photographs verified at board and gallery aspect ratios.');
         const live = tables.Art.filter(row => row.liveKey).length;
