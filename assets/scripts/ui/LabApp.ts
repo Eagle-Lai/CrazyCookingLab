@@ -40,6 +40,9 @@ export class LabApp extends Component {
     sheets: Overlay[] = [];
     chapter = 0;
     localChapter = 0;
+    darkTab = 0;
+    darkScroll = 0;
+    bookDarkTab = 0;
     bookCategory = '';
     bookTier = '';
     bookCuisine = '';

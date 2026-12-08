@@ -422,12 +422,14 @@ export class KitchenMotion {
             this.rim(at(id === 'UI10' ? 'Continue' : 'Next'));
             break;
         }
-        case 'UI18':
+        case 'UI18': {
             this.turnPages(at('SafeArea'));
-            this.menuPhotos(at('SafeArea/Recipes/Viewport'), true);
+            const bowl = at('SafeArea/Recipes/Viewport/Content/EmptyResult/EmptyBowl');
+            if (bowl) this.glints(bowl, [[.44, .31], [.68, .68]]);
+            else this.menuPhotos(at('SafeArea/Recipes/Viewport'), true);
             this.rim(at('SafeArea/MenuHeaderRule'));
-            if (at('SafeArea/EmptyBowl')) this.glints(at('SafeArea/EmptyBowl'), [[.44, .31], [.68, .68]]);
             break;
+        }
         case 'UI19':
         case 'UI20': {
             const photo = at('Hero/Artwork');
@@ -459,10 +461,7 @@ export class KitchenMotion {
             break;
         case 'UI29':
             this.rim(at('Problem'));
-            this.pour(this.stage(at('Problem'), 72, -113, 199, 113));
-            break;
-        case 'UI06':
-            this.rim(at('Sheet/Confirm'));
+            this.pour(this.stage(at('Problem'), 215, 9, 118, 78));
             break;
         case 'UI09':
             this.glints(at('Sheet/Artwork'), [[.28, .40], [.68, .34]], 18);

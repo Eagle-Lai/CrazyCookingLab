@@ -1,4 +1,4 @@
-import { Color, EventTouch, Label, Node, Sprite, UITransform, Vec2 } from 'cc';
+import { Color, EventTouch, instantiate, Label, Node, Sprite, UITransform, Vec2 } from 'cc';
 import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
@@ -202,8 +202,44 @@ function boardCues(app: LabApp): Map<string, string> {
     return cues;
 }
 
-function levelBoard(app: LabApp, highlight: Set<string>): void {
-    const { screen: v, session: g, kit } = app;
+function showOrderIngredients(app: LabApp, top: number): number {
+    const { config, screen, session } = app;
+    const targets = new Set(session.objectives.filter(goal => goal.type.startsWith('CRAFT')).map(goal => goal.targetId));
+    const extraDishId = session.data.cookbookDishId;
+    if (extraDishId) targets.add(extraDishId);
+    const lines: string[] = [];
+    for (const id of targets) {
+        const recipe = config.recipesByDish.get(id);
+        if (!recipe) continue;
+        const materials = config.slots.get(recipe.recipeId).map(slot => {
+            const names = slot.selectorType === 'TAG' ? [config.tags.get(slot.selector).name] :
+                [slot.selector, ...slot.alternativeIds].map(itemId => config.item(itemId).name);
+            const states = slot.requiredStates.map(stateId => config.states.get(stateId).name);
+            return names.join('或') + (states.length ? '（' + states.join('、') + '）' : '') + ' ×' + slot.count;
+        });
+        const dishName = id === extraDishId && app.hidden(recipe) ? '寻艺料理' : recipe.name;
+        const title = targets.size === 1 ? '所需食材' : dishName + '用料';
+        lines.push(title + '　' + materials.join('、'));
+    }
+    if (!lines.length) return 0;
+    const node = instantiate(screen.at('Orders/Limits'));
+    node.name = 'Ingredients';
+    screen.at('Orders').addChild(node);
+    const goals = screen.at('Orders/Goals');
+    node.setPosition(goals.position.x, -top);
+    const box = node.getComponent(UITransform);
+    box.width = goals.getComponent(UITransform).width;
+    const label = node.getComponent(Label);
+    label.horizontalAlign = Label.HorizontalAlign.LEFT;
+    label.overflow = Label.Overflow.RESIZE_HEIGHT;
+    label.lineHeight = 17;
+    label.string = lines.join('\n');
+    label.updateRenderData(true);
+    return Math.ceil(box.height) + 4;
+}
+
+export function updateOrderLimits(app: LabApp): void {
+    const { screen: v, session: g } = app;
     v.text(
         'Orders/Limits',
         [
@@ -211,6 +247,11 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             Number.isFinite(g.secondsLeft) ? Math.ceil(g.secondsLeft) + ' 秒' : '不限时',
         ].join('  ·  '),
     );
+}
+
+function levelBoard(app: LabApp, highlight: Set<string>): void {
+    const { screen: v, session: g, kit } = app;
+    updateOrderLimits(app);
     kit.tap(v.at('Orders'), () => app.go('UI22', 'order'));
     v.text('Orders/Heading', '食单  ›');
     const goals = g.objectives.map(goal => ({
@@ -228,10 +269,9 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
     }
     const goalBox = v.at('Orders/Goals').getComponent(UITransform);
     const rowHeight = goalBox.height, rows = Math.ceil(goals.length / 2);
-    const extraOrderHeight = rows > 1 ? rowHeight : 0;
-    if (extraOrderHeight) {
-        v.at('Orders').getComponent(UITransform).height += extraOrderHeight;
-        goalBox.height += extraOrderHeight;
+    const extraGoalHeight = rows > 1 ? rowHeight : 0;
+    if (extraGoalHeight) {
+        goalBox.height += extraGoalHeight;
         v.at('Orders/Goals/Viewport').getComponent(UITransform).height = goalBox.height;
     }
     const list = v.list('Orders/Goals', rows * rowHeight);
@@ -240,6 +280,9 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         row.text('Name', goal.name);
         row.text('Count', goal.count);
     });
+    const orderBox = v.at('Orders').getComponent(UITransform);
+    const extraOrderHeight = extraGoalHeight + showOrderIngredients(app, orderBox.height + extraGoalHeight);
+    orderBox.height += extraOrderHeight;
     const station = g.rules.stationMechanisms.find((s) => g.rules.stationTargets(s).length),
         section = g.mechanism('SECTION_GATE');
     // The base prefab reserves one order row and a single-line hint. Optional controls borrow board height.
