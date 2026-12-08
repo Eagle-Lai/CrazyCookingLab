@@ -5,6 +5,8 @@ import { categories } from './Presentation';
 import { palette, View } from './Kit';
 import { pickTool, tile } from './GameView';
 import { collectionNames, trialCaptions } from './Cookbook';
+import { tutorialEntry } from './Tutorial';
+const helpSheets: readonly Overlay['id'][] = ['UI08', 'UI09', 'UI11', 'UI13', 'UI15', 'UI17', 'UI26', 'UI30'];
 
 // Keep the sheet bottom and its action buttons anchored when only a few choices are available.
 function choiceList(v: View, path: string, length: number) {
@@ -218,9 +220,9 @@ function itemDetail(app: LabApp, v: View, id: string): void {
     v.show('Confirm', thaw);
     v.button('Confirm', () => pickTool(app, 'TOOL_THAW'));
 }
-export function renderSheet(app: LabApp, overlay: Overlay): void {
+export function renderSheet(app: LabApp, overlay: Overlay, parent = app.kit.root): void {
     const { kit, session: g, config } = app,
-        page = kit.mount(overlay.id),
+        page = kit.mount(overlay.id, parent),
         id = overlay.key;
     if (overlay.id === 'UI10') {
         const r = config.recipes.get(id), dish = config.item(r.outputDishId);
@@ -239,29 +241,8 @@ export function renderSheet(app: LabApp, overlay: Overlay): void {
         return;
     }
     const v = new View(kit, page.at('Sheet'));
+    if (helpSheets.includes(overlay.id)) tutorialEntry(app, v.root, v.root.getComponent(UITransform).width - 52, 12);
     switch (overlay.id) {
-        case 'UI06': {
-            const triple = id === 'triple',
-                recipe = id === 'recipe';
-            v.text('Title', triple ? '收料、三同与亲手做菜' : '用预装木耳做一碟木须肉');
-            v.text(
-                'Description',
-                triple
-                    ? '可以先留鲜青椒和猪肉片，点候选手动确认做菜。也可以先消三份鲜青椒再做菜。这张食单还要完成两组三同并清盘。'
-                    : '槽里已经放好两片木耳。取肉和蛋，按候选确认木须肉。',
-            );
-            const keys = g.data.board.slice(0, 3).map(item => config.itemArt(item.configId));
-            for (let i = 0; i < 3; i++) {
-                v.show('Ingredient' + i, !!keys[i]);
-                if (keys[i]) v.food('Ingredient' + i, keys[i], 'ingredient');
-            }
-            v.button('Cancel', () => {
-                app.markGuide('skipped');
-                app.close();
-            });
-            v.button('Confirm', () => app.close());
-            break;
-        }
         case 'UI08':
             offers(app, v);
             break;

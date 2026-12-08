@@ -12,13 +12,16 @@ import { platform } from './Platform';
 import { bindNavigation, fitFrontPage, renderPage } from './Pages';
 import { renderGame, updateOrderLimits } from './GameView';
 import { renderSheet } from './Sheets';
-import { cancelAllLongPresses } from './LongPress';
 import { cultureSources } from './CultureSources';
+import { openTutorial, stoveKey } from './Tutorial';
+import { tutorialFlag } from './TutorialContent';
+import { finishedCourse } from './GuidedStove';
+import { cancelAllLongPresses } from './LongPress';
 
 const { ccclass, property } = _decorator;
 export type PageId = 'UI01' | 'UI02' | 'UI03' | 'UI04' | 'UI05' | 'UI07' | 'UI16' |
     'UI18' | 'UI19' | 'UI20' | 'UI21' | 'UI22' | 'UI24' | 'UI25' | 'UI28' | 'UI29';
-export type SheetId = 'UI06' | 'UI08' | 'UI09' | 'UI10' | 'UI11' | 'UI13' | 'UI15' | 'UI17' | 'UI23' | 'UI26' | 'UI30';
+export type SheetId = 'UI08' | 'UI09' | 'UI10' | 'UI11' | 'UI13' | 'UI15' | 'UI17' | 'UI23' | 'UI26' | 'UI30';
 export interface Route {
     id: PageId; key?: string; mode?: ModeId; cookbookDishId?: string;
     result?: { game: Game; victory: CommitResult; discoveryCount: number };
@@ -175,6 +178,16 @@ export class LabApp extends Component {
                 this.restoredError = '旧版食单已更换。可以放弃旧局并返回研究所。';
                 this.pages.push({ id: 'UI24' });
             }
+            let showUpgradeTutorial: boolean;
+            try { showUpgradeTutorial = this.progress.registerTutorialBuild(platform.tutorialBuildId, tutorialFlag); }
+            catch {
+                this.error('未能保存本次版本记录，请重试。', () => void this.boot());
+                return;
+            }
+            if (showUpgradeTutorial) {
+                this.guideKey = tutorialFlag;
+                openTutorial(this);
+            }
             for (const key of ['tap', 'match', 'craft', 'discover', 'ambient']) {
                 void load('audio/' + key, AudioClip).then(clip => {
                     if (!this.isValid) return;
@@ -287,6 +300,9 @@ export class LabApp extends Component {
     }
     back(): void {
         if (this.page.id === 'UI29') return;
+        if (this.page.id === 'UI22' && this.page.key === stoveKey && this.guideKey === tutorialFlag) {
+            this.markGuide(finishedCourse(this.page) ? 'done' : 'skipped');
+        }
         const top = this.sheets[this.sheets.length - 1];
         if (['UI05', 'UI24'].includes(this.page.id) && top?.id === 'UI23') { this.close(); return; }
         // Settings and help can sit above a paused game.
@@ -298,7 +314,6 @@ export class LabApp extends Component {
         if (top) {
             if (top.id === 'UI10') { this.continueDiscovery(); return; }
             if (top.id === 'UI17') { this.leave(); return; }
-            if (top.id === 'UI06') { this.markGuide('skipped'); this.close(); return; }
             if (top.id === 'UI08' || top.id === 'UI09') { this.dismissOffer(); return; }
             this.close();
         } else if (this.page.id === 'UI16') this.leave();
@@ -330,10 +345,10 @@ export class LabApp extends Component {
             this.craftFeedback = null;
             this.replace('UI07', levelId);
             this.finishOperation();
-            const guide = this.guideFor(levelId);
-            if (!snapshot && !this.savePending && guide && this.settings.tutorialEnabled && !this.progress.profile.tutorialFlags[guide]) {
-                this.guideKey = guide;
-                this.open('UI06', guide);
+            if (!snapshot && levelId === 'LEVEL_001' && !this.savePending && this.settings.tutorialEnabled &&
+                !this.progress.profile.tutorialFlags[tutorialFlag]) {
+                this.guideKey = tutorialFlag;
+                openTutorial(this);
             }
         } catch (error) {
             console.error(error);
@@ -346,10 +361,6 @@ export class LabApp extends Component {
 
     beginLevel(levelId: string): void {
         this.startLevel(levelId, undefined, this.page.mode, false, this.page.cookbookDishId);
-    }
-
-    guideFor(levelId: string): string {
-        return ({ LEVEL_001: 'triple', LEVEL_005: 'recipe' })[levelId] ?? '';
     }
 
     markGuide(result: 'done' | 'skipped'): void {
@@ -447,8 +458,6 @@ export class LabApp extends Component {
         if (craft && !recipes.length) this.notify(this.config.recipes.get(craft.recipeId).name + ' · 合成完成',
             this.settings.reducedMotion ? 1 : 2.4);
         else if (feedback) this.notify(feedback.message, 2);
-        if ((this.guideKey === 'triple' && events.some(e => e.type === 'MatchResolved')) ||
-            (['recipe', 'hidden'].includes(this.guideKey) && craft)) this.markGuide('done');
         if (recipes.length) {
             this.discovery.push(...recipes);
             this.play('discover');
@@ -622,5 +631,3 @@ export class LabApp extends Component {
     }
     private sessionId(): string { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
 }
-
-

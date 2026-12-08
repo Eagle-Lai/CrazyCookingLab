@@ -15,6 +15,7 @@ export interface Profile {
     journalRewards: Record<string, { levelId: string; sessionId: string }>;
     journalHints: Record<string, 1 | 2>;
     tutorialFlags: Record<string, 'done' | 'skipped'>;
+    tutorialBuilds?: string[];
     processedResultIds: string[];
     settings: Settings;
     active: Snapshot | null;
@@ -105,12 +106,14 @@ export class Progress {
         }
     }
 
-    recover(): void {
+    recover(currentBuild?: string): void {
         if (!this.damaged || this.storage.getItem(this.damagedKey) !== this.damagedRaw ||
             (this.damagedKey !== PROFILE_KEY && this.storage.getItem(PROFILE_KEY) !== null))
             throw new Error('档案已变化，请重新读取');
         this.storage.setItem(PROFILE_KEY + '.damaged', this.damagedRaw);
-        this.write(this.backup ?? defaults());
+        const restored = this.backup ?? defaults();
+        if (!this.backup && currentBuild) restored.tutorialBuilds = [currentBuild];
+        this.write(restored);
         this.readError = this.damaged = false;
     }
 
@@ -135,6 +138,7 @@ export class Progress {
             (value.finishedEpoch !== undefined && !(Number.isSafeInteger(value.finishedEpoch) && value.finishedEpoch >= 0)) ||
             !record(value.completedLevels) || !strings(value.discoveredDishIds) ||
             !record(value.journalRewards) || !record(value.journalHints) || !record(value.tutorialFlags) ||
+            (value.tutorialBuilds !== undefined && !strings(value.tutorialBuilds)) ||
             !strings(value.processedResultIds) || typeof value.legacyActive !== 'boolean' ||
             (value.active !== null && !record(value.active)) ||
             !value.discoveredDishIds.every(id => this.config.items.get(id)?.itemType === 'DISH') ||
@@ -166,6 +170,20 @@ export class Progress {
         const next = copy(this.profile);
         change(next);
         this.write(next);
+    }
+
+    registerTutorialBuild(build: string, firstLevelFlag: string): boolean {
+        if (this.profile.tutorialBuilds?.includes(build)) return false;
+        // Fresh installs keep the existing first-level introduction. A persisted pre-versioning
+        // profile is already upgrading, even if the player never finished the first level.
+        const upgrading = this.lastRaw !== null;
+        this.update(next => {
+            (next.tutorialBuilds ??= []).push(build);
+            // Reserve the presentation before returning to the UI, including if the app is
+            // closed while reading. Completing the last chapter can still mark it as done.
+            if (upgrading) next.tutorialFlags[firstLevelFlag] ??= 'skipped';
+        });
+        return upgrading;
     }
 
     discoveredDish(id: string): boolean { return this.profile.discoveredDishIds.includes(id); }

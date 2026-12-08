@@ -39,8 +39,8 @@ function textOn(root: Node, name: string, value: string, x: number, y: number,
 }
 
 export function servingTile(app: LabApp, parent: Node, item: Item, x: number, y: number,
-    displaySide: number, cue: string, state?: string): Node {
-    const ready = app.session.available(item);
+    displaySide: number, cue: string, state?: string, game = app.session): Node {
+    const ready = game.available(item);
     const side = displaySide * 2;
     const root = part(parent, (state ? 'UI12 ' + state + ' ' : 'FoodTile ') + item.instanceId, x, y, side, side);
     root.setScale(.5, .5, 1);

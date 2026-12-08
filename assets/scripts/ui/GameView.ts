@@ -6,6 +6,7 @@ import { drawFeedback } from './Presentation';
 import { palette } from './Kit';
 import { servingTile } from './ServingTile';
 import { servingLayout } from './ServingLayout';
+import { tutorialEntry } from './Tutorial';
 
 
 const states: Record<string, [string, string]> = {
@@ -72,6 +73,7 @@ export function renderGame(app: LabApp): void {
     }
     v.button('Back', () => app.back());
     v.button('Menu', () => app.open('UI15'));
+    tutorialEntry(app, v.root, 266);
     const route = app.config.routes.get(g.level.routeId);
     v.text('Title', route ? '委托 · 第 ' + g.level.position + ' 桌' :
         g.level.mode === 'DARK' ? '黑暗挑战' : '第 ' + g.level.position + ' 关');
@@ -149,6 +151,7 @@ export function renderGame(app: LabApp): void {
     }
     const equipped = Array.from(g.config.tools.values()).some(t => (g.level.toolStocks[t.toolId] ?? t.initialStock) > 0);
     for (const path of ['Undo', 'Remove', 'Shuffle', 'Expand', 'More']) v.show(path, equipped);
+    if (!equipped) tutorialEntry(app, v.root, 245, 745, '玩法教学 ？', 'ToolTutorialHelp');
     v.button('More', () => app.open('UI13'));
     drawFeedback(app);
 }

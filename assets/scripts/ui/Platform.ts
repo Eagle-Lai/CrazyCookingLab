@@ -1,6 +1,7 @@
-import { game, Game as EngineGame, sys, view } from 'cc';
+import { game, Game as EngineGame, settings, sys, view } from 'cc';
 
 type MiniGame = {
+    getAccountInfoSync?: () => { miniProgram?: { envVersion?: string; version?: string } };
     getWindowInfo?: () => { screenWidth: number; screenHeight: number; safeArea?: { top: number; bottom: number } };
     getMenuButtonBoundingClientRect?: () => { bottom: number };
     getStorageInfoSync?: () => { keys: string[] };
@@ -17,6 +18,14 @@ type MiniGame = {
 const wx = (globalThis as unknown as { wx?: MiniGame }).wx;
 
 export const platform = {
+    get tutorialBuildId(): string {
+        const build = settings.querySettings<string>('cookingLab', 'buildId') || 'editor-preview';
+        if (!wx) return JSON.stringify([sys.platform, build]);
+        let account: ReturnType<NonNullable<MiniGame['getAccountInfoSync']>>['miniProgram'];
+        try { account = wx.getAccountInfoSync?.()?.miniProgram; }
+        catch { /* Older hosts still have the ID embedded in the package. */ }
+        return JSON.stringify(['wechat', account?.envVersion || 'unknown', account?.version || '', build]);
+    },
     storage: {
         getItem(key: string): string | null {
             const value = sys.localStorage.getItem(key);

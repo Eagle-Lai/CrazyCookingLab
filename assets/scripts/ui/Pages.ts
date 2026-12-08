@@ -4,9 +4,11 @@ import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
 import { palette, View } from './Kit';
 
+import { renderCourse } from './GuidedStove';
 import { collectionNames, ingredients, trialCaptions } from './Cookbook';
 import { cultureSources } from './CultureSources';
 import { platform } from './Platform';
+import { openTutorial, tutorialEntry } from './Tutorial';
 export function bindNavigation(app: LabApp): void {
     const nav = app.kit.mount('Navigation', app.screen.at('SafeArea'));
     for (const [name, id] of [['Home', 'UI02'], ['Book', 'UI18']] as const) {
@@ -84,6 +86,7 @@ function featuredDishes(app: LabApp): { main: string; local: string } {
 function home(app: LabApp): void {
     const { screen: v, progress, config } = app;
     const controls = new View(app.kit, v.at('SafeArea/Controls'));
+    tutorialEntry(app, controls.root, 16, -50, '？ 新手教程');
     const current = progress.current, saved = progress.profile.active || progress.profile.legacyActive;
     controls.button('Campaign/Enter',
         () => saved ? app.go('UI24') : progress.mainComplete ? app.go('UI04') : app.go('UI05', current.levelId),
@@ -440,7 +443,8 @@ function book(app: LabApp): void {
     const activeCuisine = folio || app.bookCuisine;
     const counted = activeCuisine && progress.cuisineCounts(activeCuisine);
     const reset = () => { app.bookScroll = 0; app.render(); };
-    v.button('Help', () => journalView ? app.back() : app.go('UI22'), journalView ? '返回' : '？');
+    v.button('Help', () => journalView ? app.back() : openTutorial(app), journalView ? '返回' : '？');
+    if (journalView) tutorialEntry(app, v.root, 253, 2);
     const sideCollection = app.bookCategory && !journalView ? app.bookCategory as 'PREP' | 'ODD' | 'DARK' : undefined;
     const found = sideCollection ? progress.collectionCount(sideCollection) : counted ? counted.found : progress.collectionCount('FORMAL');
     const total = sideCollection ? Array.from(config.items.values()).filter(item => item.collection === sideCollection).length :
@@ -876,7 +880,7 @@ function settings(app: LabApp): void {
     const save = () => app.changeSetting('masterVolume', slider.progress);
     node.on(Node.EventType.TOUCH_END, save);
     slider.handle.node.on(Node.EventType.TOUCH_END, save);
-    v.button('HelpLink', () => app.go('UI22'));
+    v.button('HelpLink', () => openTutorial(app));
     v.button('About', () => app.go('UI28'));
     imageNode(v, 'KitchenStillLife', 'homeSignature', 16, 696, 343, 95, true);
 }
@@ -943,7 +947,7 @@ function aboutLab(app: LabApp): void {
     }
     v.food('Lab/Logo', 'homeSignature');
     v.text('Lab/Version', '游戏 1.1 · 配置 ' + config.contentFingerprint);
-    v.button('HelpLink', () => app.go('UI22'));
+    v.button('HelpLink', () => openTutorial(app));
     for (const [path, key] of [['Materials', 'materials'], ['Privacy', 'privacy']]) {
         const active = app.page.key === key;
         v.button(path, () => app.replace('UI28', active ? undefined : key), undefined, active ? palette.honey : palette.tan);
@@ -993,43 +997,18 @@ function recoveryLayout(app: LabApp): void {
 }
 
 function help(app: LabApp): void {
-    if (app.page.key === 'order' && app.session?.level) return tableOrder(app);
-    const rows = [
-        [
-            '叠层与三同',
-            '先观察露出的食材和下层缺口。上层移走后，被它遮挡的食材才可选。收齐 ' +
-                app.config.number('tripleCount') +
-                ' 份同种且匹配状态相同的食材会自动消除。',
-        ],
-        ['料理合成', '槽内满足配方时，可选择并确认制作。中间备料留在槽内，图鉴加做的成品会直接上桌。'],
-        [
-            '连划备料',
-            '从一份表层食材滑到上下左右相邻的食材。连划的食材与槽中食材凑成三同就自动消除，凑成配方则由你确认。限步关每次有效连划少用一步。',
-        ],
-        [
-            '留出周转槽',
-            '先想好下一组要消除什么。散拿不同种类会占满收集槽。需要清空棋盘的订单，要兼顾交单原料和剩余三同。',
-        ],
-        ['特殊状态', '冰封食材需先解冻。变质食材不能参与三同或料理合成。长按食材可查看状态。'],
-        ['料理发现', '隐藏配方先给出类别与线索。首次成功制作后，图鉴会收录完整菜谱。'],
-        ['主线选关', '主线从开局即可按关卡编号任选。图鉴中的料理可以直接跳到对应食单。'],
-        ['图鉴加做', '带「加做用料」标记的食材可制作图鉴料理。做成即可收录，也可以照常完成原食单。'],
-        ['地方食单与寻艺', '八大菜系的地方路线从开局即可任选，每条路线有四桌食单，也可以先做第四桌。寻艺提示可随时展开，完成指定食单后可领工艺图。'],
-        ['订单与道具', '点击前查看步数和道具库存。有候选料理时，即使槽已满仍可确认合成。'],
-    ];
-    const list = app.screen.list('Topics', rows.length * 114);
-    rows.forEach(([title, body], i) => {
-        const row = app.kit.mount('HelpRow', list.content, 0, i * 114);
-        row.text('Title', title);
-        row.text('Body', body);
-    });
-    app.screen.button('Return', () => app.back());
+    if (app.page.key === 'order' && app.session?.level) {
+        tutorialEntry(app, app.screen.root);
+        return tableOrder(app);
+    }
+    renderCourse(app);
 }
 export function renderPage(app: LabApp): void {
     const v = app.screen,
         id = app.page.id;
     if (v.root.getChildByName('Back')) v.button('Back', () => app.back());
-    if (v.root.getChildByName('Help')) v.button('Help', () => app.go('UI22'), '？');
+    if (v.root.getChildByName('Help')) v.button('Help', () => openTutorial(app), '？');
+    if (['UI05', 'UI16', 'UI19', 'UI20', 'UI21', 'UI24'].includes(id)) tutorialEntry(app, v.root);
     switch (id) {
         case 'UI01':
             v.text('SafeArea/Loading/Percent', Math.round((app.loadedCount / (TABLES.length + 1)) * 100) + '%');
@@ -1096,7 +1075,7 @@ export function renderPage(app: LabApp): void {
                         app.render();
                         return;
                     }
-                    try { app.progress.recover(); void app.boot(); }
+                    try { app.progress.recover(platform.tutorialBuildId); void app.boot(); }
                     catch { app.errorMessage = '恢复未成功，请重试读取档案。'; app.render(); }
                 }, (app.confirmRecovery ? '确认' : '') + action);
             } else v.button('Problem/Home', () => app.home());
