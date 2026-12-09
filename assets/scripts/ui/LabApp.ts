@@ -175,7 +175,7 @@ export class LabApp extends Component {
                 catch { this.restoredError = '本次实验记录和当前版本不兼容。'; }
                 this.pages.push({ id: 'UI24' });
             } else if (this.progress.profile.legacyActive) {
-                this.restoredError = '旧版食单已更换。可以放弃旧局并返回研究所。';
+                this.restoredError = '旧版食单已更换。可以放弃旧局并返回首页。';
                 this.pages.push({ id: 'UI24' });
             }
             let showUpgradeTutorial: boolean;

@@ -92,7 +92,7 @@ export class Progress {
             }
         } catch (error) {
             this.readError = true;
-            console.warn('读取研究所存档失败', error);
+            console.warn('读取游戏存档失败', error);
         }
     }
 

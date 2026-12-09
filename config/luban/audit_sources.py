@@ -13,7 +13,7 @@ from validate import require
 
 PROJECT = ROOT.parents[1]
 ART = PROJECT / 'output' / '八大菜系_明亮日光美术资源_V1.1'
-PDF = PROJECT / 'output/pdf/疯狂料理研究所_八大菜系美食内容策划案_V1.1.pdf'
+PDF = PROJECT / 'output/pdf/翻翻就开席_八大菜系美食内容策划案_V1.1.pdf'
 
 
 def check_books():
@@ -124,7 +124,7 @@ def check_images(d):
     for row in d['Ingredient']+d['Dish']:
         group=row['collection']
         if group in ('BASE','PREP','ODD','DARK'):
-            folder='原料与备料' if group in ('BASE','PREP') else '研究所试作'
+            folder='原料与备料' if group in ('BASE','PREP') else '厨房试作'
             if group=='DARK' and path_of[row['artId']].startswith('挑战料理/'):
                 folder='挑战料理'
             assert path_of[row['artId']]==f"{folder}/{row['name']}.png",row['id']

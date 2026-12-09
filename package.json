@@ -1,5 +1,5 @@
 {
-  "name": "CrazyCookingLab",
+  "name": "翻翻就开席",
   "uuid": "fd4543f2-f201-4eaf-806f-838d3435f4ae",
   "devDependencies": {
     "playwright": "1.62.1",

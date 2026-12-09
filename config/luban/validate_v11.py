@@ -95,7 +95,7 @@ def validate_cuisines(d):
         require((c['sealCount'],c['folioCount'])==(20,3),c['id'],'收藏阈值错误')
     groups = {'南北差异','地方风味','味道反差','口感变化','香气碰撞'}
     require({r['darkGroup'] for r in d['DarkRecipe']} == groups and
-            all(r['originLabel'] and r['tastingNote'] and (r['originLabel'] != '研究所试作') == (r['darkGroup'] in ('地方风味','南北差异'))
+            all(r['originLabel'] and r['tastingNote'] and (r['originLabel'] != '厨房试作') == (r['darkGroup'] in ('地方风味','南北差异'))
                 for r in d['DarkRecipe']), 'DarkRecipe', '分类、来源或品尝说明错误')
     dark_recipes = {r['outputDishId']: r for r in d['DarkRecipe']}
     for dish, recipe in dark_recipes.items():

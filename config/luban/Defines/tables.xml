@@ -163,7 +163,7 @@
     <var name="enabled" type="bool" comment="开关" />
     <var name="designBasis" type="string!" comment="依据／建议属性；所有新增参数待原型确认" />
     <var name="darkGroup" type="string!#set=南北差异,地方风味,味道反差,口感变化,香气碰撞" comment="按饮食背景或试作特色分类" />
-    <var name="originLabel" type="string!" comment="地方名称或研究所试作" />
+    <var name="originLabel" type="string!" comment="地方名称或厨房试作" />
     <var name="tastingNote" type="string!" comment="当地吃法与初尝体验，或试作的风味说明" />
     <var name="partnerDishId" type="string?#ref=Dish_料理成品" comment="南北差异的另一道成品" />
   </bean>

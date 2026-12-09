@@ -365,7 +365,7 @@
   {"sheet":"食单原文","role":"DOC","fieldName":"journal","type":"string!","required":true,"description":"寻艺手记原文","keyRole":"字段","enumValues":[],"example":null,"reference":null},
   {"sheet":"食单原文","role":"DOC","fieldName":"chapter","type":"string!","required":true,"description":"章标题","keyRole":"字段","enumValues":[],"example":null,"reference":null},
   {"sheet":"黑暗配方","role":"RUN","fieldName":"darkGroup","type":"string!#set=南北差异,地方风味,味道反差,口感变化,香气碰撞","required":true,"description":"按饮食背景或试作特色分类","keyRole":"字段","enumValues":["南北差异","地方风味","味道反差","口感变化","香气碰撞"],"example":null,"reference":null},
-  {"sheet":"黑暗配方","role":"RUN","fieldName":"originLabel","type":"string!","required":true,"description":"地方名称或研究所试作","keyRole":"字段","enumValues":[],"example":null,"reference":null},
+  {"sheet":"黑暗配方","role":"RUN","fieldName":"originLabel","type":"string!","required":true,"description":"地方名称或厨房试作","keyRole":"字段","enumValues":[],"example":null,"reference":null},
   {"sheet":"黑暗配方","role":"RUN","fieldName":"tastingNote","type":"string!","required":true,"description":"当地吃法与初尝体验，或试作的风味说明","keyRole":"字段","enumValues":[],"example":null,"reference":null},
   {"sheet":"黑暗配方","role":"RUN","fieldName":"partnerDishId","type":"string?#ref=Dish_料理成品","required":false,"description":"南北差异的另一道成品","keyRole":"字段","enumValues":[],"example":null,"reference":"Dish_料理成品"}
 ]

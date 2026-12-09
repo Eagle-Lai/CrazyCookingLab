@@ -221,12 +221,12 @@ function levelCard(app: LabApp, host: Node, index: number, pitch: number, art: s
 
 const darkTabNames = ['全部', ...darkGroups];
 const darkNotes = [
-    '各地有各地的家常味。选「南北差异」看看同种食物的两种吃法，也可以尝尝研究所的试作。',
+    '各地有各地的家常味。选「南北差异」看看同种食物的两种吃法，也可以尝尝厨房的试作。',
     '豆腐脑浇咸卤还是淋糖水？南北各有家常吃法，同城也有不同口味。图鉴可翻看另一种做法。',
     '同一道菜，有人从小吃惯，有人第一次尝。点开食单，看看当地怎样吃。',
-    '研究所试作 · 看甜、咸、酸、辣怎样在同一口里相遇。',
-    '研究所试作 · 留意第一口是脆是软，咬开里面又是什么口感。',
-    '研究所试作 · 先闻一闻，再尝尝哪种香气留得最久。',
+    '厨房试作 · 看甜、咸、酸、辣怎样在同一口里相遇。',
+    '厨房试作 · 留意第一口是脆是软，咬开里面又是什么口感。',
+    '厨房试作 · 先闻一闻，再尝尝哪种香气留得最久。',
 ];
 
 function darkNote(v: View, source: string, tab: number, top: number): void {
@@ -959,7 +959,7 @@ function aboutLab(app: LabApp): void {
     place(card.at('Body'), 12, 43, 319, 75);
     const entry = app.page.key === 'privacy' ? ['本地数据说明', '通关成绩、已做料理和设置保存在当前设备。回到首页，可以从「继续未完成的食单」接着上次的进度。'] :
         app.page.key === 'materials' ? ['素材与鸣谢', '食材与成品特写用于辨认备料和出菜。正式菜谱详情中的「代表资料」列出了对应菜品的参考来源。音乐与操作音效由项目内合成。'] :
-        ['研究所食单', config.orderedCuisines.length + ' 大菜系　·　' + config.menu.size + ' 道正式菜\n正篇与风味寻访可以任选。要找某道菜，可以从图鉴进入对应食单。'];
+        ['开席食单', config.orderedCuisines.length + ' 大菜系　·　' + config.menu.size + ' 道正式菜\n正篇与风味寻访可以任选。要找某道菜，可以从图鉴进入对应食单。'];
     card.text('Title', entry[0]);
     card.text('Body', entry[1]);
 }
@@ -989,7 +989,7 @@ function recoveryLayout(app: LabApp): void {
         (app.progress.backup ? '可以恢复上一份可用存档。点击恢复后，还需再确认一次。' : '可以新建档案继续游戏。点击新建后，还需再确认一次。') :
         app.savePending ? '保留当前窗口，点击重试后会再次保存这次实验。' :
         app.progress?.readError ? '请先重试读取当前设备的存档。' :
-        '准备好后点击重试，研究所会重新执行刚才的操作。';
+        '准备好后点击重试，游戏会重新执行刚才的操作。';
     const hint = caption(v, 'Message', 'RecoveryHint', note);
     place(hint, 25, coverHeight + 188, 293, 73);
     place(v.at('Retry'), 16, hasHome ? 635 : 695, 311, 48);

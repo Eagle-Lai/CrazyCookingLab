@@ -1,4 +1,4 @@
-# 疯狂料理研究所 · 八大菜系 Luban V1.1
+# 翻翻就开席 · 八大菜系 Luban V1.1
 
 [验收结果与两条联查](验收报告_V1.1.md) · [待接入及审稿事项](ISSUES.md) · [可编辑 Excel](Datas/) · [Luban 定义](Defines/tables.xml)
 

@@ -595,7 +595,7 @@ async function run() {
         await click(page, '‹');
         assert.equal((await state(page)).route, 'UI18');
         await click(page, '香气碰撞');
-        assert.match(await page.evaluate(() => cookingApp().screen.at('SafeArea/TastingGuide').getComponent(cc.Label).string), /研究所试作/);
+        assert.match(await page.evaluate(() => cookingApp().screen.at('SafeArea/TastingGuide').getComponent(cc.Label).string), /厨房试作/);
         await click(page, '地方风味');
         await click(page, '皮蛋瘦肉粥', 'dishDetails');
         assert.match(await page.evaluate(() => cookingApp().screen.at('Category').getComponent(cc.Label).string), /地方风味.*广东/);
