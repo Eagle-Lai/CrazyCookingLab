@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻翻就开席 · 回温测试（实拍 + 调色）</title>
+<style>
+*{box-sizing:border-box}
+:root{--zhu:#C64129;--ink:#2E2318;--ink2:#5C4A34;--serif:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;--sans:"Microsoft YaHei","PingFang SC",sans-serif}
+body{margin:0;background:radial-gradient(1200px 720px at 50% -10%,#2B2219 0%,#151110 60%,#0F0D0C 100%);font-family:var(--serif);color:#2E2318;-webkit-font-smoothing:antialiased}
+.doc{max-width:1220px;margin:0 auto;padding:44px 24px 90px}
+.sheet{background:linear-gradient(180deg,#FCF6E8,#F2E6CC);border:1px solid rgba(201,160,99,.45);box-shadow:0 24px 70px rgba(0,0,0,.55);padding:44px 46px 52px;margin-bottom:26px;position:relative}
+.sheet::before{content:"";position:absolute;inset:12px;border:1px solid rgba(28,27,25,.12);pointer-events:none}
+h1{font-size:36px;letter-spacing:.08em;margin:6px 0 4px}
+h2{font-size:24px;letter-spacing:.1em;margin:0 0 6px}
+h3{font-size:17px;letter-spacing:.06em;margin:0 0 6px}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.3em;color:var(--zhu)}
+p{font-size:14.5px;line-height:1.85;color:#4A3A2C;margin:7px 0}
+.lead{font-size:16px;color:#2E2318}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#8B7761}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:#8B7761;padding:7px 9px;border-bottom:1px solid rgba(28,27,25,.25)}
+td{padding:9px;border-bottom:1px solid rgba(28,27,25,.1);color:#4A3A2C;vertical-align:top;line-height:1.55}
+td b{color:#1C1B19}
+.tag{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.12em;padding:2px 7px;border:1px solid rgba(176,58,43,.45);color:#B03A2B}
+ul{margin:6px 0 0;padding-left:16px}
+li{font-size:13px;line-height:1.75;color:#4A3A2C;margin-bottom:2px}
+li b{color:#1C1B19}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.shot{border:1px solid rgba(28,27,25,.4);box-shadow:0 10px 26px rgba(50,30,14,.22);width:100%;display:block}
+.cap{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:#8B7761;margin-bottom:6px}
+.cap b{letter-spacing:.12em}
+.cap.r{color:#B8351F}
+.note{font-size:12.5px;line-height:1.7;color:#6B4A34}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.seal{display:inline-grid;place-items:center;background:var(--zhu);color:#FCF6E8;font-family:"Kaiti SC","KaiTi",serif;writing-mode:vertical-rl;letter-spacing:.16em;box-shadow:inset 0 0 0 1.5px rgba(255,246,230,.42)}
+.sw{height:26px;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<div class="sheet">
+  <div class="kicker">翻翻就开席 · 回温测试 · 2026-12-09</div>
+  <h1>不重画，只调色：让实拍自己热起来</h1>
+  <p class="lead" style="max-width:860px;margin-top:12px;">
+    这一页两侧<b>都是工程里跑出来的画面</b>：左侧是 <span class="mono">build/web-mobile-001</span> 的原始实拍，
+    右侧是同一张实拍经过一套可复现的暖调参数处理后的结果。<b>没有重绘任何版面、没有改动任何元素</b>——只动色温、饱和、高光与暗角。
+  </p>
+  <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+    <span class="tag">两图同源</span><span class="tag">仅调色</span><span class="tag">参数可复现</span><span class="tag">不改结构</span>
+  </div>
+</div>
+
+<div class="sheet">
+  <h2>一、调色参数（就是这几个数）</h2>
+  <div class="grid2" style="margin-top:12px;">
+    <div>
+      <table>
+        <tr><th style="width:120px;">通道</th><th style="width:110px;">原</th><th>暖调后</th></tr>
+        <tr><td>R 增益</td><td>1.000</td><td><b>1.070</b>（+7%）</td></tr>
+        <tr><td>G 增益</td><td>1.000</td><td><b>1.005</b>（持平）</td></tr>
+        <tr><td>B 增益</td><td>1.000</td><td><b>0.900</b>（−10%）</td></tr>
+        <tr><td>饱和度</td><td>1.00</td><td><b>1.12</b></td></tr>
+        <tr><td>对比度</td><td>1.00</td><td><b>1.04</b></td></tr>
+        <tr><td>暖高光</td><td>—</td><td>亮度 &gt;150 处 R+10%、G+5%（让油光更亮）</td></tr>
+        <tr><td>暖暗角</td><td>—</td><td>边缘混 16% <span class="mono">#FFCD96</span>，强度 0.10</td></tr>
+      </table>
+      <p class="note" style="margin-top:8px;">这套数不是"感觉"，是能写进引擎的三组参数：白平衡 / 色彩饱和 / 暗角。</p>
+    </div>
+    <div>
+      <h4 style="font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:#B03A2B;margin:0 0 6px;">换算成引擎里的四种做法</h4>
+      <ul>
+        <li><b>相机/后处理 Color Grading</b>：整屏加一个暖 LUT（最省事，一次生效所有界面）</li>
+        <li><b>Canvas 上叠一层暖色 multiply</b>：轻量，但会压暗高光，用在 2D 小游戏最常见</li>
+        <li><b>纸张/面板 Sprite 的 color tint</b>：只暖底材不暖菜（可保住菜色饱和度）</li>
+        <li><b>UI 阴影与暗角贴图</b>：把冷灰阴影换成暖棕，这一条单独做就有明显效果</li>
+      </ul>
+      <p class="note" style="margin-top:10px;">我会优先建议 <b>1 + 3 组合</b>：全局暖 LUT 定基调，底材 tint 单独控，避免把菜一起焖黄。</p>
+    </div>
+  </div>
+</div>
+
+<div class="sheet">
+  <h2>二、三屏实拍对照：左原图，右暖调</h2>
+  <p class="mono">同一次构建（21:12:55 · 56s）· 375×812 / DPR2 · 两图仅差上面那 7 个参数</p>
+
+  <h3 style="margin-top:18px;">首页</h3>
+  <div class="pair">
+    <div><div class="cap"><span><b>实拍原图</b></span><span>朱红 #C64129 / 纸 #FFF0D9</span></div>
+      <img class="shot" src="assets/UI02_home.png" alt="首页实拍原图"></div>
+    <div><div class="cap r"><span><b>实拍 + 暖调</b></span><span>R+7% G+0.5% B−10%</span></div>
+      <img class="shot" src="assets/UI02_home_warm.png" alt="首页暖调"></div>
+  </div>
+  <p class="note">东坡肉的皮色由偏暗红转为透亮的枣红，葱丝与青菜的黄绿被拉起；页眉红更偏橙、更像刚上桌的辣油。文字与结构完全未动。</p>
+
+  <h3 style="margin-top:26px;">局内 · 备菜案台（第 2 关）</h3>
+  <div class="pair">
+    <div><div class="cap"><span><b>实拍原图</b></span><span>木案 #502B1A / 青瓷槽</span></div>
+      <img class="shot" src="assets/UI07_game.png" alt="局内实拍原图"></div>
+    <div><div class="cap r"><span><b>实拍 + 暖调</b></span><span>饱和 +12% / 暖高光</span></div>
+      <img class="shot" src="assets/UI07_game_warm.png" alt="局内暖调"></div>
+  </div>
+  <p class="note">这一屏受益最大：皮蛋的青、牛肉的红、腊鸡的油光都回来了，木案从"深棕板"变成"有火的灶台"。</p>
+
+  <h3 style="margin-top:26px;">料理图鉴</h3>
+  <div class="pair">
+    <div><div class="cap"><span><b>实拍原图</b></span><span>0 / 160 · 寻艺 0 / 24</span></div>
+      <img class="shot" src="assets/UI18_book.png" alt="图鉴实拍原图"></div>
+    <div><div class="cap r"><span><b>实拍 + 暖调</b></span><span>暖暗角 0.10</span></div>
+      <img class="shot" src="assets/UI18_book_warm.png" alt="图鉴暖调"></div>
+  </div>
+  <p class="note">图鉴的收益是"整页统一"：四张卡的底色不再有冷灰感，笋干、剁椒、腊味的暖味一致。注意卡片内文字对比度未下降。</p>
+</div>
+
+<div class="sheet">
+  <h2>三、调色能解决什么，不能解决什么</h2>
+  <div class="grid2" style="margin-top:10px;">
+    <div>
+      <h4 style="font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:#B8351F;margin:0 0 6px;">能解决（不用改结构）</h4>
+      <ul>
+        <li><b>"冷"的观感</b>：整屏色温、纸面发白、木案发灰、菜色发闷</li>
+        <li><b>一屏之内的一致性</b>：页眉红、按钮红、印章红统一偏橙，不再有"印刷红"</li>
+        <li><b>食欲的第一眼</b>：高光提亮后，油光与汤汁会先跳出来</li>
+        <li><b>成本极低</b>：一个 LUT + 一组 tint，不碰任何预制体布局</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:#8B7761;margin:0 0 6px;">不能解决（属结构/材质，需另议）</h4>
+      <ul>
+        <li><b>牌面标签条压住菜</b>：这是"牌"的材质问题，调色救不了被挡住的那 1/3</li>
+        <li><b>收集槽的青瓷</b>：青在暖屏里有它的用处（瓷器对比），要不要换成琥珀是取舍，不是调色</li>
+        <li><b>朱红块过多</b>（图鉴一屏 8 处）：调色只会让红更多更艳，不会减少</li>
+        <li><b>标题字体</b>：粗黑 vs 宋体，与色温无关</li>
+      </ul>
+      <p class="note" style="margin-top:10px;">所以顺序应该是：<b>先调色止血 → 再动材质（牌面/槽）→ 最后才谈字体与红色配比。</b></p>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" style="padding-bottom:40px;">
+  <div style="display:flex;align-items:center;gap:20px;">
+    <div class="seal" style="width:64px;height:76px;font-size:14px;">回温</div>
+    <div style="flex:1;">
+      <p style="margin:0;font-size:15px;">
+        这一版的可信度在于：<b>两侧都是工程自己跑出来的画面</b>，差异只有那 7 个调色参数，你可以拿任意一屏去核对。
+      </p>
+      <p style="margin:8px 0 0;font-size:13px;color:#6B4A34;">
+        那么下一步，你想先看哪个：<b>（A）把这套暖调真的接进引擎，跑一遍所有界面看整体效果</b>；
+        还是 <b>（B）先在实拍图上做"牌面标签条 / 收集槽"的材质替换测试</b>（仍然基于实拍，不重画版面）？
+      </p>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
