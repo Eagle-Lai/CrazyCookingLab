@@ -1,4 +1,4 @@
-疯狂料理研究所 UI设计图 V1.0
+翻翻就开席 UI设计图 V1.0
 30张750×1624px PNG，文件名和策划案逐页UI编号一致。
 写实美食、暖色背景、深青绿主要操作、紫色黑暗料理。
 截图为独立状态示例，实际数据绑定、行为及条件见配套策划案。右上胶囊仅为原生安全区示意。
@@ -32,7 +32,7 @@ UI24  恢复与加载中断  ResumeSessionView
 UI25  黑暗料理挑战关卡  DarkChallengeView
 UI26  道具目标选择  ToolTargetOverlay
 UI27  普通料理合成反馈  CraftToastPresenter
-UI28  关于研究所  AboutView
+UI28  关于游戏  AboutView
 UI29  资源加载失败  LoadErrorView
 UI30  食材与状态详情  IngredientDetailSheet
 
