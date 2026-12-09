@@ -30,6 +30,14 @@ const total = size(root);
 const main = total - [...subpackages.values()].reduce((sum, bytes) => sum + bytes, 0);
 console.log(JSON.stringify({ total, main, subpackages: Object.fromEntries(subpackages) }, null, 2));
 assert.ok(main <= 4_000_000, '主包超过 4 MB');
+// WeChat on HarmonyOS can expose a non-extensible console without assert().
+// The unused DragonBones runtime installs a fallback while importing cc.
+const engineDir = path.join(root, 'cocos-js');
+for (const file of fs.readdirSync(engineDir).filter(name => name.endsWith('.js'))) {
+    const engine = fs.readFileSync(path.join(engineDir, file), 'utf8');
+    assert.doesNotMatch(engine, /console\.assert\s*\|\|\s*\(\s*console\.assert\s*=/,
+        file + ' 在引擎导入阶段修改宿主 console.assert，会阻断鸿蒙真机启动');
+}
 assert.ok(total <= 30_000_000, '完整包超过 30 MB');
 if (process.argv.includes('--record')) {
     const baseline = path.join(__dirname, '../temp/wechat-package-sizes.json');
