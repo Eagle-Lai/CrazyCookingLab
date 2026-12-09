@@ -17,6 +17,15 @@ for (const entry of config.subpackages ?? config.subPackages ?? []) {
 for (const bundle of ['resources', 'food-art', 'dish-art'])
     assert.ok(subpackages.has(bundle), '缺少本地分包 ' + bundle);
 assert.equal(config.deviceOrientation, 'portrait');
+const { splashScreen } = JSON.parse(fs.readFileSync(path.join(root, 'src/settings.json'), 'utf8'));
+assert.equal(splashScreen.logo.type, 'none', '微信启动画面启用了标识');
+assert.equal(splashScreen.watermarkLocation, 'none', '微信启动画面启用了引擎水印');
+const firstScreen = fs.readFileSync(path.join(root, 'first-screen.js'), 'utf8');
+assert.doesNotMatch(firstScreen, /(?:logo|slogan)\.png/i, '微信加载页仍引用默认引擎标识');
+const coverName = firstScreen.match(/\bcoverPath\s*=\s*['"]([^'"]+)['"]/)?.[1];
+assert.ok(coverName, '微信首屏未使用游戏加载模板');
+assert.ok(fs.readFileSync(path.join(root, coverName)).equals(
+    fs.readFileSync(path.join(__dirname, '../build-templates/wechatgame/wechat-loading.jpg'))), '微信首屏未打入游戏加载页封面');
 const total = size(root);
 const main = total - [...subpackages.values()].reduce((sum, bytes) => sum + bytes, 0);
 console.log(JSON.stringify({ total, main, subpackages: Object.fromEntries(subpackages) }, null, 2));
