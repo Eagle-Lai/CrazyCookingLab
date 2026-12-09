@@ -6,6 +6,7 @@ import { Config, Level, ModeId, Objective, Recipe, TABLES, TableName } from '../
 import { Game, GameEvent, LevelMode, Snapshot } from '../domain/Game';
 import { CommitResult, Progress } from '../domain/Progress';
 import { Kit, View } from './Kit';
+import { fitViewport, ScreenLayout } from './ScreenLayout';
 import { KitchenMotion } from './KitchenMotion';
 import { MenuTransition } from './MenuTransition';
 import { platform } from './Platform';
@@ -228,13 +229,13 @@ export class LabApp extends Component {
 
     private resize(): void {
         this.transition.finish();
-        this.refit();
-    }
-
-    private refit(): void {
-        const { top, bottom } = platform.insets();
-        if (['UI01', 'UI02', 'UI18'].includes(this.screen?.root.name)) fitFrontPage(this, top, bottom);
-        else this.kit.fit(top, bottom);
+        if (this.screen && ['UI01', 'UI02', 'UI18'].includes(this.screen.root.name)) {
+            fitViewport(this.uiRoot);
+            const { top, bottom } = platform.insets();
+            fitFrontPage(this, top, bottom);
+            return;
+        }
+        this.render();
     }
 
     render(): void {
@@ -247,10 +248,20 @@ export class LabApp extends Component {
         this.kit.reset();
         this.screen = this.kit.mount(this.page.id);
         if (this.page.id === 'UI02' || this.page.id === 'UI18') bindNavigation(this);
-        this.refit();
+        const height = fitViewport(this.uiRoot);
+        const insets = platform.insets();
+        const front = ['UI01', 'UI02', 'UI18'].includes(this.page.id);
+        const layout = new ScreenLayout(height, insets.top, insets.bottom, this.page.id);
+        if (front) fitFrontPage(this, insets.top, insets.bottom);
+        else layout.prepare(this.screen.root);
         if (this.page.id === 'UI07') renderGame(this);
         else renderPage(this);
-        for (const overlay of overlays) renderSheet(this, overlay);
+        if (!front) layout.place(this.screen.root);
+        for (const overlay of overlays) {
+            renderSheet(this, overlay);
+            const layer = this.kit.root.children[this.kit.root.children.length - 1];
+            new ScreenLayout(height, insets.top, insets.bottom, overlay.id).place(layer);
+        }
         if (this.progress?.profile.settings.highContrast) this.kit.contrast();
         const top = this.kit.root.children[this.kit.root.children.length - 1];
         const onSheet = sheet && top?.name === sheet.id;
@@ -574,7 +585,7 @@ export class LabApp extends Component {
             this.craftFeedback = null;
             // The notification node removes itself without rebuilding a scroll or input field.
             this.kit.root.getChildByName('Feedback')?.destroy();
-            this.kit.root.getChildByName('UI27')?.destroy();
+            this.screen.root.getChildByName('UI27')?.destroy();
         }, duration);
     }
 

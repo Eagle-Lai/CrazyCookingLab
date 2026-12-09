@@ -7,7 +7,7 @@ export function drawFeedback(app: LabApp): void {
         recipe = event && app.config.recipes.get(event.recipeId);
     const message = recipe ? recipe.name + ' · +' + event.amount + ' 分 · 腾出 ' + event.released + ' 格' : app.feedback;
     const hint = app.page.id === 'UI07' ? app.screen.at('BoardHint') : null;
-    const view = app.kit.mount('UI27', app.kit.root, hint ? hint.position.x : 16,
+    const view = app.kit.mount('UI27', app.screen.root, hint ? hint.position.x : 16,
         hint ? -hint.position.y : 680);
     if (hint) {
         const bounds = hint.getComponent(UITransform);

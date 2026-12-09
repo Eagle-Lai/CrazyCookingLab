@@ -187,13 +187,6 @@ export class Kit {
         this.root = root;
         initial.forEach((p) => this.prefabs.set(p.name, p));
     }
-    fit(top: number, bottom: number): void {
-        const extraTop = Math.max(0, top - 29);
-        const extraBottom = Math.max(0, bottom - 18);
-        const scale = Math.min(2, ((812 - extraTop - extraBottom) / 812) * 2);
-        this.root.setScale(scale, scale, 1);
-        this.root.setPosition((-375 * scale) / 2, 812 - extraTop * 2, 0);
-    }
     async load(): Promise<void> {
         const all = await new Promise<Prefab[]>((resolve, reject) =>
             resources.loadDir('prefabs', Prefab, (error, list) => (error ? reject(error) : resolve(list))),

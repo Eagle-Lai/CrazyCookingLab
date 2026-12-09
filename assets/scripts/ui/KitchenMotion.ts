@@ -343,7 +343,7 @@ export class KitchenMotion {
 
     private compose(app: LabApp, root: Node, id: PageId | SheetId): void {
         const at = (path: string) => root.getChildByPath(path);
-        const toast = app.kit.root.getChildByName('UI27');
+        const toast = app.screen.root.getChildByName('UI27');
         if (toast) this.rim(toast);
         const header = at('MenuHeader') ?? at('ServingHeader') ?? at('Sheet/KitchenHeader');
         if (header) {

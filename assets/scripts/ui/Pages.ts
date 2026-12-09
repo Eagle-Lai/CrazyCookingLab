@@ -1,9 +1,9 @@
-import { Color, instantiate, Label, Mask, Node, screen, ScrollView, Slider, Sprite, UITransform, Vec2, view, Widget } from 'cc';
+import { Color, instantiate, Label, Mask, Node, ScrollView, Slider, Sprite, UITransform, Vec2, Widget } from 'cc';
 import { darkGroups, TABLES, type Level, type Recipe } from '../domain/Config';
 import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
 import { palette, View } from './Kit';
-
+import { renderGame } from './GameView';
 import { renderCourse } from './GuidedStove';
 import { collectionNames, ingredients, trialCaptions } from './Cookbook';
 import { cultureSources } from './CultureSources';
@@ -19,18 +19,9 @@ export function bindNavigation(app: LabApp): void {
 }
 export function fitFrontPage(app: LabApp, top: number, bottom: number): void {
     const v = app.screen, root = v.root.getComponent(UITransform);
-    const { width, height } = screen.windowSize;
-    if (!width || !height) return;
-    // Use the phone width in portrait and keep a centered portrait canvas on desktop.
-    const worldWidth = width / view.getScaleX(), worldHeight = height / view.getScaleY();
     const embedded = v.root.parent !== app.kit.root;
-    const scale = width < height ? worldWidth / root.width : worldHeight / 812;
-    const pageHeight = embedded ? 812 : worldHeight / scale;
+    const pageHeight = embedded ? 812 : app.uiRoot.getComponent(UITransform).height;
     if (embedded) { top = 29; bottom = 18; }
-    else {
-        app.uiRoot.setScale(scale, scale, 1);
-        app.uiRoot.setPosition(-root.width * scale / 2, worldHeight / 2, 0);
-    }
     root.setContentSize(root.width, pageHeight);
     v.at('Backdrop').getComponent(UITransform).setContentSize(root.contentSize);
     const shade = v.at('Backdrop/HeaderShade');
@@ -996,12 +987,21 @@ function recoveryLayout(app: LabApp): void {
     place(v.at('Home'), 16, 695, 311, 46);
 }
 
+function renderPracticePage(demo: LabApp): void {
+    if (demo.page.id === 'UI02' || demo.page.id === 'UI18') {
+        bindNavigation(demo);
+        fitFrontPage(demo, 29, 18);
+    }
+    if (demo.page.id === 'UI07') renderGame(demo);
+    else renderPage(demo);
+}
+
 function help(app: LabApp): void {
     if (app.page.key === 'order' && app.session?.level) {
         tutorialEntry(app, app.screen.root);
         return tableOrder(app);
     }
-    renderCourse(app);
+    renderCourse(app, renderPracticePage);
 }
 export function renderPage(app: LabApp): void {
     const v = app.screen,

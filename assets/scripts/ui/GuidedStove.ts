@@ -1,8 +1,6 @@
 import { BlockInputEvents, Color, EditBox, Graphics, Label, Node, ScrollView, UITransform, Vec2, Vec3, Widget } from 'cc';
 import type { LabApp, Route } from './LabApp';
 import { palette } from './Kit';
-import { bindNavigation, fitFrontPage, renderPage } from './Pages';
-import { renderGame } from './GameView';
 import { renderSheet } from './Sheets';
 import { bindPrepGesture } from './PrepGesture';
 import { showGesture } from './TutorialGesture';
@@ -114,7 +112,7 @@ function bringIntoView(target: Node): void {
     }
 }
 
-function renderExample(app: LabApp, run: PracticeCourse, frame: Node): Node[] {
+function renderExample(app: LabApp, run: PracticeCourse, frame: Node, renderPracticePage: (demo: LabApp) => void): Node[] {
     // Production page renderers read the practice model. Only the coach receives player input.
     const route = run.route(), overlay = run.overlay();
     const demo: LabApp = Object.assign(Object.create(Object.getPrototypeOf(app)), {
@@ -125,12 +123,7 @@ function renderExample(app: LabApp, run: PracticeCourse, frame: Node): Node[] {
         candidate: run.offer?.id, toolTarget: run.target, toolRevision: run.game.data.revision,
         feedback: '', animateItem: '', hintActive: false,
     });
-    if (route.id === 'UI02' || route.id === 'UI18') {
-        bindNavigation(demo);
-        fitFrontPage(demo, 29, 18);
-    }
-    if (route.id === 'UI07') renderGame(demo);
-    else renderPage(demo);
+    renderPracticePage(demo);
     if (overlay) renderSheet(demo, overlay, frame);
     for (const widget of frame.getComponentsInChildren(Widget)) widget.updateAlignment();
     const root = frame.children[frame.children.length - 1];
@@ -154,7 +147,7 @@ function bounds(root: Node, target: Node) {
         top: Math.min(...points.map(p => -p.y)), bottom: Math.max(...points.map(p => -p.y)) };
 }
 
-export function renderCourse(app: LabApp): void {
+export function renderCourse(app: LabApp, renderPracticePage: (demo: LabApp) => void): void {
     const route = app.page, v = app.screen;
     const visit = visits.get(route) ?? { current: new PracticeCourse(app, 'core') };
     visits.set(route, visit);
@@ -164,7 +157,7 @@ export function renderCourse(app: LabApp): void {
     courseControls(app, visit);
     const frame = part(v.root, 'Practice', 34, 74, 375, 812);
     frame.setScale(.82, .82, 1);
-    const nodes = renderExample(app, run, frame);
+    const nodes = renderExample(app, run, frame, renderPracticePage);
     const rects = nodes.map(n => bounds(v.root, n));
     const x = Math.max(1, Math.min(...rects.map(b => b.left)) - 3), y = Math.max(72, Math.min(...rects.map(b => b.top)) - 3);
     const right = Math.min(374, Math.max(...rects.map(b => b.right)) + 3), bottom = Math.min(736, Math.max(...rects.map(b => b.bottom)) + 3);
