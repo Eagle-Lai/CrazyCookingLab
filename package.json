@@ -3,6 +3,7 @@
   "uuid": "fd4543f2-f201-4eaf-806f-838d3435f4ae",
   "devDependencies": {
     "playwright": "1.62.1",
+    "playwright-core": "^1.65.2",
     "sharp": "0.34.5"
   },
   "creator": {
