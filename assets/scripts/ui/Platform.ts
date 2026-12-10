@@ -1,6 +1,11 @@
 import { game, Game as EngineGame, settings, sys, view } from 'cc';
 
 type MiniGame = {
+    env?: { USER_DATA_PATH: string };
+    getFileSystemManager?: () => { copyFileSync: (source: string, destination: string) => void };
+    showShareMenu?: (options: { menus?: string[]; fail?: () => void }) => void;
+    onShareAppMessage?: (listener: typeof shareCard) => void;
+    onShareTimeline?: (listener: typeof shareCard) => void;
     getAccountInfoSync?: () => { miniProgram?: { envVersion?: string; version?: string } };
     getWindowInfo?: () => { screenWidth: number; screenHeight: number; safeArea?: { top: number; bottom: number } };
     getMenuButtonBoundingClientRect?: () => { bottom: number };
@@ -16,8 +21,39 @@ type MiniGame = {
     offKeyboardConfirm?: (callback: (data: { value: string }) => void) => void;
 };
 const wx = (globalThis as unknown as { wx?: MiniGame }).wx;
+let shareMenuInitialized = false;
+let localShareCover: string;
+
+function shareCard(): { title: string; imageUrl: string } {
+    const cover = 'share-table.jpg';
+    // The native share preview can read a wx user file even when it cannot resolve a package URL.
+    if (!localShareCover && wx?.env?.USER_DATA_PATH && wx.getFileSystemManager) {
+        const destination = wx.env.USER_DATA_PATH + '/' + cover;
+        try {
+            wx.getFileSystemManager().copyFileSync(cover, destination);
+            localShareCover = destination;
+        } catch { /* Use the package path if the host has no writable storage. */ }
+    }
+    return { title: '翻翻就开席｜来翻食材牌，一起做桌好菜！', imageUrl: localShareCover || cover };
+}
 
 export const platform = {
+    initSharing(): void {
+        if (!wx || shareMenuInitialized) return;
+        // These are game-wide handlers. They do not depend on a scene or a player profile.
+        shareMenuInitialized = true;
+        try {
+            wx.onShareAppMessage?.(shareCard);
+            const menus = ['shareAppMessage'];
+            if (wx.onShareTimeline) {
+                wx.onShareTimeline(shareCard);
+                menus.push('shareTimeline');
+            }
+            wx.showShareMenu?.({ menus, fail: () => wx.showShareMenu?.({}) });
+        } catch (error) {
+            console.warn('微信分享菜单初始化失败', error);
+        }
+    },
     get tutorialBuildId(): string {
         const build = settings.querySettings<string>('cookingLab', 'buildId') || 'editor-preview';
         if (!wx) return JSON.stringify([sys.platform, build]);

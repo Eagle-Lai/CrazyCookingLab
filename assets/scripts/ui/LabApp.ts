@@ -114,6 +114,7 @@ export class LabApp extends Component {
         this.kit = new Kit(this.uiRoot, [this.loadingScreen, this.errorScreen]);
         view.on('canvas-resize', this.resize, this);
         this.hideListener = platform.lifecycle(() => this.hide(), () => this.show());
+        platform.initSharing();
         input.on(Input.EventType.KEY_DOWN, this.onKey, this);
         this.music = this.node.addComponent(AudioSource);
         this.music.loop = true;
