@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻翻就开席 · V12 满案：把 78% 的桌面还给菜</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --lac0:#6B2A1A; --lac1:#4E1C12; --lac2:#462016;
+  --zhu:#B23A23; --zhuhi:#D9543C;
+  --gold:#F4CE8A; --gold2:#FFE9C2; --gold3:#FFF7E4;
+  --ink:#2B120B;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;
+  --sans:"Microsoft YaHei","PingFang SC",sans-serif;
+  /* 鎏金：暗→亮→暗的金属渐变，用于线与边 */
+  --gild-line:linear-gradient(90deg,rgba(196,140,78,0) 0%,rgba(226,174,108,.55) 12%,rgba(255,238,198,.95) 38%,rgba(255,250,236,1) 50%,rgba(255,238,198,.95) 62%,rgba(226,174,108,.55) 88%,rgba(196,140,78,0) 100%);
+}
+body{margin:0;
+  background:
+    radial-gradient(1500px 760px at 50% -220px,rgba(136,62,36,.95) 0%,rgba(70,28,18,.60) 46%,rgba(0,0,0,0) 74%),
+    radial-gradient(900px 520px at 50% 100%,rgba(168,82,44,.26),rgba(0,0,0,0) 70%),
+    #2E1810;
+  font-family:var(--serif);color:#FDF0D9;-webkit-font-smoothing:antialiased}
+.doc{max-width:1240px;margin:0 auto;padding:44px 24px 96px}
+/* 漆面：提亮一档 + 斜向鎏金反光 + 细腻打磨纹 */
+.sheet{
+  background:
+    linear-gradient(172deg,#6B2C1D 0%,#5A2418 48%,#4A1C12 100%);
+  background-image:
+    linear-gradient(172deg,rgba(107,44,29,.0) 0%,rgba(90,36,24,.0) 100%),
+    url(assets_gild/grain.png),
+    linear-gradient(172deg,#6B2C1D 0%,#5A2418 48%,#4A1C12 100%);
+  background-size:100% 100%,132px 132px,100% 100%;
+  background-blend-mode:normal,soft-light,normal;
+  border:1px solid rgba(238,192,132,.36);
+  box-shadow:
+    0 32px 80px rgba(0,0,0,.58),
+    0 0 0 1px rgba(255,236,198,.12),
+    inset 0 1px 0 rgba(255,247,224,.34),
+    inset 0 -1px 0 rgba(110,52,26,.60),
+    inset 0 0 90px rgba(255,178,104,.06),
+    inset 0 -90px 120px rgba(40,14,8,.30);
+  padding:44px 46px 52px;margin-bottom:28px;position:relative;overflow:hidden}
+.sheet::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,240,210,0) 0%,rgba(255,236,198,.06) 17%,rgba(255,250,236,.12) 27%,rgba(255,226,168,.05) 37%,rgba(255,240,210,0) 50%),
+    linear-gradient(64deg,rgba(255,246,224,0) 58%,rgba(255,246,224,.05) 68%,rgba(255,246,224,0) 78%),
+    radial-gradient(120% 70% at 50% -12%,rgba(255,198,132,.18),rgba(255,198,132,0) 62%);}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--gild-line);opacity:.75;pointer-events:none}
+h1{font-size:40px;letter-spacing:.1em;margin:6px 0 4px;
+  background:linear-gradient(176deg,#FFFDF6 0%,#FFF0CE 30%,#F2CC92 43%,#D9A263 50%,#F7D8A6 58%,#FFF7E2 74%,#FFFCF3 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 16px rgba(255,168,108,.30))}
+h2{font-size:26px;letter-spacing:.12em;margin:0 0 6px;
+  background:linear-gradient(180deg,#FFFCF0 0%,#FFECC6 40%,#E8BC82 72%,#FBE2B8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-size:19px;letter-spacing:.08em;margin:0 0 4px;color:#FFE2B0}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:#FFE6BC;font-weight:500;text-shadow:0 1px 6px rgba(255,178,110,.25)}
+p{font-size:14.5px;line-height:1.9;color:#EDD6B9;margin:7px 0}
+.lead{font-size:16.5px;color:#FDE6C8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#CDAA80}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:#DDB98D;padding:8px 9px;
+  border-bottom:1px solid rgba(238,192,132,.42);background:linear-gradient(180deg,rgba(255,226,178,.05),rgba(255,226,178,0))}
+td{padding:9px;border-bottom:1px solid rgba(238,192,132,.16);color:#EDD6B9;vertical-align:top;line-height:1.6}
+td b{color:#FFF6E2}
+ul{margin:6px 0 0;padding-left:16px}
+li{font-size:13px;line-height:1.8;color:#EDD6B9;margin-bottom:3px}
+li b{color:#FFF6E2}
+.tag{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;padding:2px 8px;
+  border:1px solid rgba(238,192,132,.55);color:#FBE2B4;
+  background:linear-gradient(180deg,rgba(255,232,190,.10),rgba(255,206,150,.02));
+  box-shadow:inset 0 1px 0 rgba(255,248,228,.18)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card-p{position:relative;padding:16px 18px;
+  background:
+    linear-gradient(158deg,rgba(255,232,190,.12) 0%,rgba(255,206,150,.045) 42%,rgba(255,190,126,.02) 100%),
+    linear-gradient(180deg,rgba(255,178,110,.06),rgba(120,48,22,.10));
+  border:1px solid rgba(238,192,132,.30);
+  box-shadow:inset 0 1px 0 rgba(255,248,226,.22),0 8px 20px rgba(0,0,0,.20)}
+.card-p::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--gild-line);opacity:.55;pointer-events:none}
+.seal{display:inline-grid;place-items:center;
+  background:linear-gradient(158deg,#D0503A 0%,#B03423 46%,#8E2517 100%);
+  color:#FFF6E2;font-family:"Kaiti SC","KaiTi",serif;
+  writing-mode:vertical-rl;letter-spacing:.16em;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,236,196,.70),
+    inset 0 1px 0 rgba(255,250,236,.55),
+    inset 0 -6px 12px rgba(90,20,10,.45),
+    0 6px 18px rgba(0,0,0,.45),
+    0 0 0 1px rgba(190,132,72,.35)}
+/* ==== 手机画布：整体提亮，顶部加一层暖光反射 ==== */
+.page{position:relative;width:375px;height:812px;transform:scale(.84);transform-origin:top left;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% -8%,#8A4229 0%,#5E2719 52%,#471C13 100%);color:#FDF0D9;
+  box-shadow:inset 0 1px 0 rgba(255,240,206,.28)}
+.page::after{content://;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;/n  background:/n    radial-gradient(62% 42% at 28% 4%,rgba(255,200,146,.10),rgba(255,200,146,0) 62%),
+    radial-gradient(70% 46% at 82% 102%,rgba(255,164,104,.08),rgba(255,164,104,0) 70%)}
+.vp{width:315px;height:682px;overflow:hidden;border:1px solid rgba(238,192,132,.46);
+  box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,232,186,.14),inset 0 1px 0 rgba(255,246,224,.28)}
+.shotbox{position:relative;width:315px;border:1px solid rgba(238,192,132,.26);overflow:hidden;background:#000;
+  box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.shotbox img{width:100%;display:block}
+.pair{display:grid;grid-template-columns:repeat(3,315px);gap:20px;justify-content:center}
+.cap{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;color:#CDAA80;margin:0 0 7px}
+.cap b{letter-spacing:.1em;color:#F6D5A0}
+/* ==== 质感层 ==== */
+.bokeh{position:absolute;inset:0;pointer-events:none;filter:blur(14px);opacity:.55;
+  background:
+   radial-gradient(38px 38px at 12% 18%,rgba(255,214,166,.55),rgba(255,214,166,0) 70%),
+   radial-gradient(26px 26px at 86% 12%,rgba(255,196,140,.45),rgba(255,196,140,0) 70%),
+   radial-gradient(44px 44px at 92% 46%,rgba(255,226,180,.35),rgba(255,226,180,0) 70%),
+   radial-gradient(20px 20px at 20% 62%,rgba(255,204,152,.30),rgba(255,204,152,0) 70%)}
+/* 盘子：金沿更亮一档，加一圈柔和反光 */
+.dish{position:absolute;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,244,214,.92),
+             0 0 0 6px rgba(168,58,38,.95),
+             0 0 0 7px rgba(255,224,168,.78),
+             0 0 0 8px rgba(255,236,196,.14),
+             0 26px 52px rgba(0,0,0,.55),
+             0 2px 12px rgba(255,186,118,.22),
+             0 0 22px rgba(255,196,130,.14),
+             inset 0 -22px 38px rgba(78,22,12,.60),
+             inset 0 10px 22px rgba(255,214,166,.14),
+             inset 0 1px 0 rgba(255,248,228,.45)}
+.dish::after{content://;position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;/n  background:radial-gradient(78% 26% at 50% 101%,rgba(255,206,142,.26),rgba(255,206,142,0) 72%),
+             radial-gradient(40% 20% at 84% 84%,rgba(255,224,172,.18),rgba(255,224,172,0) 72%)}
+.dish .food{position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:saturate(1.34) contrast(1.10) brightness(1.08)}
+.dish .rimlight{position:absolute;inset:0;background:
+  radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 58%,rgba(255,240,206,.22) 74%,rgba(255,240,206,.0) 88%),
+  radial-gradient(60% 40% at 50% 2%,rgba(255,244,214,.30),rgba(255,244,214,0) 70%)}
+.dish .gloss{position:absolute;inset:0;mix-blend-mode:screen;background:
+  radial-gradient(26% 14% at 34% 24%,rgba(255,250,235,.58),rgba(255,250,235,0) 70%),
+  radial-gradient(16% 9% at 52% 18%,rgba(255,245,225,.45),rgba(255,245,225,0) 70%),
+  radial-gradient(20% 10% at 70% 40%,rgba(255,246,230,.32),rgba(255,246,230,0) 70%)}
+.dish .juice{position:absolute;inset:0;mix-blend-mode:overlay;background:
+  linear-gradient(180deg,rgba(255,214,166,0) 55%,rgba(214,116,50,.30) 82%,rgba(152,60,24,.36) 100%)}
+.dish .shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(0,0,0,0) 55%,rgba(72,22,12,.42) 100%)}
+.steam2{position:absolute;pointer-events:none;filter:blur(3px);
+  background:
+   radial-gradient(26% 14% at 40% 40%,rgba(255,252,244,.55),rgba(255,252,244,0) 72%),
+   radial-gradient(20% 10% at 58% 24%,rgba(255,252,244,.42),rgba(255,252,244,0) 72%),
+   radial-gradient(16% 8% at 48% 10%,rgba(255,252,244,.32),rgba(255,252,244,0) 72%),
+   radial-gradient(30% 12% at 66% 56%,rgba(255,250,240,.22),rgba(255,250,240,0) 72%)}
+/* 朱漆牌 / 主按钮：漆面提亮 + 上沿鎏金 */
+.plaque{position:absolute;
+  background:
+    linear-gradient(180deg,rgba(255,226,178,.14) 0%,rgba(255,226,178,0) 26%),
+    linear-gradient(180deg,#B93B26 0%,#962A19 100%);
+  border:1px solid rgba(244,206,138,.58);
+  box-shadow:0 8px 20px rgba(0,0,0,.42),
+             inset 0 1px 0 rgba(255,236,196,.48),
+             inset 0 -8px 14px rgba(0,0,0,.28),
+             0 0 0 1px rgba(255,236,196,.10)}
+.plaque.gold{border-color:rgba(255,238,200,.88);
+  box-shadow:0 10px 24px rgba(0,0,0,.48),
+             0 0 22px rgba(255,196,132,.26),
+             inset 0 1px 0 rgba(255,244,212,.55),
+             inset 0 -9px 16px rgba(0,0,0,.26)}
+.hair{position:absolute;height:1px;background:linear-gradient(90deg,rgba(244,206,138,0),rgba(244,206,138,.55) 18%,rgba(255,246,222,.95) 50%,rgba(244,206,138,.55) 82%,rgba(244,206,138,0))}
+.chipDark{position:absolute;background:rgba(56,24,16,.52);border:1px solid rgba(238,192,132,.38);display:grid;place-items:center;color:#EDD6B9;font-size:11.5px;letter-spacing:.1em;
+  box-shadow:inset 0 1px 0 rgba(255,240,206,.14),0 4px 12px rgba(0,0,0,.22)}
+.vtext{writing-mode:vertical-rl;letter-spacing:.24em}
+/* 解剖用的四联 */
+.study{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.study figure{margin:0}
+.study .disc{position:relative;width:100%;padding-top:100%;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(244,206,138,.65),0 0 0 6px rgba(168,58,38,.35),0 14px 30px rgba(0,0,0,.45)}
+.study .disc .inner{position:absolute;inset:0}
+
+.doc{max-width:1280px;padding:36px 20px 80px}
+.sheet{padding:38px 40px 46px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.num{font-family:var(--sans);font-weight:700;font-size:40px;line-height:1;
+  background:linear-gradient(180deg,#FFFCF2 0%,#FFE3B2 46%,#E0AE6E 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.num small{font-size:15px;font-weight:500;letter-spacing:.04em;-webkit-text-fill-color:#C9A67C}
+.kv{width:100%;border-collapse:collapse;font-size:13px}
+.kv td,.kv th{vertical-align:middle}
+.kv .r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.kv tr:hover td{background:rgba(255,226,178,.04)}
+.bad{color:#FF9C7A}
+.good{color:#9FE0A8}
+.pill{display:inline-block;white-space:nowrap;font-family:var(--sans);font-size:10px;letter-spacing:.12em;
+  padding:3px 9px;border-radius:2px;background:rgba(255,232,190,.10);border:1px solid rgba(238,192,132,.45);color:#FBE2B4}
+.p0{background:rgba(196,60,34,.30);border-color:rgba(255,160,120,.55);color:#FFD9C4}
+figure{margin:0}
+figcaption{margin-top:9px;font-size:12px;color:#E3C9A8;line-height:1.7}
+.hl{color:#FFE7BE;font-weight:600}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ================= 封面 ================= -->
+<div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:34px;position:relative;z-index:2;">
+    <div style="flex:1">
+      <div class="kicker">翻翻就开席 · V12 · 满案</div>
+      <h1>不是颜色不够<br><span style="font-size:31px;letter-spacing:.15em;color:#F5CD95;">是空太多</span></h1>
+      <p class="lead" style="max-width:760px;margin-top:16px;">
+        V11 把菜的色、桌的底、盘的深、画面的对比都调对了，却把"雅致"调过了头：<b>78% 的画面是桌面、牌缝与留白，菜只占 13%</b>。
+        人对"馋"的判断发生在头 200 毫秒，靠的是"视野里有多少食物"，不是配色有多高级。
+        这一版不换风格，只改<b>分配</b>：牌放大 55%、边距从 64px 收到 15px、桌面退成虚焦深木、白瓷的死白压掉九成。
+        食物图区从 21.9% 变成 33.8%（真正落在菜上的从约 13% 到约 21%），画面峰值从 0.91 落回 0.77——正好落进实拍的 0.72–0.82。
+      </p>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+        <span class="tag">满案</span><span class="tag">虚焦深木</span><span class="tag">压死白</span><span class="tag">一屏一亮点</span><span class="tag">牌缝 6px</span>
+      </div>
+    </div>
+    <div style="text-align:center;padding-top:2px;">
+      <div class="seal" style="width:84px;height:84px;font-size:25px;">满案</div>
+      <div class="mono" style="margin-top:12px;writing-mode:vertical-rl;letter-spacing:.3em;">菜要占满</div>
+    </div>
+  </div>
+
+  <div class="grid4" style="margin-top:30px;">
+    <div class="card-p"><div class="num">22<small>% → 34%</small></div><p style="font-size:12.5px;margin:8px 0 0;">食材图区占屏比。<br><span class="mono">实拍 95%｜V11 21.9%｜V12 33.8%</span></p></div>
+    <div class="card-p"><div class="num">64<small>px → 15px</small></div><p style="font-size:12.5px;margin:8px 0 0;">左右边距合计。<br><span class="mono">占屏宽 17.1% → 4.0%</span></p></div>
+    <div class="card-p"><div class="num">0.91<small> → 0.77</small></div><p style="font-size:12.5px;margin:8px 0 0;">画面最亮处 P95。<br><span class="mono">V11 最亮是白瓷盘；实拍 0.72–0.84</span></p></div>
+    <div class="card-p"><div class="num">129<small>‰ → 52‰</small></div><p style="font-size:12.5px;margin:8px 0 0;">桌面空区高频（纹理密度）。<br><span class="mono">V11 桌面比菜还锐 2.2 倍</span></p></div>
+  </div>
+</div>
+
+<!-- ================= 壹 · 诊断 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">壹</div>
+    <div style="flex:1"><h2>把"感觉"量成数：空旷到底空在哪</h2><p class="mono">全部在 750×1624 同画幅、逐像素取样；实拍取 signatureC 四格的平均区间</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">八个数<br>一条结论</div>
+  </div>
+
+  <svg viewBox="0 0 980 528" style="width:100%;display:block;margin:4px 0 6px;">
+    <defs>
+      <clipPath id="cp11">
+        <rect x="32" y="160" width="90" height="74"/><rect x="140" y="156" width="90" height="74"/><rect x="249" y="162" width="90" height="74"/>
+        <rect x="36" y="273" width="90" height="74"/><rect x="143" y="269" width="90" height="74"/><rect x="246" y="275" width="90" height="74"/>
+        <rect x="143" y="384" width="90" height="74"/>
+        <rect x="34" y="496" width="90" height="74"/><rect x="141" y="499" width="90" height="74"/><rect x="248" y="497" width="90" height="74"/>
+      </clipPath>
+      <clipPath id="cp12">
+        <rect x="9" y="140" width="112" height="92"/><rect x="131" y="137" width="112" height="92"/><rect x="253" y="143" width="112" height="92"/>
+        <rect x="9" y="267" width="112" height="92"/><rect x="131" y="264" width="112" height="92"/><rect x="253" y="270" width="112" height="92"/>
+        <rect x="131" y="393" width="112" height="92"/>
+        <rect x="9" y="519" width="112" height="92"/><rect x="131" y="516" width="112" height="92"/><rect x="253" y="522" width="112" height="92"/>
+      </clipPath>
+    </defs>
+
+    <!-- 实拍 -->
+    <g transform="translate(14,14) scale(0.38)">
+      <image href="assets/实拍_剁椒鱼头.jpg" x="0" y="0" width="750" height="1000"/>
+    </g>
+    <rect x="14" y="14" width="285" height="380" fill="none" stroke="rgba(255,232,190,.45)" stroke-width="1"/>
+    <text x="156" y="424" font-size="13" fill="#FBE2B4" text-anchor="middle" font-family="Microsoft YaHei">实拍 · 剁椒鱼头</text>
+    <text x="156" y="470" font-size="30" fill="#9FE0A8" text-anchor="middle" font-weight="700" font-family="Microsoft YaHei">95%</text>
+    <text x="156" y="492" font-size="11" fill="#CDAA80" text-anchor="middle" font-family="Microsoft YaHei">食物 + 器皿占满画幅</text>
+
+    <!-- V11 -->
+    <g transform="translate(330,14) scale(0.4667)">
+      <image href="assets_cmp/game_v11.png" x="0" y="0" width="375" height="812" opacity="0.16"/>
+      <g clip-path="url(#cp11)"><image href="assets_cmp/game_v11.png" x="0" y="0" width="375" height="812"/></g>
+    </g>
+    <rect x="330" y="14" width="175" height="379" fill="none" stroke="rgba(255,232,190,.30)" stroke-width="1"/>
+    <text x="417" y="424" font-size="13" fill="#FBE2B4" text-anchor="middle" font-family="Microsoft YaHei">V11 · 垂涎回归</text>
+    <text x="417" y="470" font-size="30" fill="#FF9C7A" text-anchor="middle" font-weight="700" font-family="Microsoft YaHei">21.9%</text>
+    <text x="417" y="492" font-size="11" fill="#CDAA80" text-anchor="middle" font-family="Microsoft YaHei">只剩卡图区，其余 78% 是桌面</text>
+
+    <!-- V12 -->
+    <g transform="translate(545,14) scale(0.4667)">
+      <image href="assets_cmp/game_v12.png" x="0" y="0" width="375" height="812" opacity="0.16"/>
+      <g clip-path="url(#cp12)"><image href="assets_cmp/game_v12.png" x="0" y="0" width="375" height="812"/></g>
+    </g>
+    <rect x="545" y="14" width="175" height="379" fill="none" stroke="rgba(255,232,190,.30)" stroke-width="1"/>
+    <text x="632" y="424" font-size="13" fill="#FBE2B4" text-anchor="middle" font-family="Microsoft YaHei">V12 · 满案</text>
+    <text x="632" y="470" font-size="30" fill="#FFD08A" text-anchor="middle" font-weight="700" font-family="Microsoft YaHei">33.8%</text>
+    <text x="632" y="492" font-size="11" fill="#CDAA80" text-anchor="middle" font-family="Microsoft YaHei">卡图区 +55%，四周吃掉</text>
+
+    <!-- 柱 -->
+    <g transform="translate(740,20)">
+      <text x="0" y="0" font-size="10.5" fill="#C9A67C" font-family="Microsoft YaHei">占屏比</text>
+      <rect x="0" y="12" width="140" height="16" fill="rgba(255,232,190,.10)"/>
+      <rect x="0" y="12" width="133" height="16" fill="#7FBF8A"/><text x="146" y="24" font-size="11" fill="#CDAA80" font-family="Microsoft YaHei">实拍 95</text>
+      <rect x="0" y="40" width="140" height="16" fill="rgba(255,232,190,.10)"/>
+      <rect x="0" y="40" width="31" height="16" fill="#C4543A"/><text x="146" y="52" font-size="11" fill="#CDAA80" font-family="Microsoft YaHei">V11 22</text>
+      <rect x="0" y="68" width="140" height="16" fill="rgba(255,232,190,.10)"/>
+      <rect x="0" y="68" width="47" height="16" fill="#E8A85C"/><text x="146" y="80" font-size="11" fill="#CDAA80" font-family="Microsoft YaHei">V12 34</text>
+
+      <text x="0" y="120" font-size="10.5" fill="#C9A67C" font-family="Microsoft YaHei">最亮处 P95（越低越不过曝）</text>
+      <rect x="0" y="132" width="140" height="16" fill="rgba(255,232,190,.10)"/>
+      <rect x="0" y="132" width="117" height="16" fill="#C4543A"/><text x="146" y="144" font-size="11" fill="#CDAA80" font-family="Microsoft YaHei">V11 .91</text>
+      <rect x="0" y="156" width="140" height="16" fill="rgba(255,232,190,.10)"/>
+      <rect x="0" y="156" width="99" height="16" fill="#E8A85C"/><text x="146" y="168" font-size="11" fill="#CDAA80" font-family="Microsoft YaHei">V12 .77</text>
+
+      <text x="0" y="208" font-size="10.5" fill="#C9A67C" font-family="Microsoft YaHei">桌面纹理密度（‰）</text>
+      <rect x="0" y="220" width="140" height="16" fill="rgba(255,232,190,.10)"/>
+      <rect x="0" y="220" width="140" height="16" fill="#C4543A"/><text x="146" y="232" font-size="11" fill="#CDAA80" font-family="Microsoft YaHei">V11 129</text>
+      <rect x="0" y="244" width="140" height="16" fill="rgba(255,232,190,.10)"/>
+      <rect x="0" y="244" width="57" height="16" fill="#E8A85C"/><text x="146" y="256" font-size="11" fill="#CDAA80" font-family="Microsoft YaHei">V12 52</text>
+    </g>
+  </svg>
+  <p class="mono" style="margin:0 0 18px;">上排三格：同画幅。灰掉的部分是"不是食物"的面积——V11 只剩十个亮窗，实拍是整幅满的。</p>
+
+  <table class="kv">
+    <tr><th style="width:200px;">指标</th><th style="width:120px;">实拍</th><th style="width:120px;">V11</th><th style="width:120px;">V12</th><th>判读</th></tr>
+    <tr><td><b>食物图区占屏</b></td><td class="r">95%</td><td class="r bad">21.9%</td><td class="r good">33.8%</td><td>V11 的菜只有实拍的四分之一。这是"空旷"的第一来源，不是留白风格。</td></tr>
+    <tr><td><b>左右边距合计</b></td><td class="r">0</td><td class="r bad">64px（17.1%）</td><td class="r good">15px（4.0%）</td><td>两侧各 32px 的死区，等于把屏宽六分之一白送掉。</td></tr>
+    <tr><td><b>牌缝</b></td><td class="r">—</td><td class="r bad">14–15px</td><td class="r good">6px</td><td>缝比牌还厚，画面被切成十块互不相连的图。</td></tr>
+    <tr><td><b>食物区平均明度 V</b></td><td class="r">0.365–0.447</td><td class="r">0.450</td><td class="r good">0.524</td><td>V12 的菜比实拍还亮一档——因为白瓷盘也算进"食物区"，见下条。</td></tr>
+    <tr><td><b>画面最亮处 P95</b></td><td class="r">0.718–0.842</td><td class="r bad">0.909</td><td class="r good">0.771</td><td>V11 最亮的是白瓷盘沿；实拍里最亮的永远是油光和辣椒，盘永远暗一档。</td></tr>
+    <tr><td><b>全屏死白 &gt;0.85</b></td><td class="r">1.3–5.8%</td><td class="r bad">6.8%</td><td class="r good">1.2%</td><td>6.8% 的画面是"烧掉的白"，眼睛先落在这些白块上。</td></tr>
+    <tr><td><b>桌面空区高频</b></td><td class="r">—</td><td class="r bad">128.8‰</td><td class="r good">52.2‰</td><td>V11 用 18px 硬木纹，纹理密度是菜的 2.2 倍——"桌面成了主角"。</td></tr>
+    <tr><td><b>食物区高频</b></td><td class="r">61.9–70.4‰</td><td class="r">58.9‰</td><td class="r">57.3‰</td><td>菜是全屏最"平"的地方。位置搞反了：菜该最高。</td></tr>
+    <tr><td><b>首页主菜明度</b></td><td class="r">—</td><td class="r bad">0.282</td><td class="r good">0.355</td><td>V11 首页最暗的一块就是主菜（比四角 0.171 亮不了多少），主次颠倒。</td></tr>
+  </table>
+
+  <div class="grid3" style="margin-top:20px;">
+    <div class="card-p">
+      <h3>① 空旷的本质不是"留白"，是"食物像素不够"</h3>
+      <p style="font-size:13px;margin:0;">V11 里有 <b>78%</b> 的面积属于桌面、牌缝、托盘与留白。人对"好吃"的第一判断在 200ms 内完成，依据是<b>视野里食物的占比</b>，不是配色高不高级。留白在版式里是呼吸，在餐饮画面里是<b>饥饿的反面</b>。</p>
+    </div>
+    <div class="card-p">
+      <h3>② "雅致"来自峰值错位：最亮的是盘，不是肉</h3>
+      <p style="font-size:13px;margin:0;">V11 画面峰值 0.909、6.8% 的死白，全部落在白瓷盘上；肉的最高光只有 0.75 左右。眼睛先被盘吸走，再看菜——所以"好看，但不馋"。实拍的规律是：<b>油光最亮、盘沿永远暗一档</b>。</p>
+    </div>
+    <div class="card-p">
+      <h3>③ 桌面比菜"更有质感"：纹理密度反了</h3>
+      <p style="font-size:13px;margin:0;">V11 桌面实测高频 <b>128.8‰</b>，是菜（58.9‰）的两倍多。人眼把"细节最多"的区域当主体，于是桌面成了主角。实拍桌面是<b>浅景深</b>，只有一块柔和的暖暗——虚焦不是省钱，是构图。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 贰 · 五条机制 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">贰</div>
+    <div style="flex:1"><h2>为什么"雅致"一定会输给"实拍"：五条机制</h2><p class="mono">不是审美问题，是视觉优先级问题——五条都能单独验证</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">可测<br>可调</div>
+  </div>
+
+  <div class="grid5">
+    <div class="card-p">
+      <div class="pill">面积律</div>
+      <h3 style="margin-top:10px;">占得满，才是一桌菜</h3>
+      <p style="font-size:12.5px;margin:0;">食物占屏 &lt;25% 时，大脑默认"这是一张图鉴"；&gt;30% 才开始有"正在吃"的临场感。V11 21.9%，V12 33.8%。</p>
+    </div>
+    <div class="card-p">
+      <div class="pill">峰值律</div>
+      <h3 style="margin-top:10px;">一屏只留一个最亮</h3>
+      <p style="font-size:12.5px;margin:0;">最亮点落在哪，注意力就在哪。必须是<b>油光</b>（0.78 左右），不能是瓷盘（0.95+）。V11 把峰值给了盘。</p>
+    </div>
+    <div class="card-p">
+      <div class="pill">虚焦律</div>
+      <h3 style="margin-top:10px;">主体之外都要虚</h3>
+      <p style="font-size:12.5px;margin:0;">细节密度是注意力的第二把钩子。桌面高频必须低于菜的 1/2。V11 是菜的 2.2 倍——方向完全反了。</p>
+    </div>
+    <div class="card-p">
+      <div class="pill">温差律</div>
+      <h3 style="margin-top:10px;">桌要暖，别和菜同色</h3>
+      <p style="font-size:12.5px;margin:0;">V11 桌面 S 0.53、菜 S 0.63，明度只差 0.27——菜"融"进桌子里。V12 桌面压到 V 0.19、菜 0.52，差 0.33 才分得开。</p>
+    </div>
+    <div class="card-p">
+      <div class="pill">密度律</div>
+      <h3 style="margin-top:10px;">紧，不等于挤</h3>
+      <p style="font-size:12.5px;margin:0;">牌缝 6px、边距 4%，读起来是"满桌"；14px 缝、17% 边距，读起来是"展柜"。密度靠<b>间距</b>，不靠元素数量。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 叁 · 优先级 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">叁</div>
+    <div style="flex:1"><h2>要动就先动这四条（P0）</h2><p class="mono">按"不改它、后面全白调"的顺序排：面积 → 裁切 → 峰值 → 虚焦</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">P0 四条<br>P1 四条</div>
+  </div>
+
+  <table class="kv">
+    <tr><th style="width:82px;">优先级</th><th style="width:230px;">动作</th><th style="width:210px;">参数</th><th>为什么它是优先项</th></tr>
+    <tr><td><span class="pill p0">P0-1</span></td><td><b>牌面放大 · 边距吃掉</b></td><td class="mono">94×103 → 116×120<br>边距 32 → 7/8<br>牌缝 15 → 6</td><td>单条贡献最大：图区面积 +55%（21.9% → 33.8%）。不改这条，后面所有调色都只是"在一张小图上更用力"。</td></tr>
+    <tr><td><span class="pill p0">P0-2</span></td><td><b>菜图裁进盘内</b></td><td class="mono">雪碧图取格 S 0.94 → 1.28<br>上移 4%</td><td>素材每格四周有玻璃托盘与背景，占 35%。不裁，放大牌面也只是把"绿幕背景"放大。</td></tr>
+    <tr><td><span class="pill p0">P0-3</span></td><td><b>峰值压回 0.8</b></td><td class="mono">低饱和死白 −30%<br>高饱和油光 −8%<br>中间调 γ0.93</td><td>把"最亮"从瓷盘夺回给油光。这是"看起来馋"与"看起来干净"的分水岭。</td></tr>
+    <tr><td><span class="pill p0">P0-4</span></td><td><b>桌面虚焦</b></td><td class="mono">删 18px 硬木纹<br>改 5 层大块低频光影</td><td>桌面高频 129‰ → 52‰。眼睛不再把桌面当主体。</td></tr>
+    <tr><td><span class="pill">P1-5</span></td><td>卡槽换深漆托盘</td><td class="mono">#46301F → #150C09</td><td>菜靠"暗背"浮出来，而不是靠金框贴上去。</td></tr>
+    <tr><td><span class="pill">P1-6</span></td><td>盖在菜上的白雾</td><td class="mono">screen 层 34% → 10%</td><td>这层雾是"隔着塑料膜"的直接原因。</td></tr>
+    <tr><td><span class="pill">P1-7</span></td><td>收集槽瘦身</td><td class="mono">102 → 74px<br>白瓷碟 → 暗凹槽 30px</td><td>七个白盘是全屏第二亮（0.588），把纵向空间和亮度一起还给菜。</td></tr>
+    <tr><td><span class="pill">P1-8</span></td><td>金字去光晕</td><td class="mono">去 4–16px 外发光<br>只留 1px 投影</td><td>发光=雾。文字一糊，整屏跟着糊。</td></tr>
+    <tr><td><span class="pill">P2</span></td><td>首页聚光 / 图鉴压深</td><td class="mono">主菜 +26% 明度<br>四周压到 0.17</td><td>首页是"主菜比背景暗"（0.282 vs 0.406）的唯一一屏，必须单独修。</td></tr>
+  </table>
+</div>
+
+<!-- ================= 肆 · 重做 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">肆</div>
+    <div style="flex:1"><h2>重做后：同画幅，现网 / V11 / V12</h2><p class="mono">三图同画幅 750×1624、同一屏位。V11 与 V12 是同一份 DOM 渲染，逐像素对位——差异只来自"分配"与"影调"，风格一寸未改。</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">同骨架<br>同配色</div>
+  </div>
+
+  <!-- 局内 -->
+  <div style="margin-top:26px;">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI07</span><h3 style="flex:1;margin:0;">局内 · 牌面 116×120，边距 7/8，牌缝 6</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">顶栏 74→66、信息条 56→52、案台 460→512、收集槽 102→74、底栏 56→52：把省下的 52px 全部给案台。牌面 94×103 → 116×120（面积 +44%）、图区 +55%，取格 S 1.28 把玻璃托盘裁到画外。</p>
+    <div class="pair">
+      <div><div class="cap"><span><b>现网</b></span><span>实机版本</span></div><div class="shotbox"><img src="assets/UI07_game.png" alt="局内现网"></div></div>
+      <div><div class="cap"><span><b>V11</b></span><span>垂涎回归</span></div><div class="shotbox"><img src="assets_cmp/game_v11.png" alt="局内 V11"></div></div>
+      <div><div class="cap"><span><b>V12</b></span><span>满案</span></div><div class="shotbox"><img src="assets_cmp/game_v12.png" alt="局内 V12"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">01</span><div><b>牌面 94×103 → 116×120</b>：三列排满 375 宽，左右各留 7/8px；牌缝 15 → 6px。图区从 90×74 到 112×92。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">02</span><div><b>取格 0.94 → 1.28、上移 4%</b>：只留盘与菜，玻璃托盘、绿幕背景全部裁出画外——这是"食物占比"涨得最多的一刀。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">03</span><div><b>桌面退成虚焦深木</b>：删掉 18px 硬木纹，改 5 层大块低频光影 + 一盏落在第 3 行主菜上的灯；桌 V 0.19、菜 0.52，差值 0.33。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">04</span><div><b>卡槽 #150C09 + 白雾 10%</b>：深漆托盘给菜一块暗背；盖在图上的 screen 白雾从 34% 降到 10%——"塑料膜"没了。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">05</span><div><b>收集槽 102 → 74、瓷碟 37px → 凹槽 30px</b>：七个白盘原本是全屏第二亮，现在只是七个小凹位，亮度不再和菜抢。</div></div>
+    </div>
+  </div>
+
+  <!-- 首页 -->
+  <div style="margin-top:34px;padding-top:22px;border-top:1px solid rgba(243,203,146,.2);">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI02</span><h3 style="flex:1;margin:0;">首页 · 主菜 +26% 明度，四周压成暗场</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">V11 首页最暗的一块就是主菜（0.282），比四角还暗——"雅致"在这里变成了"没开灯"。V12 把菜提到 0.355、油光提到 P95 0.743，四周压到 0.170，形成真正的聚光。</p>
+    <div class="pair">
+      <div><div class="cap"><span><b>现网</b></span><span>实机版本</span></div><div class="shotbox"><img src="assets/UI02_home.png" alt="首页现网"></div></div>
+      <div><div class="cap"><span><b>V11</b></span><span>垂涎回归</span></div><div class="shotbox"><img src="assets_cmp/home_v11.png" alt="首页 V11"></div></div>
+      <div><div class="cap"><span><b>V12</b></span><span>满案</span></div><div class="shotbox"><img src="assets_cmp/home_v12.png" alt="首页 V12"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">01</span><div><b>菜图 brightness 1.10 → 1.30、contrast 1.30 → 1.12</b>：不加对比度，加"润"——肉的中间调抬起来，高光留在盘沿。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">02</span><div><b>四周聚光</b>：killbg 换成以主菜为圆心的暗角（46% 半径内透明，边缘到 0.58），盘才"浮"在暗场里。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">03</span><div><b>修掉 V7 遗留的坏伪元素</b>：<span class="mono">content://&#32;/&#32;/n</span> 让 <span class="mono">.dish::after</span> 与 <span class="mono">.page::after</span> 整条失效——首页少了两层光却没人发现，这次一并补回并压到 26%。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">04</span><div><b>热气 0.62</b>：只给主菜一层，小碟不加——一屏只允许一道菜"冒气"。</div></div>
+    </div>
+  </div>
+
+  <!-- 图鉴 -->
+  <div style="margin-top:34px;padding-top:22px;border-top:1px solid rgba(243,203,146,.2);">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI18</span><h3 style="flex:1;margin:0;">图鉴 · 底纹压深，九只金环盘才像一桌菜</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">V11 图鉴底纹 V 0.151 却 S 0.815——一块又暗又艳的红棕，把九只盘子的金环吃掉了一半。V12 把底压到 0.078，盘子反而跳出来。</p>
+    <div class="pair">
+      <div><div class="cap"><span><b>现网</b></span><span>实机版本</span></div><div class="shotbox"><img src="assets/UI18_book.png" alt="图鉴现网"></div></div>
+      <div><div class="cap"><span><b>V11</b></span><span>垂涎回归</span></div><div class="shotbox"><img src="assets_cmp/book_v11.png" alt="图鉴 V11"></div></div>
+      <div><div class="cap"><span><b>V12</b></span><span>满案</span></div><div class="shotbox"><img src="assets_cmp/book_v12.png" alt="图鉴 V12"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">01</span><div><b>底色下沉半档</b>：<span class="mono">#7B4426 → #4E2517 → #321A11</span>，暗角收到 0.40；盘沿金环的对比度立刻回来。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">02</span><div><b>九盘同光</b>：统一 saturate 1.62 / contrast 1.08 / brightness 1.30，盘与盘亮度差 ≤6%。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">03</span><div><b>未解锁不再发灰</b>：空盘保持暗（0.057），但外圈金环提亮——"还没上菜"，不是"坏掉了"。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">04</span><div><b>页签不去抢戏</b>：选中态靠亮度不靠面积，未选态压到 0.12 的暗玻璃。</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 伍 · 参数表 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">伍</div>
+    <div style="flex:1"><h2>可以直接抄进引擎的参数</h2><p class="mono">横向：坐标是 375×812 设计栅格；纵向：素材层与 CSS 层分开列，便于分别开关</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">能开关<br>能灰度</div>
+  </div>
+
+  <table class="kv">
+    <tr><th style="width:150px;">项</th><th style="width:130px;">V11</th><th style="width:150px;">V12</th><th>说明</th></tr>
+    <tr><td><b>顶栏高度</b></td><td class="mono r">74px（标题 top 12）</td><td class="mono r">66px（标题 top 7）</td><td>返回/暂停按钮 30 → 32，位置上抬 5px。</td></tr>
+    <tr><td><b>信息条</b></td><td class="mono r">top 86 / h 56 / 边距 16</td><td class="mono r">top 70 / h 52 / 边距 12</td><td>第二行仍是一行写完："所需 鳙鱼头×1 · 剁椒×1 · 姜片×1 · 不限步时"。</td></tr>
+    <tr><td><b>案台（board）</b></td><td class="mono r">top 152 / h 460</td><td class="mono r">top 130 / h 512</td><td>左栏撤掉后 left:0，满宽 375。</td></tr>
+    <tr><td><b>牌面</b></td><td class="mono r">94×103 / 图区 90×74</td><td class="mono r">116×120 / 图区 112×92</td><td>3 列、列距 122、行距 126、±3 错落；文字条 23 → 26，字号 11 → 12。</td></tr>
+    <tr><td><b>边距 / 牌缝</b></td><td class="mono r">32 / 32，缝 14–15</td><td class="mono r">7 / 8，缝 6</td><td>算式：3×116 + 2×6 + 7 + 8 = 375。</td></tr>
+    <tr><td><b>雪碧图取格 S</b></td><td class="mono r">0.94（留 3% 边）</td><td class="mono r">1.28（上移 4%）</td><td>盘 240×240 格 → 112×112 显示；玻璃托盘与背景裁出画外。</td></tr>
+    <tr><td><b>菜图滤镜</b></td><td class="mono r">sat 1.66 / con 1.22 / bri 1.24</td><td class="mono r">sat 1.66 / con 1.06 / bri 1.10</td><td>对比度降下来，峰值才压得住；饱和度不动，酱色不走。</td></tr>
+    <tr><td><b>素材影调（新增）</b></td><td class="mono r">—</td><td class="mono r">γ0.93 · 色度 ×1.12<br>死白 −30% / 油光 −8%</td><td>只压低饱和的高光，高饱和的酱汁油光保住——这是"湿"的关键。</td></tr>
+    <tr><td><b>卡槽底色</b></td><td class="mono r">#46301F</td><td class="mono r">#150C09</td><td>+ 内描边金 0.20、下沿暖反光 0.07。</td></tr>
+    <tr><td><b>盖菜白雾（screen）</b></td><td class="mono r">34%</td><td class="mono r">10%</td><td>overlay 层 30%。</td></tr>
+    <tr><td><b>案台底色 / 纹理</b></td><td class="mono r">#57332A + 18px 硬木纹</td><td class="mono r">#412D20→#271A13<br>5 层低频光影</td><td>不画一条细纹；一盏灯落在第 3 行主菜上。</td></tr>
+    <tr><td><b>收集槽</b></td><td class="mono r">h 102，碟 45×37</td><td class="mono r">h 74，凹槽 30×30</td><td>标签与计数各占一行，不再被碟子压住。</td></tr>
+    <tr><td><b>底栏按钮</b></td><td class="mono r">63×56，图标 18</td><td class="mono r">63×52，图标 17</td><td>左 12 / 右 12，与案台左右边距对齐。</td></tr>
+  </table>
+</div>
+
+<!-- ================= 陆 · 验收 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">陆</div>
+    <div style="flex:1"><h2>验收：四个数达标，一个天花板还没破</h2><p class="mono">全部为实测，非估算；取样点与脚本见 temp/gild12/accept.py</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">达标 4<br>待办 1</div>
+  </div>
+
+  <div class="grid4">
+    <div class="card-p"><div class="num good">+55<small>%</small></div><p style="font-size:12.5px;margin:8px 0 0;"><b>食物图区面积</b><br><span class="mono">21.9% → 33.8% 屏占比</span></p></div>
+    <div class="card-p"><div class="num good">−91<small>%</small></div><p style="font-size:12.5px;margin:8px 0 0;"><b>死白面积</b><br><span class="mono">6.8% → 1.2%（P95 0.909 → 0.771）</span></p></div>
+    <div class="card-p"><div class="num good">−59<small>%</small></div><p style="font-size:12.5px;margin:8px 0 0;"><b>桌面纹理密度</b><br><span class="mono">128.8‰ → 52.2‰（菜 57.3‰）</span></p></div>
+    <div class="card-p"><div class="num good">2.8<small>:1</small></div><p style="font-size:12.5px;margin:8px 0 0;"><b>菜 / 底 明度比</b><br><span class="mono">0.524 : 0.187（V11 为 2.5:1）</span></p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div class="card-p" style="border-color:rgba(255,160,120,.42);">
+      <h3 style="color:#FFC9A8;">还没解决的天花板：素材本身</h3>
+      <ul>
+        <li><b>菜是"绿幕产品图"，不是"上桌的菜"</b>：每格都带玻璃托盘与影棚背景，没有蒸汽、没有油花、没有咬开的断面。版面能做的只有"裁紧 + 压峰值"，剩下的靠换素材。</li>
+        <li><b>白瓷盘自带冷蓝花纹</b>（五花肉片那格）：在全暖场的画面里是一块冷色，压亮度压不掉色相。</li>
+        <li><b>「骨头汤」格实为宽面皮</b>，与标签语义不符；「紫苏」「米粉」是高亮低饱和食材，天然吃亏，建议单独一张"有汤汁"的素材。</li>
+      </ul>
+      <p class="mono" style="margin-top:8px;">建议：先换 3 张主菜素材（红烧大虾 / 剁椒鱼头 / 东坡肉）做 A/B，验证"素材换了之后版面还要不要再调"。</p>
+    </div>
+    <div class="card-p">
+      <h3>下一步</h3>
+      <ul>
+        <li><b>A｜素材重拍清单</b>：定 3 张主菜 + 6 张配菜的拍摄要求（45° 俯视、浅景深 f/2.8、暖光 3200K、带蒸汽与油光、盘沿入画）。</li>
+        <li><b>B｜动态补给</b>：给菜图加 2 层滚动噪波做"热气"，只给主菜；低配机可整体关闭。</li>
+        <li><b>C｜两屏补齐</b>：关卡选择（UI04）、设置（UI21）用同一条管线出三版对照。</li>
+        <li><b>D｜回灌文档</b>：V12 参数写回 V10/V11 文档，避免三个版本各说一套。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(243,203,146,.2);padding-top:22px;">
+    <div class="seal" style="width:66px;height:78px;font-size:14px;">满案</div>
+    <div style="flex:1;">
+      <p style="margin:0;font-size:15px;color:#FBE6C8;">V11 把每一处都调"对"了，却在总量上输给了一张照片：菜只占 13%，最亮的是盘，桌面比菜还锐。V12 没有加任何新装饰，只是把面积、峰值、虚实、密度四项重新分配——<b>馋不是调出来的，是"占"出来的</b>。</p>
+      <p style="margin:8px 0 0;font-size:13px;color:#C9A67C;">风格一寸未改：朱漆、鎏金、金砂、雾光全部保留；改的只是"谁大、谁亮、谁虚"。</p>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

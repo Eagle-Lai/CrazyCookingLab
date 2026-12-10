@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>V15 组件状态规范</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --zhu:#D93A1C; --zhu-hi:#E34C22; --zhu-lo:#B52B14; --zhu-deep:#8E2410;
+ --gold:#F7BC4A; --gold-deep:#EB9B21; --edge:rgba(214,172,116,.55);
+ --bg:#FBE7BE; --ivory:#FFF9E8; --apricot:#F3D9AC;
+ --ink:#4A1A0B; --ink2:#55220E; --ink3:#834425;
+}
+body{margin:0;background:#F3E3C6;color:var(--ink);
+ font-family:"Microsoft YaHei","PingFang SC",sans-serif;padding:40px}
+.sheet{max-width:1160px;margin:0 auto 26px;background:#FFF7E4;border:1px solid var(--edge);
+ border-radius:8px;padding:30px 34px;box-shadow:0 6px 20px rgba(120,70,30,.10)}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:.08em}
+h2{font-size:19px;margin:0 0 20px;letter-spacing:.06em;color:var(--zhu-lo);
+ border-bottom:1px solid var(--edge);padding-bottom:10px}
+.sub{font-size:12px;color:var(--ink3);margin:0 0 22px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.item{text-align:center;width:150px}
+.lab{font-size:11px;color:var(--ink3);margin-top:10px}
+/* 按钮：统一 6px 圆角、1px 金边、辣椒红渐变 */
+.btn{height:52px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+ font-size:15px;letter-spacing:.06em;color:#FFF3D6;border:1px solid var(--edge)}
+.btn-primary{background:linear-gradient(180deg,var(--zhu-hi),var(--zhu) 58%,var(--zhu-lo));
+ box-shadow:0 4px 10px rgba(150,50,26,.30),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -5px 9px rgba(120,32,16,.28)}
+.btn-hover{background:linear-gradient(180deg,#EC5730,var(--zhu-hi) 58%,var(--zhu));
+ box-shadow:0 6px 15px rgba(170,55,26,.42),0 0 0 2px rgba(247,188,74,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-active{background:linear-gradient(180deg,var(--zhu-lo),var(--zhu-deep));
+ box-shadow:inset 0 3px 8px rgba(80,20,8,.45);transform:translateY(1px)}
+.btn-disabled{background:linear-gradient(180deg,#E8D6B6,#DCC39E);color:#9B8464;
+ box-shadow:none;opacity:.85}
+.btn-loading{background:linear-gradient(180deg,var(--zhu-hi),var(--zhu) 58%,var(--zhu-lo));position:relative;color:#FFE7C4}
+.spin{width:18px;height:18px;border:2px solid rgba(255,243,214,.35);
+ border-top-color:#FFF3D6;border-radius:50%;animation:sp .8s linear infinite;margin-right:9px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* 次按钮 */
+.btn-mini{width:56px;height:52px;font-size:12px;color:#75341A;
+ background:linear-gradient(180deg,#FFFAEB,#F5E3C4);border:1px solid var(--edge);border-radius:6px;
+ box-shadow:0 3px 8px rgba(140,90,44,.16)}
+/* 胶囊标签 */
+.pill{height:26px;padding:0 14px;border-radius:13px;display:inline-flex;align-items:center;
+ font-size:11px;color:var(--zhu-lo);background:var(--ivory);border:1px solid var(--edge)}
+/* 卡片 */
+.card{width:109px;height:100px;border-radius:8px;background:var(--ivory);
+ border:1px solid var(--edge);box-shadow:0 4px 10px rgba(140,90,44,.18);overflow:hidden}
+.card .thumb{height:62px;background:linear-gradient(135deg,#E8B976,#C7441F)}
+.card .cap{font-size:12px;text-align:center;padding-top:8px;color:var(--ink)}
+/* 图标 */
+.icon{width:52px;height:52px;border-radius:8px;background:var(--ivory);
+ border:1px solid var(--edge);display:grid;place-items:center}
+.icon svg{stroke:var(--zhu);fill:none;stroke-width:1.8}
+/* 色板 */
+.sw{display:flex;align-items:center;gap:12px;font-size:12px;margin-bottom:9px}
+.chip{width:54px;height:34px;border-radius:6px;border:1px solid var(--edge)}
+.mono{font-family:Consolas,monospace;color:var(--ink3)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+td,th{border:1px solid var(--edge);padding:9px 12px;text-align:left}
+th{background:var(--apricot);color:var(--ink)}
+</style></head><body>
+
+<div class="sheet">
+ <h1>组件状态规范 · V15 炽暖</h1>
+ <p class="sub">统一色板与圆角阶梯后的按钮 / 标签 / 卡片 / 图标，以及默认、悬停、按下、禁用、加载五种交互状态。</p>
+ <h2>主按钮 · 五种状态</h2>
+ <div class="row">
+  <div class="item"><div class="btn btn-primary">继续第 1 关</div><div class="lab">默认 Default</div></div>
+  <div class="item"><div class="btn btn-hover">继续第 1 关</div><div class="lab">悬停 Hover</div></div>
+  <div class="item"><div class="btn btn-active">继续第 1 关</div><div class="lab">按下 Active</div></div>
+  <div class="item"><div class="btn btn-disabled">未解锁</div><div class="lab">禁用 Disabled</div></div>
+  <div class="item"><div class="btn btn-loading"><span class="spin"></span>加载中</div><div class="lab">加载 Loading</div></div>
+ </div>
+</div>
+
+<div class="sheet">
+ <h2>次按钮 · 标签 · 卡片 · 图标</h2>
+ <div class="row" style="margin-bottom:24px">
+  <div class="item"><div class="btn-mini">玩法</div><div class="lab">次按钮 56×52</div></div>
+  <div class="item"><div class="btn-mini">设置</div><div class="lab">次按钮 56×52</div></div>
+  <div class="item"><div class="pill">? 新手教程</div><div class="lab">胶囊标签 高26</div></div>
+  <div class="item"><div class="pill">图鉴</div><div class="lab">标签</div></div>
+  <div class="item"><div class="card"><div class="thumb"></div><div class="cap">正篇食单</div></div><div class="lab">卡片 109×100</div></div>
+  <div class="item"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg></div><div class="lab">线性图标 22</div></div>
+  <div class="item"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div class="lab">线性图标 22</div></div>
+ </div>
+ <table>
+  <tr><th style="width:150px">属性</th><th>规范值</th><th style="width:260px">说明</th></tr>
+  <tr><td>圆角阶梯</td><td class="mono">2px 线 / 4px 内描边 / 6px 按钮 / 8px 卡片 / 13px 胶囊 / 50% 圆</td><td>按元素类型分级，不混用</td></tr>
+  <tr><td>主色</td><td class="mono">#D93A1C（深 #B52B14 / 亮 #E34C22）</td><td>仅按钮、选中态、图标</td></tr>
+  <tr><td>强调金</td><td class="mono">#F7BC4A（深 #EB9B21）</td><td>仅 1px 线、描边、进度</td></tr>
+  <tr><td>边框</td><td class="mono">1px solid rgba(214,172,116,.55)</td><td>全组件统一金边</td></tr>
+  <tr><td>字体</td><td class="mono">Microsoft YaHei / PingFang SC</td><td>全界面无衬线统一</td></tr>
+  <tr><td>字号阶梯</td><td class="mono">11 标签 / 12 次按钮 / 13 卡片 / 15 主按钮 / 20 标题</td><td>五级阶梯</td></tr>
+  <tr><td>间距</td><td class="mono">4 / 8 / 12 / 16 / 24</td><td>8 的倍数为主</td></tr>
+  <tr><td>图标风格</td><td class="mono">线性描边，stroke #D93A1C，1.8px</td><td>与朱红按钮同色</td></tr>
+ </table>
+</div>
+
+<div class="sheet">
+ <h2>核心色板</h2>
+ <div class="sw"><span class="chip" style="background:#D93A1C"></span><span class="mono">#D93A1C</span> 主色 · 辣椒红</div>
+ <div class="sw"><span class="chip" style="background:#F7BC4A"></span><span class="mono">#F7BC4A</span> 强调 · 琥珀金</div>
+ <div class="sw"><span class="chip" style="background:#FBE7BE"></span><span class="mono">#FBE7BE</span> 背景 · 暖杏</div>
+ <div class="sw"><span class="chip" style="background:#FFF9E8"></span><span class="mono">#FFF9E8</span> 器物 · 暖象牙</div>
+ <div class="sw"><span class="chip" style="background:#F3D9AC"></span><span class="mono">#F3D9AC</span> 次级按钮 · 浅杏</div>
+ <div class="sw"><span class="chip" style="background:#4A1A0B"></span><span class="mono">#4A1A0B</span> 文字 · 深红棕</div>
+</div>
+
+</body></html>
