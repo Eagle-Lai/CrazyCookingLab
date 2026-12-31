@@ -1,0 +1,12 @@
+[
+  {"toolId":"TOOL_UNDO","name":"撤回","effectId":"E_UNDO","maxUsePerLevel":3,"precondition":"有最近一次可撤回点击；其后无结算","targetMode":"GLOBAL","initialStock":3,"consumeOnSuccess":true,"iconKey":"tool/undo","designBasis":"设计建议"},
+  {"toolId":"TOOL_REMOVE","name":"移除","effectId":"E_REMOVE","maxUsePerLevel":3,"precondition":"存在可移除槽物","targetMode":"PLAYER_CHOSEN","initialStock":3,"consumeOnSuccess":true,"iconKey":"tool/remove","designBasis":"设计建议"},
+  {"toolId":"TOOL_SHUFFLE","name":"洗牌","effectId":"E_SHUFFLE","maxUsePerLevel":2,"precondition":"至少2件可选棋盘食材","targetMode":"BOARD_SELECTABLE","initialStock":2,"consumeOnSuccess":true,"iconKey":"tool/shuffle","designBasis":"设计建议"},
+  {"toolId":"TOOL_EXPAND","name":"扩容","effectId":"E_EXPAND","maxUsePerLevel":2,"precondition":"当前容量<9","targetMode":"GLOBAL","initialStock":2,"consumeOnSuccess":true,"iconKey":"tool/expand","designBasis":"设计建议"},
+  {"toolId":"TOOL_HINT","name":"灵感提示","effectId":"E_HINT","maxUsePerLevel":3,"precondition":"仍有有效或可完成配方","targetMode":"GLOBAL","initialStock":3,"consumeOnSuccess":true,"iconKey":"tool/hint","designBasis":"设计建议"},
+  {"toolId":"TOOL_THAW","name":"解冻","effectId":"E_THAW","maxUsePerLevel":2,"precondition":"选中食材 FROZEN","targetMode":"PLAYER_CHOSEN","initialStock":2,"consumeOnSuccess":true,"iconKey":"tool/thaw","designBasis":"设计建议"},
+  {"toolId":"TOOL_COOK","name":"烹调","effectId":"E_COOK","maxUsePerLevel":2,"precondition":"选中食材 RAW/NORMAL，未变质冰封","targetMode":"PLAYER_CHOSEN","initialStock":2,"consumeOnSuccess":true,"iconKey":"tool/cook","designBasis":"设计建议"},
+  {"toolId":"TOOL_MOVE","name":"加步","effectId":"E_MOVE","maxUsePerLevel":2,"precondition":"存在有效步数限制且未结束","targetMode":"GLOBAL","initialStock":2,"consumeOnSuccess":true,"iconKey":"tool/move","designBasis":"设计建议"},
+  {"toolId":"TOOL_DELIVER","name":"料理托运","effectId":"E_DELIVER","maxUsePerLevel":2,"precondition":"选中料理 canBeRecipeInput=false","targetMode":"PLAYER_CHOSEN","initialStock":2,"consumeOnSuccess":true,"iconKey":"tool/deliver","designBasis":"设计建议"},
+  {"toolId":"TOOL_GUARD","name":"保鲜罩","effectId":"E_GUARD","maxUsePerLevel":2,"precondition":"选中未变质食材","targetMode":"PLAYER_CHOSEN","initialStock":2,"consumeOnSuccess":true,"iconKey":"tool/guard","designBasis":"设计建议"}
+]

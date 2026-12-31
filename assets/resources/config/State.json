@@ -1,0 +1,9 @@
+[
+  {"stateId":"NORMAL","name":"常态","exclusiveGroup":"PREPARATION","allowBoardClick":true,"allowRecipe":true,"inMatchKey":true,"description":"无初始加工状态的普通物品","designBasis":"设计建议"},
+  {"stateId":"RAW","name":"生食材","exclusiveGroup":"PREPARATION","allowBoardClick":true,"allowRecipe":true,"inMatchKey":true,"description":"与 COOKED、NORMAL 互斥","designBasis":"设计建议"},
+  {"stateId":"COOKED","name":"熟制","exclusiveGroup":"PREPARATION","allowBoardClick":true,"allowRecipe":true,"inMatchKey":true,"description":"与 RAW、NORMAL 互斥","designBasis":"设计建议"},
+  {"stateId":"CHILLED","name":"冷却","exclusiveGroup":"TEMPERATURE","allowBoardClick":true,"allowRecipe":true,"inMatchKey":true,"description":"与 FROZEN 互斥；可显示冷雾","designBasis":"设计建议"},
+  {"stateId":"FROZEN","name":"冰封","exclusiveGroup":"TEMPERATURE","allowBoardClick":false,"allowRecipe":false,"inMatchKey":true,"description":"棋盘禁止点击，槽内不可参与三同和配方；必须先解冻","designBasis":"设计建议"},
+  {"stateId":"SPOILED","name":"变质","exclusiveGroup":"QUALITY","allowBoardClick":true,"allowRecipe":false,"inMatchKey":true,"description":"可占槽但禁止三同和配方；道具或指定清除可移除","designBasis":"设计建议"},
+  {"stateId":"MUTATED","name":"变异","exclusiveGroup":"QUALITY","allowBoardClick":true,"allowRecipe":true,"inMatchKey":true,"description":"参与同状态三同及普通配方；可另设指定状态配方","designBasis":"设计建议"}
+]

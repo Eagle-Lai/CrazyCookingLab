@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻翻就开席 · 中国风视觉改版提案 V2（设计展示稿）</title>
+<style>
+/* ============ 提案文档自身 ============ */
+*{box-sizing:border-box;}
+:root{
+  --paper:#F7F1E3; --paper2:#EFE6D2; --paper3:#E4D8BC;
+  --ink:#1C1B19; --ink2:#4A443A; --ink3:#7A7161;
+  --zhu:#B03A2B; --zhud:#8C2A1E; --zhul:#D8897D;
+  --jin:#C9A063; --jinl:#E8D3A9;
+  --qing:#3E5A52;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC","STSong",SimSun,"宋体",serif;
+  --kai:"Kaiti SC","KaiTi","STKaiti","楷体",serif;
+  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1200px 700px at 50% -10%, #2A241E 0%, #171412 60%, #121010 100%);
+  color:var(--ink); font-family:var(--serif);
+  -webkit-font-smoothing:antialiased;
+}
+.doc{max-width:1240px;margin:0 auto;padding:56px 24px 120px;}
+.sheet{
+  position:relative;
+  background:
+    repeating-linear-gradient(90deg,rgba(150,125,80,.035) 0 1px,transparent 1px 8px),
+    linear-gradient(180deg,#FBF7EC 0%,#F6EFDF 45%,#F1E8D4 100%);
+  border:1px solid rgba(201,160,99,.45);
+  box-shadow:0 24px 70px rgba(0,0,0,.55), inset 0 0 0 6px rgba(255,255,255,.35);
+  padding:52px 52px 64px;
+  margin-bottom:34px;
+}
+.sheet::before{
+  content:"";position:absolute;inset:14px;border:1px solid rgba(28,27,25,.12);pointer-events:none;
+}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.34em;color:var(--zhu);text-transform:uppercase;}
+h1{font-size:52px;line-height:1.16;letter-spacing:.06em;margin:14px 0 6px;font-weight:700;}
+h2{font-size:31px;letter-spacing:.1em;margin:0 0 6px;font-weight:700;}
+h3{font-size:20px;letter-spacing:.06em;margin:0 0 8px;}
+h4{font-size:13px;letter-spacing:.18em;margin:0 0 8px;color:var(--ink2);font-family:var(--sans);}
+p{line-height:1.85;font-size:15px;color:var(--ink2);margin:8px 0;}
+.lead{font-size:17px;color:var(--ink);line-height:1.9;}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.04em;color:var(--ink3);}
+.sec-head{display:flex;align-items:flex-end;gap:18px;border-bottom:1px solid rgba(28,27,25,.22);padding-bottom:16px;margin-bottom:26px;}
+.sec-no{font-family:var(--kai);font-size:44px;line-height:1;color:var(--zhu);opacity:.92;min-width:52px;text-align:center;border:1px solid rgba(176,58,43,.5);padding:6px 4px 2px;}
+.sec-head .grow{flex:1;}
+.sec-head .hint{font-family:var(--sans);font-size:11.5px;color:var(--ink3);letter-spacing:.14em;text-align:right;line-height:1.7;}
+.rule-x{display:flex;align-items:center;gap:10px;color:var(--jin);margin:18px 0;}
+.rule-x i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,160,99,.85),transparent);}
+.rule-x span{font-size:13px;letter-spacing:.2em;color:var(--jin);}
+.seal{display:inline-grid;place-items:center;background:var(--zhu);color:#FCF6E8;font-family:var(--kai);
+  letter-spacing:.16em;line-height:1.05;writing-mode:vertical-rl;text-align:center;
+  box-shadow:inset 0 0 0 1.5px rgba(255,246,230,.42),0 2px 6px rgba(140,42,30,.28);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px;}
+table.nowrap td:first-child{white-space:nowrap;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.card-p{background:rgba(255,252,243,.62);border:1px solid rgba(28,27,25,.14);padding:18px 20px;position:relative;}
+.card-p::after{content:"";position:absolute;inset:6px;border-top:1px solid rgba(201,160,99,.28);border-bottom:1px solid rgba(201,160,99,.28);pointer-events:none;opacity:.5;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;font-family:var(--sans);font-size:11px;letter-spacing:.16em;color:var(--ink3);font-weight:600;
+  padding:8px 10px;border-bottom:1px solid rgba(28,27,25,.25);}
+td{padding:10px;border-bottom:1px solid rgba(28,27,25,.1);color:var(--ink2);vertical-align:top;line-height:1.6;}
+td b{color:var(--ink);font-weight:700;}
+ul{margin:6px 0 0;padding-left:16px;}
+li{font-size:13.5px;line-height:1.75;color:var(--ink2);margin-bottom:3px;}
+li b{color:var(--ink);}
+.tag{display:inline-block;font-family:var(--sans);font-size:10.5px;letter-spacing:.12em;padding:2px 7px;border:1px solid rgba(176,58,43,.45);color:var(--zhu);}
+.tag.g{border-color:rgba(62,90,82,.45);color:var(--qing);}
+
+/* ============ 对比机位 ============ */
+.cmp{display:grid;grid-template-columns:319px 26px 319px minmax(340px,1fr);gap:18px;align-items:start;margin:22px 0 8px;}
+.phwrap{position:relative;}
+.phlabel{font-family:var(--sans);font-size:10.5px;letter-spacing:.2em;color:var(--ink3);margin-bottom:7px;display:flex;justify-content:space-between;}
+.phlabel .now{color:var(--zhu);border-bottom:1px solid rgba(176,58,43,.5);}
+.shot{width:100%;display:block;border:1px solid rgba(28,27,25,.35);box-shadow:0 10px 26px rgba(60,40,20,.18);}
+.viewport{width:319px;height:690px;overflow:hidden;border:1px solid rgba(28,27,25,.45);box-shadow:0 10px 26px rgba(60,40,20,.22);background:#F7F1E3;}
+.phone{width:375px;height:812px;transform:scale(.85);transform-origin:top left;position:relative;overflow:hidden;
+  background:var(--paper);font-family:var(--serif);color:var(--ink);}
+.arrow{align-self:center;text-align:center;color:var(--jin);font-size:10.5px;font-family:var(--sans);letter-spacing:.2em;line-height:2.2;}
+.arrow b{display:block;font-size:22px;letter-spacing:0;color:var(--jin);}
+.notes h5{font-family:var(--sans);font-size:10.5px;letter-spacing:.2em;color:var(--zhu);margin:0 0 6px;}
+.notes h5.k{color:var(--qing);}
+.notes ul{padding-left:15px;margin:0 0 14px;}
+.notes li{font-size:12.8px;line-height:1.7;}
+
+/* ============ 改版皮（after）内部组件 ============ */
+.paper-bg{position:absolute;inset:0;
+  background:radial-gradient(130% 85% at 50% -5%,#FCF8EC 0%,#F6EFE0 42%,#EBE0C8 100%);}
+.paper-bg::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,rgba(150,124,78,.05) 0 1px,transparent 1px 6px),
+             repeating-linear-gradient(0deg,rgba(150,124,78,.028) 0 1px,transparent 1px 6px);}
+.vig{position:absolute;inset:0;box-shadow:inset 0 0 46px 12px rgba(74,54,30,.14);pointer-events:none;}
+.gold-frame{position:absolute;inset:9px;border:1px solid rgba(201,160,99,.6);pointer-events:none;}
+.gold-frame::before{content:"";position:absolute;inset:3.5px;border:1px solid rgba(28,27,25,.16);}
+/* 标题与字 */
+.t-serif{font-family:var(--serif);}
+.t-kai{font-family:var(--kai);}
+.kicker2{font-family:var(--serif);font-size:12px;letter-spacing:.26em;color:#6A5B44;}
+.num{font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+/* 印章 */
+.seal-x{position:absolute;background:var(--zhu);color:#FCF6E8;font-family:var(--kai);
+  display:grid;place-items:center;text-align:center;line-height:1.02;letter-spacing:.1em;
+  box-shadow:inset 0 0 0 1px rgba(255,246,230,.45);transform:rotate(-2deg);}
+/* 双线 + 卍 分隔 */
+.dbl-rule{position:absolute;left:18px;right:18px;height:9px;}
+.dbl-rule::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(28,27,25,.55);}
+.dbl-rule::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(201,160,99,.85);}
+.dbl-rule i{position:absolute;left:50%;top:-4px;transform:translateX(-50%);background:var(--paper);padding:0 7px;
+  font-family:var(--serif);font-size:10px;color:var(--jin);line-height:1;font-style:normal;}
+/* 按钮 */
+.btn2{position:absolute;display:flex;align-items:center;justify-content:center;border:1px solid rgba(28,27,25,.4);
+  background:rgba(255,252,243,.5);font-family:var(--serif);letter-spacing:.12em;color:var(--ink);}
+.btn2::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,160,99,.34);pointer-events:none;}
+.btn2.zhu{background:linear-gradient(180deg,#B8402F 0%,#A63528 55%,#942C21 100%);color:#FCF4E5;
+  border-color:#7D2216;box-shadow:0 3px 0 rgba(125,34,22,.35);}
+.btn2.zhu::after{border-color:rgba(232,211,169,.5);}
+.btn2.ink{background:linear-gradient(180deg,#26231F,#1A1815);color:#EFE4CC;border-color:#0E0D0B;}
+.btn2.ink::after{border-color:rgba(201,160,99,.45);}
+/* 卡片 */
+.card2{position:absolute;background:rgba(255,252,244,.6);border:1px solid rgba(28,27,25,.18);}
+.card2::before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,160,99,.22);pointer-events:none;}
+/* 纸面大板 */
+.panel2{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#FAF5E8 0%,#F2E9D6 100%);
+  box-shadow:0 -10px 24px rgba(74,54,30,.16);}
+.panel2::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(28,27,25,.5);}
+/* 进度 */
+.bar2{position:absolute;height:4px;background:rgba(28,27,25,.13);overflow:hidden;}
+.bar2 .fill{position:absolute;left:0;top:0;bottom:0;
+  background:linear-gradient(90deg,#C4632F,#B03A2B);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);}
+.bar2 .fill::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,transparent 1px 4px);}
+/* 食物图（图集切片） */
+.sp{background-repeat:no-repeat;background-size:400% 400%;background-color:#E7DCC4;}
+.sp2{background-repeat:no-repeat;background-size:200% 200%;background-color:#E7DCC4;}
+.cell-0{background-position:0 0;} .cell-1{background-position:33.33% 0;} .cell-2{background-position:66.66% 0;} .cell-3{background-position:100% 0;}
+.cell-4{background-position:0 33.33%;} .cell-5{background-position:33.33% 33.33%;} .cell-6{background-position:66.66% 33.33%;} .cell-7{background-position:100% 33.33%;}
+.cell-8{background-position:0 66.66%;} .cell-9{background-position:33.33% 66.66%;} .cell-10{background-position:66.66% 66.66%;} .cell-11{background-position:100% 66.66%;}
+.cell-12{background-position:0 100%;} .cell-13{background-position:33.33% 100%;} .cell-14{background-position:66.66% 100%;} .cell-15{background-position:100% 100%;}
+.sig-0{background-position:0 0;} .sig-1{background-position:100% 0;} .sig-2{background-position:0 100%;} .sig-3{background-position:100% 100%;}
+.img-fill{position:absolute;background-size:cover;background-position:center;}
+/* 牌（食材牌） */
+.tile2{position:absolute;background:#FFFCF4;border:1px solid rgba(28,27,25,.35);
+  box-shadow:0 2px 0 rgba(74,54,30,.22),inset 0 1px 0 rgba(255,255,255,.9);}
+.tile2 .pic{position:absolute;inset:3px;}
+.tile2.dim{filter:brightness(.62) saturate(.7);}
+/* 木案 */
+.board2{position:absolute;background:
+  linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.04)),
+  repeating-linear-gradient(92deg,#B58A5C 0 14px,#AE8355 14px 15px,#B0855A 15px 28px,#A67C50 28px 30px);
+  border:1px solid rgba(60,38,20,.55);box-shadow:inset 0 0 0 6px rgba(255,246,225,.18),inset 0 0 26px rgba(60,38,20,.35);}
+.board2 .grid{position:absolute;inset:6px;background:
+  repeating-linear-gradient(0deg,rgba(60,38,20,.13) 0 1px,transparent 1px 28px),
+  repeating-linear-gradient(90deg,rgba(60,38,20,.13) 0 1px,transparent 1px 28px);}
+.board2 .corner{position:absolute;width:14px;height:14px;border:2px solid rgba(201,160,99,.65);}
+/* 签条（筛选） */
+.chip2{position:absolute;display:grid;place-items:center;border:1px solid rgba(28,27,25,.35);
+  background:rgba(255,252,243,.55);font-size:12px;letter-spacing:.08em;color:var(--ink2);}
+.chip2.on{background:linear-gradient(180deg,#3E5A52,#334B44);border-color:#26382F;color:#F3EAD5;}
+.chip2.on-zhu{background:linear-gradient(180deg,#B8402F,#9C3122);border-color:#7D2216;color:#FCF4E5;}
+/* 底部工具 */
+.tool2{position:relative;text-align:center;color:var(--ink2);}
+.tool2 .ico{position:absolute;left:50%;transform:translateX(-50%);top:0;}
+.tool2 .cap{position:absolute;left:0;right:0;bottom:0;font-size:11px;letter-spacing:.1em;}
+.tool2 svg{display:block;}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ================= 封面 ================= -->
+<div class="sheet" style="padding-bottom:46px;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:30px;">
+    <div style="flex:1">
+      <div class="kicker">Crazy Cooking Lab · 翻翻就开席 · Cocos Creator 3.8.8</div>
+      <h1>宣纸朱批<br><span style="font-size:34px;letter-spacing:.14em;color:#4A443A;">中国风视觉改版提案</span></h1>
+      <p class="lead" style="max-width:640px;margin-top:18px;">
+        以工程内最新的 29 个界面预制体、字体与色值实测为依据，重新设计一套可统一落地的中式视觉语言，
+        并逐屏给出改版前后的可视化对照。<b>本稿为设计展示，未改动任何工程文件。</b>
+      </p>
+      <div class="rule-x"><i></i><span>纸为底 · 墨为骨 · 朱为魂 · 金为络</span><i></i></div>
+      <table style="max-width:660px;">
+        <tr><td style="width:96px;color:#7A7161;">项目</td><td><b>翻翻就开席</b>　八大菜系料理消除</td></tr>
+        <tr><td style="color:#7A7161;">设计基准</td><td>750 × 1624（逻辑 375 × 812）　Web Mobile / 微信小游戏</td></tr>
+        <tr><td style="color:#7A7161;">改版范围</td><td>12 个主要界面逐一重绘 · 17 个次要界面给出同一母题的延展规范</td></tr>
+        <tr><td style="color:#7A7161;">版本</td><td>提案 V2　<span class="mono">2026-12-09</span></td></tr>
+      </table>
+    </div>
+    <div style="text-align:center;padding-top:6px;">
+      <div class="seal" style="width:86px;height:86px;font-size:26px;">开席</div>
+      <div class="mono" style="margin-top:10px;writing-mode:vertical-rl;letter-spacing:.3em;">宣纸朱批</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 壹 · 项目实况 ================= -->
+<div class="sheet">
+  <div class="sec-head">
+    <div class="sec-no">壹</div>
+    <div class="grow">
+      <h2>项目实况：界面是怎么搭起来的</h2>
+      <p class="mono">数据来源：assets/resources/prefabs/screens（29 个）、prefabs/items（15 个）、scripts/ui/Kit.ts，读取于最新提交 74e07a4</p>
+    </div>
+    <div class="hint">结构即约束<br>改版不得增删信息</div>
+  </div>
+
+  <div class="grid3">
+    <div class="card-p">
+      <h4>三种页面骨架</h4>
+      <p style="margin:4px 0 10px;font-size:13.5px;">全工程只有三套壳，改版只需重做三套壳的皮肤，其余界面自动继承。</p>
+      <table>
+        <tr><th>骨架</th><th>数量</th><th>典型</th></tr>
+        <tr><td><b>整屏 · Backdrop + SafeArea</b></td><td>7</td><td>UI01/02/18、UI10 ServingHeader</td></tr>
+        <tr><td><b>二级页 · MenuHeader + Rule</b></td><td>12</td><td>UI03/04/05/07/16/19/21</td></tr>
+        <tr><td><b>弹层 · KitchenHeader + Handle + TitlePlaque</b></td><td>10</td><td>UI06/08/13/15/23/30</td></tr>
+      </table>
+    </div>
+    <div class="card-p">
+      <h4>信息层级只有三档</h4>
+      <ul>
+        <li><b>品牌层</b>：Archive 小字（八大菜系 · 料理实验）+ Title，仅整屏页有</li>
+        <li><b>章节层</b>：MenuHeader（‹ 返回 / 页名 / ？帮助）+ 1px 分隔线</li>
+        <li><b>条目层</b>：卡片（LevelCard 108×91 / RecipeCard 168×155 / ToolRow 321×61）与行（OrderRow 343×30 / GoalLine 157×18）</li>
+      </ul>
+      <p style="margin-top:10px;">→ 层级清晰，问题不在结构，在<b>质感与语汇</b>。</p>
+    </div>
+    <div class="card-p">
+      <h4>实测规模</h4>
+      <table>
+        <tr><td style="width:110px;">界面预制体</td><td><b>29</b> 个（UI01–13、UI15–30）</td></tr>
+        <tr><td>节点总数</td><td><b>544</b> 个</td></tr>
+        <tr><td>字号种类</td><td><b>24</b> 种（9 → 80）</td></tr>
+        <tr><td>正文无衬线占比</td><td><b>173 / 207</b> = 83.6%</td></tr>
+        <tr><td>印章元素</td><td><b>1</b> 处（仅首页 CuisineSeal「开/席」）</td></tr>
+        <tr><td>可选页签</td><td>items 目录 15 个（Navigation / LevelCard / RecipeCard / ToolRow…）</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="rule-x"><i></i><span>每屏的区块顺序，就是改版必须原样保留的骨架</span><i></i></div>
+
+  <table>
+    <tr><th style="width:70px;">编号</th><th style="width:150px;">界面</th><th>现有区块顺序（自上而下）</th><th style="width:96px;">本次重绘</th></tr>
+    <tr><td>UI01</td><td><b>启动加载</b></td><td>满屏美食图 → 品牌小字 + 大标题 → 底部「正在准备实验台 · 68%」进度条</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI02</td><td><b>游戏首页</b></td><td>满屏席面图 + 品牌区（小字/标题/席印）→ 纸面板：正篇进度 + 已发现料理 → 主入口 → 正篇食单 / 黑暗挑战 → 玩法 / 设置 → 底部导航</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI03</td><td><b>选择实验方式</b></td><td>页眉 → 短问句 → 主线大卡 → 风味寻访 / 黑暗挑战 / 自由实验三卡</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI04</td><td><b>关卡选择</b></td><td>页眉 → 章节卡（名/进度）→ 章节页签 → 关卡网格卡 → 回到当前关</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI05</td><td><b>关卡准备</b></td><td>页眉 → 订单大图 → 本次任务列表 → 本桌备料 → 掌勺提示 → 开始实验</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI07</td><td><b>局内 · 备菜案台</b></td><td>页眉（关名/暂停）→ 本次订单 → 加工台 / 切换区域 → 案台棋盘 → 配方条 → 收集槽 → 五格工具条</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI10</td><td><b>新菜入册</b></td><td>ServingHeader（新菜入册 / 图鉴＋1）→ 成品特写 → 首次收录 + 菜名 → 分数与用料 → 继续实验</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI13</td><td><b>实验工具箱</b></td><td>弹层头 → 道具行列表（图标/名/存量/使用）→ 返回实验台</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI16</td><td><b>实验报告</b></td><td>页眉 → 报告大卡（图/关名/三星/成功/分数）→ 完成记录 → 新增图鉴 → 下一关 → 关卡选择 / 再玩一次</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI18</td><td><b>料理图鉴</b></td><td>满屏底图 + 品牌区 → 已发现料理进度 → 搜索 → 四档筛选 → 双列菜谱卡 → 底部导航</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI19</td><td><b>菜谱详情</b></td><td>页眉 → 成品大图 → 类别 / 菜名 / 档案 → 用料与步骤 → 挑战对应关卡</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td>UI21</td><td><b>设置</b></td><td>页眉 → 七项开关与音量 → 玩法帮助 / 关于游戏</td><td><span class="tag">重绘</span></td></tr>
+    <tr><td colspan="3" style="color:#7A7161;">UI06/08/09/11/15/17/23/26/30 弹层族、UI20 未发现、UI22 帮助、UI24 恢复、UI25 黑暗、UI27 提示条、UI28 关于、UI29 加载失败</td><td><span class="tag g">同一母题延展</span></td></tr>
+  </table>
+</div>
+
+<!-- ================= 贰 · 诊断 ================= -->
+<div class="sheet">
+  <div class="sec-head">
+    <div class="sec-no">贰</div>
+    <div class="grow">
+      <h2>现有视觉诊断：中式只到了颜色，还没到语法</h2>
+      <p class="mono">色值取自预制体 Sprite/Label 实测；字体取自 Label.fontFamily 统计</p>
+    </div>
+    <div class="hint">六条问题<br>每条都能指到节点</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-bottom:24px;">
+    <div><div style="height:56px;background:#FFF8EB;border:1px solid rgba(0,0,0,.12);"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#FFF8EB 纸白·60</div></div>
+    <div><div style="height:56px;background:#F4DEBD;"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#F4DEBD 米黄·38</div></div>
+    <div><div style="height:56px;background:#482419;"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#482419 墨棕·91</div></div>
+    <div><div style="height:56px;background:#754B36;"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#754B36 次级·15</div></div>
+    <div><div style="height:56px;background:#C23B22;"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#C23B22 朱砂·35</div></div>
+    <div><div style="height:56px;background:#A92F1C;"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#A92F1C 深朱·17</div></div>
+    <div><div style="height:56px;background:#E1B985;"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#E1B985 金·28</div></div>
+    <div><div style="height:56px;background:#D09857;"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#D09857 铜·20</div></div>
+    <div><div style="height:56px;background:#BCAA96;"></div><div class="mono" style="font-size:9.5px;line-height:1.45;margin-top:6px;white-space:nowrap;">#BCAA96 灰调·10</div></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h4>① 装饰是孤岛，不成系统</h4>
+      <p>只剩首页一枚「开/席」方印（CuisineSeal 38×43），其余 28 屏零印章、零纹样；页眉分隔（MenuHeaderRule / ArchiveRule）都是 <b>2px 直线</b>，与「席单」叙事无关。</p>
+      <h4 style="margin-top:16px;">② 字体三天不搭</h4>
+      <p>标题用 serif（34 处），正文 173 处全是系统 <span class="mono">sans-serif</span>。宋体标题 + 无衬线正文的落差，让「中式」停在标题那一行，正文一念就像通用后台。</p>
+      <h4 style="margin-top:16px;">③ 24 级字阶，没有台阶</h4>
+      <p class="mono" style="line-height:1.9;">9 · 11 · 12 · 13 · 14 · 15 · 16 · 17 · 18 · 19 · 21 · 22 · 23 · 24 · 25 · 26 · 27 · 28 · 29 · 38 · 52 · 64 · 70 · 80</p>
+      <p>相邻只差 1px 的档位有 7 组（12/13、14/15、16/17…），信息层级靠 1px 拉扯，缩放后极易糊平。</p>
+    </div>
+    <div>
+      <h4>④ 只有暖色，没有「墨」</h4>
+      <p>九种主色全落在 0–40° 暖域（纸/米/朱/金）。没有任何深冷中性色做骨架，长列表（图鉴 458px 滚动区、关卡列表 483px）只能靠底色深浅分层，越往下越糊。</p>
+      <h4 style="margin-top:16px;">⑤ 扁平圆角与现代阴影在拖后腿</h4>
+      <p>卡片、按钮、收集槽、工具条统一走「圆角 + 平涂 + 投影」，这是移动端通用语言。真正的席单、册页是<b>直角 + 双线 + 纸页厚度</b>。工具条五格等宽圆角块，是全工程最不中式的一块。</p>
+      <h4 style="margin-top:16px;">⑥ 弹层没有空间关系</h4>
+      <p>10 个弹层共用 Scrim 纯暗遮罩 + KitchenHeader，弹层只是「浮在暗色上的一张卡」，没有折页、卷轴、盖碗任何开合逻辑，也没有金线收口。</p>
+      <div class="card-p" style="margin-top:14px;background:rgba(176,58,43,.05);border-color:rgba(176,58,43,.3);">
+        <p style="margin:0;font-size:13px;color:#8C2A1E;">结论：<b>不必重做结构</b>。把这六条逐一补齐，现有 29 屏会同时「中式」起来。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 叁 · 设计系统 ================= -->
+<div class="sheet">
+  <div class="sec-head">
+    <div class="sec-no">叁</div>
+    <div class="grow">
+      <h2>新母题：宣纸朱批 · 宋宴册页</h2>
+      <p class="mono">以宋版书页、宴席折页、官府朱批三件器物为原型；一套母题覆盖整屏 / 二级页 / 弹层三类骨架</p>
+    </div>
+    <div class="hint">四律：纸 · 墨 · 朱 · 金<br>朱砂面积 ≤ 6%</div>
+  </div>
+
+  <p class="lead" style="max-width:900px;">
+    现版的问题不是「不够红」，而是<b>没有纸张、没有笔墨、没有批注</b>。新母题把屏幕当成一张铺开的宣纸：
+    以纸为底承载内容，以墨立骨划分层级，以朱只标记<b>此刻该按的那一下</b>与<b>此物已入册的印</b>，
+    以金线收口所有边界。三件器物各有分工 —— 纸给质感，墨给秩序，朱给仪式。
+  </p>
+
+  <div class="rule-x"><i></i><span>色 板</span><i></i></div>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;">
+    <div><div style="height:64px;background:#F7F1E3;border:1px solid rgba(0,0,0,.12);"></div><div style="font-size:12px;margin-top:6px;"><b>宣纸</b> #F7F1E3</div><div class="mono">底 · 最大面积</div></div>
+    <div><div style="height:64px;background:#EFE6D2;"></div><div style="font-size:12px;margin-top:6px;"><b>帘纹</b> #EFE6D2</div><div class="mono">次级底 / 凹槽</div></div>
+    <div><div style="height:64px;background:#1C1B19;"></div><div style="font-size:12px;margin-top:6px;color:#EFE4CC;"><b>玄墨</b> #1C1B19</div><div class="mono">骨架 / 标题 / 案台</div></div>
+    <div><div style="height:64px;background:#4A443A;"></div><div style="font-size:12px;margin-top:6px;"><b>淡墨</b> #4A443A</div><div class="mono">正文 / 次级信息</div></div>
+    <div><div style="height:64px;background:#B03A2B;"></div><div style="font-size:12px;margin-top:6px;"><b>朱砂</b> #B03A2B</div><div class="mono">唯一主操作 / 印</div></div>
+    <div><div style="height:64px;background:#8C2A1E;"></div><div style="font-size:12px;margin-top:6px;"><b>胭脂</b> #8C2A1E</div><div class="mono">按下 / 朱线</div></div>
+    <div><div style="height:64px;background:#C9A063;"></div><div style="font-size:12px;margin-top:6px;"><b>描金</b> #C9A063</div><div class="mono">1px 收口 / 纹样</div></div>
+    <div><div style="height:64px;background:#E8D3A9;"></div><div style="font-size:12px;margin-top:6px;"><b>泥金</b> #E8D3A9</div><div class="mono">内描线 / 高光</div></div>
+    <div><div style="height:64px;background:#3E5A52;"></div><div style="font-size:12px;margin-top:6px;color:#EFE4CC;"><b>蟹壳青</b> #3E5A52</div><div class="mono">次操作 / 选中态</div></div>
+    <div><div style="height:64px;background:#17211F;"></div><div style="font-size:12px;margin-top:6px;color:#EFE4CC;"><b>玄青</b> #17211F</div><div class="mono">黑暗挑战专线</div></div>
+    <div><div style="height:64px;background:#7A7161;"></div><div style="font-size:12px;margin-top:6px;"><b>烟墨</b> #7A7161</div><div class="mono">禁用 / 未开放</div></div>
+    <div><div style="height:64px;background:#5F7A73;"></div><div style="font-size:12px;margin-top:6px;"><b>冰青</b> #5F7A73</div><div class="mono">冰封状态签</div></div>
+  </div>
+  <div class="grid2" style="margin-top:18px;">
+    <div class="card-p">
+      <h4>用色三律</h4>
+      <ul>
+        <li><b>朱砂是动词，不是形容词</b>：一屏只有一处主操作是朱；其余按钮走「白纸 + 墨边 + 金内线」。</li>
+        <li><b>墨负责秩序</b>：所有标题、页眉线、案台、弹层边用玄墨；正文降到淡墨，保证 8 米外仍能读。</li>
+        <li><b>金只做 1px</b>：金线永远 1px 收口或纹样描边，不填充大面积，避免「土豪金」。</li>
+      </ul>
+    </div>
+    <div class="card-p">
+      <h4>对比旧值</h4>
+      <table>
+        <tr><th>角色</th><th>旧</th><th>新</th><th>改动理由</th></tr>
+        <tr><td>底</td><td class="mono">#FFF8EB</td><td class="mono">#F7F1E3</td><td>去黄，接近生宣，衬托实拍菜色</td></tr>
+        <tr><td>文字</td><td class="mono">#482419 暖棕</td><td class="mono">#1C1B19 玄墨</td><td>去掉棕感，立住笔锋</td></tr>
+        <tr><td>主操作</td><td class="mono">#C23B22</td><td class="mono">#B03A2B</td><td>降饱和，红得更沉、更像朱泥</td></tr>
+        <tr><td>金</td><td class="mono">#E1B985</td><td class="mono">#C9A063</td><td>加深，1px 才看得见</td></tr>
+        <tr><td>次色</td><td class="mono">#754B36</td><td class="mono">#3E5A52</td><td>补冷色，破开全暖</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="rule-x"><i></i><span>字 与 阶</span><i></i></div>
+  <div class="grid2">
+    <div>
+      <table class="nowrap">
+        <tr><th>角色</th><th>字族</th><th>字号 / 字距</th><th>旧</th></tr>
+        <tr><td><b>品牌大标</b></td><td>思源宋体 Bold</td><td>46 / .08em</td><td>70 serif</td></tr>
+        <tr><td><b>页标题</b></td><td>思源宋体 Bold</td><td>30 / .06em</td><td>24 serif</td></tr>
+        <tr><td><b>弹层标题</b></td><td>思源宋体 SemiBold</td><td>24 / .05em</td><td>21 serif</td></tr>
+        <tr><td><b>小节标</b></td><td>思源宋体 Medium</td><td>17 / .08em</td><td>15–18 sans/serif 混用</td></tr>
+        <tr><td><b>正文</b></td><td>思源宋体 Regular</td><td>14 / .02em · 行高 1.7</td><td>12–14 sans-serif</td></tr>
+        <tr><td><b>注记</b></td><td>思源宋体 Regular</td><td>11 / .12em</td><td>11–13 sans-serif</td></tr>
+        <tr><td><b>数字</b></td><td>Source Serif · tnum</td><td>等宽数字，与中文基线对齐</td><td>系统数字，跳动时抖</td></tr>
+        <tr><td><b>印记</b></td><td>隶书 / 楷体</td><td>印章内竖排</td><td>楷体 14</td></tr>
+      </table>
+      <p style="margin-top:10px;">24 级字阶收敛为 <b>8 级</b>：<span class="mono">11 · 14 · 17 · 20 · 24 · 30 · 46 · 64</span>。所有界面只在这 8 个值里取，靠<b>字距</b>与<b>墨色</b>区分主次，不再用 1px 拉扯。</p>
+    </div>
+    <div class="card-p" style="padding:24px 26px;">
+      <div style="font-size:46px;letter-spacing:.08em;line-height:1.2;">翻翻就开席</div>
+      <div style="font-size:30px;letter-spacing:.06em;margin-top:6px;">料理图鉴</div>
+      <div style="font-size:24px;letter-spacing:.05em;color:#4A443A;">实验工具箱</div>
+      <div style="font-size:17px;letter-spacing:.08em;margin-top:8px;">本次订单　不限步 · 不限时</div>
+      <div style="font-size:14px;line-height:1.7;margin-top:6px;">移开上层食材，露出下层的同类。三份相同的青椒可以消除，也可以先留一份青椒和一份肉片。</div>
+      <div style="font-size:11px;letter-spacing:.12em;color:#7A7161;margin-top:10px;">图鉴 ＋1　·　首次收录　·　2026.12</div>
+      <div class="rule-x" style="margin:14px 0 10px;"><i></i><span>上是宋体正文，下行是正文的旧态</span><i></i></div>
+      <div style="font-family:var(--sans);font-size:13px;color:#7A7161;">移开上层食材，露出下层的同类。（系统无衬线：笔画等粗、没有顿笔，中文结构被抹平）</div>
+    </div>
+  </div>
+
+  <div class="rule-x"><i></i><span>纹 样 与 边 界</span><i></i></div>
+  <div class="grid3">
+    <div class="card-p">
+      <h4>万字纹 · 分隔</h4>
+      <svg width="100%" height="34" viewBox="0 0 240 34" preserveAspectRatio="none">
+        <line x1="0" y1="6" x2="240" y2="6" stroke="#1C1B19" stroke-opacity=".45"/>
+        <line x1="0" y1="30" x2="240" y2="30" stroke="#C9A063"/>
+        <g transform="translate(120,18)" stroke="#C9A063" fill="none" stroke-width="1.4">
+          <path d="M-9 -4 h9 v8 h9"/><path d="M9 4 h-9 v-8 h-9"/>
+        </g>
+      </svg>
+      <p style="font-size:12.5px;margin-top:6px;">页眉、卡片分区、弹层标题下的双线，中缀一枚万字。替代所有 2px 实线。</p>
+    </div>
+    <div class="card-p">
+      <h4>回纹 · 四角</h4>
+      <svg width="100%" height="34" viewBox="0 0 240 34">
+        <rect x="6" y="6" width="228" height="22" fill="none" stroke="#1C1B19" stroke-opacity=".35"/>
+        <g stroke="#C9A063" fill="none" stroke-width="1.4">
+          <path d="M6 14 v-8 h8"/><path d="M234 14 v-8 h-8"/><path d="M6 20 v8 h8"/><path d="M234 20 v8 h-8"/>
+        </g>
+      </svg>
+      <p style="font-size:12.5px;margin-top:6px;">按钮与卡片四角的 8×8 回纹角花，代替圆角。所有可点区块都有，形成一致的「器物边缘」。</p>
+    </div>
+    <div class="card-p">
+      <h4>云纹 · 等待与空态</h4>
+      <svg width="100%" height="34" viewBox="0 0 240 34" fill="none" stroke="#C9A063" stroke-width="1.3">
+        <path d="M78 20 c0-5 5-7 8-7 2-5 8-6 11-3 4-1 7 2 6 6 4 1 4 7 0 8H80c-3 0-4-3-2-4z"/>
+        <path d="M118 20 c0-5 5-7 8-7 2-5 8-6 11-3 4-1 7 2 6 6 4 1 4 7 0 8h-23c-3 0-4-3-2-4z" stroke-opacity=".55"/>
+        <path d="M158 20 c0-5 5-7 8-7 2-5 8-6 11-3 4-1 7 2 6 6 4 1 4 7 0 8h-23c-3 0-4-3-2-4z" stroke-opacity=".3"/>
+      </svg>
+      <p style="font-size:12.5px;margin-top:6px;">加载、空列表（没有匹配的已发现料理）、加载失败共用三朵云，云数代表进度。</p>
+    </div>
+    <div class="card-p">
+      <h4>水波 · 进度</h4>
+      <svg width="100%" height="34" viewBox="0 0 240 34">
+        <rect x="6" y="12" width="228" height="10" fill="#1C1B19" fill-opacity=".1"/>
+        <rect x="6" y="12" width="146" height="10" fill="#B03A2B"/>
+        <path d="M6 14 q5 -4 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0" stroke="#E8D3A9" stroke-width=".8" fill="none" stroke-opacity=".7"/>
+      </svg>
+      <p style="font-size:12.5px;margin-top:6px;">进度条内嵌一道极淡水波：正篇进度、图鉴收录、载入进度统一。</p>
+    </div>
+    <div class="card-p">
+      <h4>印章 · 四类</h4>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="seal" style="width:38px;height:38px;font-size:13px;">开席</div>
+        <div class="seal" style="width:38px;height:38px;font-size:11px;">第<br>一关</div>
+        <div class="seal" style="width:38px;height:38px;font-size:10px;background:#3E5A52;">新入<br>册</div>
+        <div class="seal" style="width:38px;height:38px;font-size:10px;background:#17211F;">黑暗</div>
+      </div>
+      <p style="font-size:12.5px;margin-top:10px;">朱印=正篇身份、青印=新收录、黑印=黑暗订单。位置固定在标题右或区块右上，永远 -2° 微倾。</p>
+    </div>
+    <div class="card-p">
+      <h4>线 · 三档</h4>
+      <div style="margin:10px 0;">
+        <div style="height:1px;background:rgba(28,27,25,.55);"></div><div class="mono" style="margin:5px 0 10px;">分隔 1px 玄墨 55%（结构）</div>
+        <div style="height:1px;background:#C9A063;"></div><div class="mono" style="margin:5px 0 10px;">收口 1px 描金（边界）</div>
+        <div style="height:1px;background:#E8D3A9;"></div><div class="mono" style="margin:5px 0 0;">内描 1px 泥金（卡片内缘）</div>
+      </div>
+      <p style="font-size:12.5px;">直角取代圆角：卡片 0，按钮 0，牌面 2px，收集槽 2px。所有可点区域由金线收口，不再用投影表达「浮起」。</p>
+    </div>
+  </div>
+
+  <div class="rule-x"><i></i><span>图 标 · 全 部 改 为 描 边 器 物</span><i></i></div>
+  <div class="card-p" style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;">
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M5 12a7 7 0 1 0 2-4.9"/><path d="M4 5v3.5h3.5"/></svg><div class="mono" style="margin-top:4px;">撤回</div></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M8 4l7 8-7 8"/><path d="M13 8h7"/></svg><div class="mono" style="margin-top:4px;">移出</div></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" stroke-opacity=".5"/></svg><div class="mono" style="margin-top:4px;">洗牌</div></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M4 10h16a8 8 0 0 1-16 0z"/><path d="M9 10V6M15 10V6"/></svg><div class="mono" style="margin-top:4px;">扩容</div></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="5" width="16" height="14"/><path d="M7 9h10M7 12h10M7 15h6"/></svg><div class="mono" style="margin-top:4px;">更多</div></div>
+    <div style="width:1px;height:34px;background:rgba(28,27,25,.2);"></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg><div class="mono" style="margin-top:4px;">搜索</div></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M9 6h6M8 12h8M10 18h4"/><path d="M5 6h.01M5 12h.01M5 18h.01"/></svg><div class="mono" style="margin-top:4px;">帮助</div></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 11v6M9 20h6"/></svg><div class="mono" style="margin-top:4px;">设置</div></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><rect x="6" y="10" width="12" height="9"/><path d="M9 10V7a3 3 0 0 1 6 0"/></svg><div class="mono" style="margin-top:4px;">冰封</div></div>
+    <div style="text-align:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M8 4h8l2 4v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z"/><path d="M6 8h12"/></svg><div class="mono" style="margin-top:4px;">行囊</div></div>
+    <div style="flex:1;min-width:280px;">
+      <p style="margin:0;font-size:13px;">现版工具图标是 26×26 的写实彩色贴图（Utensil），与文字、金线不同源。改版统一为 <b>1.4px 描边、24×24 网格</b>，
+      常态描金，激活时线变朱、底透 6% 朱，禁用降到烟墨 40%。同一套笔画规则延展到搜索/帮助/设置/冰封。</p>
+    </div>
+  </div>
+
+  <div class="rule-x"><i></i><span>交 互 氛 围</span><i></i></div>
+  <table>
+    <tr><th style="width:120px;">时机</th><th style="width:270px;">动作</th><th>为什么这样才「中式」</th></tr>
+    <tr><td><b>按下主操作</b></td><td>朱印落下：scale 1.06 → 1.00，90ms，外扩 4px 朱色 12% 淡出</td><td>盖章是「先按后定」，快、沉、有落点；比现在的颜色变暗更符合书写动作。</td></tr>
+    <tr><td><b>成功入册</b></td><td>金线先勾出成品轮廓，再显影照片（180ms 延迟）</td><td>册页是先描后设色；顺序一改，揭晓就有了「题跋完成」的仪式。</td></tr>
+    <tr><td><b>弹层开合</b></td><td>折页自下展开：scaleY .94 → 1、240ms；遮罩用墨 62% + 4% 纸纹噪点</td><td>纯黑遮罩让弹层像网页对话框；墨色遮罩让弹层仍在「纸」这一层。</td></tr>
+    <tr><td><b>切换页签</b></td><td>底部 2px 朱线自左向右描红 140ms，字重不变</td><td>描红只需要一条线，不需要把整个药丸填满。</td></tr>
+    <tr><td><b>食材解冻/点亮</b></td><td>冰青状态签碎裂 → 牌面亮度 0.62→1，120ms</td><td>保留现版「变暗—亮起」的可读性，只把状态签换成冰纹样式。</td></tr>
+    <tr><td><b>载入</b></td><td>云纹三朵循环 + 朱批百分比</td><td>现版是直线进度条；云纹让等待也属于这套语言。</td></tr>
+    <tr><td><b>减少动效</b></td><td>以上全部退化为 120ms 透明度变化，保留描红终态</td><td>工程已有 reducedMotion 开关，母题天然支持降级。</td></tr>
+  </table>
+</div>
+
+<!-- ================= 肆 · 逐界面改版 ================= -->
+<div class="sheet">
+  <div class="sec-head">
+    <div class="sec-no">肆</div>
+    <div class="grow">
+      <h2>逐界面改版对照</h2>
+      <p class="mono">左：现版界面稿（750×1624 原图）　右：改版稿（同尺寸重绘）　每屏标注「保留 / 变化」</p>
+    </div>
+    <div class="hint">12 个主要界面<br>区块顺序与信息量不变</div>
+  </div>
+
+  <!-- ============ UI01 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:34px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI01</div>
+    <div class="grow"><h3>启动加载 · BootScene</h3><p class="mono">Backdrop + SafeArea ｜ 品牌小字 / 大标 / 底部进度</p></div>
+    <div class="hint"><span class="tag">整屏</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI01.png" alt="现版启动加载">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="img-fill" style="inset:0;background-image:url(assets/img/load.jpg);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,14,10,.70) 0%,rgba(18,14,10,.20) 30%,rgba(18,14,10,0) 52%,rgba(24,17,11,.62) 84%,rgba(24,17,11,.80) 100%);"></div>
+        <div class="gold-frame"></div>
+        <div class="kicker2" style="position:absolute;left:26px;top:36px;color:#EFDFC2;font-size:12px;">八大菜系 · 中国味</div>
+        <div style="position:absolute;left:26px;top:56px;width:28px;height:1px;background:#C9A063;"></div>
+        <div style="position:absolute;left:26px;top:64px;font-size:34px;letter-spacing:.12em;color:#FBF3E2;text-shadow:0 2px 10px rgba(0,0,0,.6);">翻翻就开席</div>
+        <div class="seal-x" style="left:286px;top:66px;width:34px;height:36px;font-size:13px;">开<br>席</div>
+        <div style="position:absolute;left:26px;right:26px;bottom:56px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-size:14px;letter-spacing:.16em;color:#F4E8CE;">正在准备实验台</span>
+            <span class="num" style="font-size:17px;color:#F2D9A6;">68%</span>
+          </div>
+          <div style="position:relative;height:5px;margin-top:11px;background:rgba(255,246,230,.22);">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:68%;background:linear-gradient(90deg,#C87440,#D9A263);"></div>
+            <div style="position:absolute;left:0;top:1px;bottom:1px;width:68%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.30) 0 1px,transparent 1px 5px);"></div>
+            <div style="position:absolute;left:68%;top:-3px;bottom:-3px;width:1px;background:#F2D9A6;"></div>
+          </div>
+        </div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>满屏美食图 + 左上品牌小字 + 大标 + 底部「正在准备实验台 / 68% / 进度条」四件事，位置不变</li>
+        <li>安全区与不遮挡主体的构图方式不变</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li><b>四边加金线双框</b>（金 1px + 墨 1px 内缘），画面从「照片」变成「装裱过的画心」</li>
+        <li><b>标题换宋体并加大字距</b> 34px/.12em，右侧补一枚「开席」朱印，承接首页的品牌印章语汇</li>
+        <li><b>暗角加重到 80%</b>，只留菜品中央亮部，避免文字与花纹打架</li>
+        <li>进度条改为<b>朱到泥金的渐变 + 水波内纹</b>，末端加 1px 亮线作为「笔锋停点」</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI02 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI02</div>
+    <div class="grow"><h3>游戏首页 · HomeView</h3><p class="mono">Backdrop + SafeArea ｜ 席面大图 + 纸面板 + Navigation（items 预制体）</p></div>
+    <div class="hint"><span class="tag">整屏</span><span class="tag g" style="margin-left:6px;">品牌首页</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI02.png" alt="现版首页">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="img-fill" style="inset:0 0 auto 0;height:352px;background-image:url(assets/img/hero.jpg);"></div>
+        <div style="position:absolute;left:0;right:0;top:0;height:352px;background:linear-gradient(180deg,rgba(16,12,9,.80) 0%,rgba(16,12,9,.34) 26%,rgba(16,12,9,.06) 46%,rgba(247,241,227,.12) 86%,#F7F1E3 100%);"></div>
+        <div class="gold-frame"></div>
+        <div style="position:absolute;left:26px;top:32px;font-size:11px;letter-spacing:.30em;color:#F0E0C4;">八大菜系 · 料理实验</div>
+        <div style="position:absolute;left:26px;top:50px;width:32px;height:1px;background:#C9A063;"></div>
+        <div style="position:absolute;left:26px;top:58px;font-size:32px;letter-spacing:.12em;color:#FCF5E5;text-shadow:0 2px 10px rgba(0,0,0,.55);">翻翻就开席</div>
+        <div class="seal-x" style="left:300px;top:60px;width:30px;height:34px;font-size:12px;">开<br>席</div>
+        <div class="panel2" style="top:352px;">
+          <div style="position:absolute;left:24px;right:24px;top:16px;height:1px;background:rgba(201,160,99,.75);"></div>
+          <!-- 双进度 -->
+          <div style="position:absolute;left:24px;top:30px;width:150px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-size:11px;letter-spacing:.16em;color:#6A5B44;">正篇进度</span>
+              <span class="num" style="font-size:19px;">0 / 36</span>
+            </div>
+            <div class="bar2" style="margin-top:8px;position:relative;width:150px;"><div class="fill" style="width:2%;"></div></div>
+          </div>
+          <div style="position:absolute;left:200px;top:30px;width:150px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-size:11px;letter-spacing:.16em;color:#6A5B44;">已发现料理</span>
+              <span class="num" style="font-size:19px;">0 / 184</span>
+            </div>
+            <div class="bar2" style="margin-top:8px;position:relative;width:150px;"><div class="fill" style="width:2%;"></div></div>
+          </div>
+          <!-- 主入口 -->
+          <div class="btn2 zhu" style="left:24px;top:96px;width:222px;height:56px;flex-direction:column;gap:2px;">
+            <span style="font-size:11px;letter-spacing:.24em;color:#F4DFC2;">正篇料理闯关</span>
+            <span style="font-size:19px;letter-spacing:.14em;">开始第 1 关</span>
+          </div>
+          <div class="btn2" style="left:258px;top:96px;width:42px;height:56px;font-size:12px;letter-spacing:.1em;">玩<br>法</div>
+          <div class="btn2" style="left:308px;top:96px;width:42px;height:56px;font-size:12px;letter-spacing:.1em;">设<br>置</div>
+          <!-- 两个入口卡 -->
+          <div class="card2" style="left:24px;top:172px;width:150px;height:104px;">
+            <div class="sp2 sig-1" style="position:absolute;left:8px;right:8px;top:8px;height:58px;background-image:url(assets/img/dishA.jpg);"></div>
+            <div style="position:absolute;left:10px;bottom:22px;font-size:10px;letter-spacing:.14em;color:#7A7161;">全部关卡任选</div>
+            <div style="position:absolute;left:10px;bottom:6px;font-size:17px;letter-spacing:.1em;">正篇食单</div>
+          </div>
+          <div class="card2" style="left:202px;top:172px;width:150px;height:104px;">
+            <div class="sp cell-6" style="position:absolute;left:8px;right:8px;top:8px;height:58px;background-image:url(assets/img/food02.jpg);filter:brightness(.8) contrast(1.05);"></div>
+            <div style="position:absolute;left:10px;bottom:22px;font-size:10px;letter-spacing:.14em;color:#7A7161;">挑战黑暗订单</div>
+            <div style="position:absolute;left:10px;bottom:6px;font-size:17px;letter-spacing:.1em;">黑暗挑战</div>
+          </div>
+          <!-- 留白山水 -->
+          <svg style="position:absolute;left:0;right:0;bottom:70px;opacity:.22;" width="375" height="86" viewBox="0 0 375 86" fill="none" stroke="#4A443A" stroke-width="1">
+            <path d="M-10 62c50-3 54-30 86-30s30 20 58 20 34-26 62-26 46 24 84 24 60-14 96-10"/>
+            <path d="M-6 72c46-2 52-14 84-14s32 12 60 12 32-16 60-16 44 14 84 14 56-8 92-4" stroke-opacity=".6"/>
+            <path d="M250 44c8-10 20-10 26-2s-4 16-14 14-14-6-12-12z" stroke-opacity=".7"/>
+          </svg>
+          <!-- 导航 -->
+          <div style="position:absolute;left:20px;right:20px;bottom:16px;">
+            <div style="height:1px;background:rgba(28,27,25,.5);"></div>
+            <div style="display:flex;margin-top:9px;">
+              <div style="flex:1;text-align:center;position:relative;padding-bottom:7px;">
+                <span style="font-size:17px;letter-spacing:.18em;">首页</span>
+                <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:26px;height:2px;background:#B03A2B;"></div>
+              </div>
+              <div style="flex:1;text-align:center;padding-bottom:7px;color:#7A7161;"><span style="font-size:17px;letter-spacing:.18em;">图鉴</span></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>席面大图占上部、纸面板压住下沿的<b>上下分栏</b>不变</li>
+        <li>品牌区四件（小字 / 小横线 / 大标 / 印章）的先后与位置不变</li>
+        <li>正篇进度、已发现料理两条数据、主入口、两个副入口、玩法 / 设置、底部导航，全部原位</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li><b>Title 由 70→32 并压紧</b>：让席面图当主角，标题只做落款；下方补<b>万字纹双线</b>把「品牌层」与「操作层」隔开</li>
+        <li>纸面板顶部改<b>直角 + 1px 描金</b>，去掉圆角与大投影，靠留白分层</li>
+        <li>主入口从「深红烧块」改为<b>朱砂印面</b>：朱底 + 泥金内框 + 上小下大的两行字，按下的像盖章</li>
+        <li>玩法 / 设置从横排小字改为<b>竖排双字签条</b>，与主入口同高，形成「一主二辅」的竖轴</li>
+        <li>两个副入口卡加<b>回纹角花</b>与暗色处理，与主入口的红形成冷暖对比</li>
+        <li>底部导航改「1px 墨线 + 朱色描红」，替代现在的深绿药丸块</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI03 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI03</div>
+    <div class="grow"><h3>选择实验方式 · ModeSelectView</h3><p class="mono">MenuHeader + Rule ｜ 短问句 + 主线大卡 + 三张玩法卡</p></div>
+    <div class="hint"><span class="tag">二级页</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI03.png" alt="现版玩法选择">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div><div class="gold-frame"></div>
+        <div style="position:absolute;left:22px;top:22px;width:30px;height:30px;border:1px solid rgba(28,27,25,.45);display:grid;place-items:center;font-size:15px;color:#4A443A;">‹</div>
+        <div style="position:absolute;left:62px;top:26px;font-size:24px;letter-spacing:.1em;">选择实验方式</div>
+        <div style="position:absolute;right:24px;top:26px;font-size:12px;letter-spacing:.14em;color:#6A5B44;border-bottom:1px solid rgba(176,58,43,.6);padding-bottom:2px;">帮助</div>
+        <div class="dbl-rule" style="top:66px;"><i>卍</i></div>
+        <div style="position:absolute;left:24px;top:84px;font-size:17px;letter-spacing:.08em;color:#4A443A;">今天想研究什么？</div>
+        <!-- 主线大卡 -->
+        <div style="position:absolute;left:20px;right:20px;top:118px;height:168px;background:linear-gradient(180deg,#26231F,#1A1815);box-shadow:inset 0 0 0 1px rgba(201,160,99,.55);">
+          <div style="position:absolute;right:0;top:0;width:176px;height:168px;background-image:url(assets/img/dishA.jpg);background-size:cover;background-position:left center;opacity:.9;"></div>
+          <div style="position:absolute;right:0;top:0;width:176px;height:168px;background:linear-gradient(90deg,#26231F 0%,rgba(38,35,31,.92) 26%,rgba(38,35,31,.25) 100%);"></div>
+          <div style="position:absolute;left:16px;top:14px;font-size:10px;letter-spacing:.26em;color:#C9A063;">主线 / 八大菜系</div>
+          <div style="position:absolute;left:16px;top:34px;font-size:26px;letter-spacing:.12em;color:#FCF5E5;">正篇料理闯关</div>
+          <div style="position:absolute;left:16px;top:70px;width:170px;font-size:11.5px;line-height:1.7;color:#B9AB92;">消除食材并完成料理订单</div>
+          <div class="btn2 zhu" style="left:16px;bottom:14px;width:120px;height:38px;font-size:13px;letter-spacing:.16em;">进入实验 ›</div>
+          <div class="seal-x" style="right:14px;bottom:14px;width:30px;height:30px;font-size:11px;">正篇</div>
+        </div>
+        <!-- 三卡 -->
+        <div class="card2" style="left:20px;right:20px;top:302px;height:146px;">
+          <div class="sp2 sig-1" style="position:absolute;left:12px;top:12px;width:104px;height:100px;background-image:url(assets/img/dishA.jpg);"></div>
+          <div style="position:absolute;left:132px;top:20px;font-size:20px;letter-spacing:.08em;">风味寻访</div>
+          <div style="position:absolute;left:132px;top:50px;width:180px;font-size:11.5px;line-height:1.7;color:#6A5B44;">八系路线从开局任选，每条路线四桌任选</div>
+          <div style="position:absolute;left:132px;bottom:16px;font-size:12.5px;letter-spacing:.14em;color:#B03A2B;border-bottom:1px solid rgba(176,58,43,.5);padding-bottom:2px;">进入实验 ›</div>
+        </div>
+        <div class="card2" style="left:20px;right:20px;top:462px;height:146px;filter:saturate(.75);">
+          <div class="sp cell-7" style="position:absolute;left:12px;top:12px;width:104px;height:100px;background-image:url(assets/img/food01.jpg);"></div>
+          <div style="position:absolute;left:132px;top:20px;font-size:20px;letter-spacing:.08em;">黑暗料理挑战</div>
+          <div style="position:absolute;left:132px;top:50px;width:180px;font-size:11.5px;line-height:1.7;color:#6A5B44;">挑战正篇中的黑暗订单</div>
+          <div style="position:absolute;left:132px;bottom:16px;font-size:12.5px;letter-spacing:.14em;color:#B03A2B;border-bottom:1px solid rgba(176,58,43,.5);padding-bottom:2px;">进入实验 ›</div>
+        </div>
+        <div class="card2" style="left:20px;right:20px;top:622px;height:132px;">
+          <div class="sp cell-10" style="position:absolute;left:12px;top:12px;width:96px;height:100px;background-image:url(assets/img/food02.jpg);"></div>
+          <div style="position:absolute;left:124px;top:18px;font-size:20px;letter-spacing:.08em;">自由实验</div>
+          <div style="position:absolute;left:124px;top:48px;width:190px;font-size:11.5px;line-height:1.7;color:#6A5B44;">自由取材，发现新的配方</div>
+          <div style="position:absolute;left:124px;bottom:14px;font-size:12.5px;letter-spacing:.14em;color:#B03A2B;border-bottom:1px solid rgba(176,58,43,.5);padding-bottom:2px;">进入实验 ›</div>
+        </div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>页眉（返回 / 页名 / 帮助）→ 短问句 → 主线大卡 → 三张玩法卡的纵向顺序</li>
+        <li>每张卡「图 + 标题 + 一句说明 + 进入」四件信息齐备</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>页眉线换<b>金墨双线 + 万字纹</b>；帮助从「？」圆钮改为<b>朱批下划线</b>文字</li>
+        <li>主线大卡由墨绿改为<b>玄墨漆面 + 泥金内框</b>，菜图以 92% 亮度压进卡内，右上角盖「正篇」朱印</li>
+        <li>三张玩法卡全部改为<b>白纸卡 + 回纹角花</b>，图片直角内嵌 1px 金线；「进入实验」从实心按钮降级为朱色批注下划线，减少可点面积的视觉噪音</li>
+        <li>黑暗料理卡<b>降饱和 25%</b>，让主线与普通玩法先被看见</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI04 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI04</div>
+    <div class="grow"><h3>关卡选择 · LevelSelectView</h3><p class="mono">MenuHeader + Rule ｜ 章节卡 + 章节页签 + LevelCard 网格 + 回到当前关</p></div>
+    <div class="hint"><span class="tag">二级页</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI04.png" alt="现版关卡选择">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div><div class="gold-frame"></div>
+        <div style="position:absolute;left:22px;top:22px;width:30px;height:30px;border:1px solid rgba(28,27,25,.45);display:grid;place-items:center;font-size:15px;color:#4A443A;">‹</div>
+        <div style="position:absolute;left:62px;top:26px;font-size:24px;letter-spacing:.1em;">关卡选择</div>
+        <div style="position:absolute;right:24px;top:26px;font-size:12px;letter-spacing:.14em;color:#6A5B44;border-bottom:1px solid rgba(176,58,43,.6);padding-bottom:2px;">帮助</div>
+        <div class="dbl-rule" style="top:66px;"><i>卍</i></div>
+        <!-- 章节卡 -->
+        <div class="card2" style="left:20px;right:20px;top:86px;height:78px;">
+          <div style="position:absolute;left:14px;top:12px;font-size:18px;letter-spacing:.1em;">料理基础实验</div>
+          <div style="position:absolute;left:14px;top:40px;font-size:10.5px;letter-spacing:.14em;color:#7A7161;">已完成 <span class="num" style="color:#4A443A;">0 / 12</span></div>
+          <div class="bar2" style="position:absolute;left:14px;bottom:12px;width:171px;"><div class="fill" style="width:3%;"></div></div>
+          <div class="sp cell-3" style="position:absolute;right:8px;top:8px;width:112px;height:62px;background-image:url(assets/img/food01.jpg);"></div>
+        </div>
+        <!-- 章节页签 -->
+        <div class="chip2 on" style="left:24px;top:178px;width:68px;height:38px;">全部</div>
+        <div class="chip2" style="left:100px;top:178px;width:68px;height:38px;">湘菜</div>
+        <div class="chip2" style="left:176px;top:178px;width:68px;height:38px;">鲁菜</div>
+        <div class="chip2" style="left:252px;top:178px;width:68px;height:38px;">川菜</div>
+        <!-- 关卡网格 -->
+        <div class="card2" style="left:24px;top:232px;width:100px;height:92px;background:rgba(255,252,244,.9);">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#B03A2B;"></div>
+          <div class="num" style="position:absolute;left:12px;top:10px;font-size:22px;color:#B03A2B;">01</div>
+          <div style="position:absolute;left:12px;top:44px;font-size:12px;letter-spacing:.06em;">午饭开灶</div>
+          <div style="position:absolute;left:12px;bottom:10px;font-size:10.5px;letter-spacing:.1em;color:#B03A2B;">可开始</div>
+        </div>
+        <div class="card2" style="left:136px;top:232px;width:100px;height:92px;">
+          <div class="num" style="position:absolute;left:12px;top:10px;font-size:22px;color:#7A7161;">02</div>
+          <div style="position:absolute;left:12px;top:44px;font-size:12px;letter-spacing:.06em;color:#4A443A;">鱼头上桌</div>
+          <div style="position:absolute;left:12px;bottom:10px;font-size:10.5px;letter-spacing:.1em;color:#A2988A;">未开放</div>
+        </div>
+        <div class="card2" style="left:248px;top:232px;width:100px;height:92px;">
+          <div class="num" style="position:absolute;left:12px;top:10px;font-size:22px;color:#7A7161;">03</div>
+          <div style="position:absolute;left:12px;top:44px;font-size:12px;letter-spacing:.06em;color:#4A443A;">客来添菜</div>
+          <div style="position:absolute;left:12px;bottom:10px;font-size:10.5px;letter-spacing:.1em;color:#A2988A;">未开放</div>
+        </div>
+        <div class="card2" style="left:24px;top:340px;width:100px;height:92px;">
+          <div class="num" style="position:absolute;left:12px;top:10px;font-size:22px;color:#7A7161;">04</div>
+          <div style="position:absolute;left:12px;top:44px;font-size:12px;letter-spacing:.06em;color:#4A443A;">两桌午饭</div>
+          <div style="position:absolute;left:12px;bottom:10px;font-size:10.5px;letter-spacing:.1em;color:#A2988A;">未开放</div>
+        </div>
+        <div class="card2" style="left:136px;top:340px;width:100px;height:92px;">
+          <div class="num" style="position:absolute;left:12px;top:10px;font-size:22px;color:#7A7161;">05</div>
+          <div style="position:absolute;left:12px;top:44px;font-size:12px;letter-spacing:.06em;color:#4A443A;">一碟木须</div>
+          <div style="position:absolute;left:12px;bottom:10px;font-size:10.5px;letter-spacing:.1em;color:#A2988A;">未开放</div>
+        </div>
+        <div class="card2" style="left:248px;top:340px;width:100px;height:92px;">
+          <div class="num" style="position:absolute;left:12px;top:10px;font-size:22px;color:#7A7161;">06</div>
+          <div style="position:absolute;left:12px;top:44px;font-size:12px;letter-spacing:.06em;color:#4A443A;">糖醋整鱼</div>
+          <div style="position:absolute;left:12px;bottom:10px;font-size:10.5px;letter-spacing:.1em;color:#A2988A;">未开放</div>
+        </div>
+        <div style="position:absolute;left:24px;right:24px;top:456px;display:flex;align-items:center;gap:10px;">
+          <div style="flex:1;height:1px;background:rgba(201,160,99,.7);"></div>
+          <div style="font-size:10.5px;letter-spacing:.2em;color:#7A7161;">第 一 章 · 共 12 关</div>
+          <div style="flex:1;height:1px;background:rgba(201,160,99,.7);"></div>
+        </div>
+        <svg style="position:absolute;left:60px;bottom:120px;opacity:.2;" width="255" height="90" viewBox="0 0 255 90" fill="none" stroke="#4A443A">
+          <path d="M0 64c34-2 40-22 60-22s26 16 44 16 28-20 48-20 32 18 58 18 30-10 45-8"/>
+          <path d="M0 76c30-2 38-12 56-12s26 10 46 10 30-12 50-12 32 10 56 10 26-4 39-2" stroke-opacity=".6"/>
+        </svg>
+        <div class="btn2 zhu" style="left:20px;right:20px;bottom:26px;height:48px;font-size:16px;letter-spacing:.2em;">回到当前关</div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>章节进度卡 → 章节页签 → 关卡网格 → 底部「回到当前关」的层级与顺序</li>
+        <li>LevelCard 三列网格、卡片内「序号 / 关名 / 状态」三段信息</li>
+        <li>未开放关仍以灰字呈现，不新增锁定图标</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>章节卡改为<b>纸卡 + 右侧小景</b>，进度条换水波纹</li>
+        <li>页签从圆角药丸改为<b>签条</b>（直角 + 1px 墨边），选中用蟹壳青满填；与图鉴筛选共用一套</li>
+        <li>关卡卡序号从阿拉伯数字改为<b>等宽两位数「01」</b>，当前关左侧加 3px 朱线，读起来像册页页码</li>
+        <li>网格下方补一条<b>金线 + 「第一章 · 共 12 关」刻版小字</b>，替代原有的大片空白</li>
+      </ul>
+      <p class="mono" style="margin-top:6px;line-height:1.7;color:#8C2A1E;">注：现版界面稿把关卡画成整行卡，而工程 items/LevelCard 预制体为 108×91（三列）；改版按<b>预制体尺寸</b>排成三列网格，以工程为准。</p>
+    </div>
+  </div>
+
+  <!-- ============ UI05 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI05</div>
+    <div class="grow"><h3>关卡准备 · LevelBriefView</h3><p class="mono">MenuHeader + Rule ｜ 订单大图 / 本次任务 / 本桌备料 / 掌勺提示 / 开始实验</p></div>
+    <div class="hint"><span class="tag">二级页</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI05.png" alt="现版关卡准备">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div><div class="gold-frame"></div>
+        <div style="position:absolute;left:22px;top:22px;width:30px;height:30px;border:1px solid rgba(28,27,25,.45);display:grid;place-items:center;font-size:15px;color:#4A443A;">‹</div>
+        <div style="position:absolute;left:62px;top:26px;font-size:24px;letter-spacing:.1em;">关卡准备</div>
+        <div class="dbl-rule" style="top:66px;"><i>卍</i></div>
+        <!-- 订单大图 -->
+        <div style="position:absolute;left:20px;right:20px;top:84px;height:172px;border:1px solid rgba(28,27,25,.4);background:linear-gradient(180deg,#EFE6D2,#E4D8BC);">
+          <div class="sp cell-0" style="position:absolute;left:3px;right:3px;top:3px;bottom:3px;background-image:url(assets/img/dishA.jpg);"></div>
+          <div style="position:absolute;left:3px;right:3px;top:3px;bottom:3px;border:1px solid rgba(232,211,169,.85);"></div>
+          <div style="position:absolute;left:12px;bottom:-14px;background:#F7F1E3;padding:2px 10px;font-size:10px;letter-spacing:.2em;color:#6A5B44;">正篇 · 第 1 关</div>
+          <div class="seal-x" style="right:10px;top:10px;width:32px;height:32px;font-size:11px;">一<br>关</div>
+        </div>
+        <div style="position:absolute;left:22px;top:268px;font-size:21px;letter-spacing:.12em;">料理订单 · 午饭开灶</div>
+        <!-- 本次任务 -->
+        <div style="position:absolute;left:24px;top:306px;font-size:11px;letter-spacing:.22em;color:#6A5B44;">本 次 任 务</div>
+        <div style="position:absolute;left:24px;right:24px;top:326px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;height:28px;border-bottom:1px dotted rgba(28,27,25,.25);">
+            <span style="font-size:13.5px;">制作辣椒炒肉</span><span class="num" style="font-size:13.5px;color:#B03A2B;">× 1</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;height:28px;border-bottom:1px dotted rgba(28,27,25,.25);">
+            <span style="font-size:13.5px;">完成三同（两份青椒成对消除）</span><span class="num" style="font-size:13.5px;color:#B03A2B;">2 组</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;height:28px;">
+            <span style="font-size:13.5px;">清空棋盘</span><span class="num" style="font-size:13.5px;color:#B03A2B;">8 件</span>
+          </div>
+        </div>
+        <!-- 本桌备料 -->
+        <div style="position:absolute;left:24px;top:432px;font-size:11px;letter-spacing:.22em;color:#6A5B44;">本 桌 备 料</div>
+        <div style="position:absolute;left:24px;top:454px;display:flex;gap:10px;">
+          <div style="width:88px;">
+            <div class="sp cell-8" style="width:88px;height:66px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/food02.jpg);"></div>
+            <div style="font-size:10.5px;letter-spacing:.08em;color:#4A443A;margin-top:5px;">青椒片 ×3</div>
+          </div>
+          <div style="width:88px;">
+            <div class="sp cell-10" style="width:88px;height:66px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/food02.jpg);"></div>
+            <div style="font-size:10.5px;letter-spacing:.08em;color:#4A443A;margin-top:5px;">猪肉片 ×2</div>
+          </div>
+          <div style="width:88px;">
+            <div class="sp cell-12" style="width:88px;height:66px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/food01.jpg);"></div>
+            <div style="font-size:10.5px;letter-spacing:.08em;color:#4A443A;margin-top:5px;">蒜蓉 ×1</div>
+          </div>
+        </div>
+        <!-- 掌勺提示 -->
+        <div style="position:absolute;left:24px;top:552px;font-size:11px;letter-spacing:.22em;color:#6A5B44;">掌 勺 提 示</div>
+        <div style="position:absolute;left:24px;right:24px;top:574px;height:96px;background:rgba(255,252,244,.55);border-left:2px solid rgba(201,160,99,.9);padding:12px 14px;">
+          <div style="font-size:12px;line-height:1.75;color:#4A443A;">收集槽 7 格、不限步数、不限时间。<br>交菜前请清空棋盘，注意为配方留料。</div>
+          <div style="margin-top:8px;font-size:11px;letter-spacing:.1em;color:#7A7161;">本桌不限步 · 不限时</div>
+        </div>
+        <div class="btn2 zhu" style="left:20px;right:20px;bottom:26px;height:48px;font-size:16px;letter-spacing:.24em;">开始实验</div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>订单大图 → 本次任务清单 → 本桌备料 → 掌勺提示 → 开始实验，五段结构不变</li>
+        <li>任务三条（制作 / 三同 / 清盘）与备料三种食材的数量标记不变</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>订单图加<b>双框（墨外框 + 泥金内框）</b>，关号改为压在图片下沿的<b>骑缝签</b>，右上盖「一关」朱印</li>
+        <li>任务清单从圆角行改为<b>点线分隔的册页行</b>，数量用朱色等宽数字</li>
+        <li>备料格子由散落小图改为<b>统一 88×66 的料签</b>，图片直角、1px 墨边，名称在下方刻版小字</li>
+        <li>掌勺提示从浅色圆角块改为<b>左侧金线的批注块</b>，像是朱批旁注，不再像一个按钮</li>
+        <li>底部按钮改朱砂印面，与首页、结算统一</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI07 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI07</div>
+    <div class="grow"><h3>局内主界面 · GameScene / BoardView</h3><p class="mono">MenuHeader + Rule ｜ 本次订单 / 备菜案台 / 配方条 / 收集槽 / 五格工具条</p></div>
+    <div class="hint"><span class="tag">核心界面</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI07.png" alt="现版局内主界面">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div>
+        <div style="position:absolute;left:20px;top:18px;width:30px;height:30px;border:1px solid rgba(28,27,25,.45);display:grid;place-items:center;font-size:15px;color:#4A443A;">‹</div>
+        <div style="position:absolute;left:60px;top:18px;font-size:20px;letter-spacing:.12em;">第 1 关</div>
+        <div style="position:absolute;left:60px;top:42px;font-size:10.5px;letter-spacing:.2em;color:#7A7161;">料理订单</div>
+        <div style="position:absolute;right:22px;top:20px;font-size:11.5px;letter-spacing:.16em;color:#4A443A;border:1px solid rgba(28,27,25,.4);padding:4px 8px;">暂 停</div>
+        <div class="dbl-rule" style="top:62px;"><i>卍</i></div>
+        <!-- 订单条 -->
+        <div style="position:absolute;left:18px;right:18px;top:74px;height:54px;background:linear-gradient(180deg,#26231F,#191714);box-shadow:inset 0 0 0 1px rgba(201,160,99,.45);">
+          <div style="position:absolute;left:12px;top:8px;font-size:10px;letter-spacing:.2em;color:#C9A063;">本次订单</div>
+          <div style="position:absolute;left:12px;top:26px;font-size:12.5px;letter-spacing:.06em;color:#F4E8CE;">辣椒炒肉 × 1</div>
+          <div style="position:absolute;left:132px;top:28px;font-size:10.5px;letter-spacing:.1em;color:#B9AB92;">清盘 · 三同 <span class="num">0/2</span></div>
+          <div class="sp cell-0" style="position:absolute;right:8px;top:6px;width:42px;height:42px;background-image:url(assets/img/dishA.jpg);border:1px solid rgba(201,160,99,.5);"></div>
+        </div>
+        <div style="position:absolute;left:20px;top:136px;font-size:10.5px;letter-spacing:.1em;color:#7A7161;">移开上层食材，露出下层的同类。</div>
+        <div class="btn2" style="left:20px;top:154px;width:84px;height:32px;font-size:12px;letter-spacing:.1em;">加工台</div>
+        <div class="btn2" style="left:112px;top:154px;width:84px;height:32px;font-size:12px;letter-spacing:.1em;">切换区域</div>
+        <div style="position:absolute;right:22px;top:160px;font-size:10.5px;letter-spacing:.14em;color:#B03A2B;">剩余 9 件</div>
+        <!-- 案台 -->
+        <div class="board2" style="left:18px;right:18px;top:194px;height:372px;">
+          <div class="grid"></div>
+          <div class="corner" style="left:4px;top:4px;border-right:none;border-bottom:none;"></div>
+          <div class="corner" style="right:4px;top:4px;border-left:none;border-bottom:none;"></div>
+          <div class="corner" style="left:4px;bottom:4px;border-right:none;border-top:none;"></div>
+          <div class="corner" style="right:4px;bottom:4px;border-left:none;border-top:none;"></div>
+          <!-- 牌 -->
+          <div class="tile2" style="left:26px;top:34px;width:52px;height:52px;"><div class="pic sp cell-8" style="background-image:url(assets/img/food02.jpg);"></div></div>
+          <div class="tile2" style="left:96px;top:22px;width:52px;height:52px;"><div class="pic sp cell-8" style="background-image:url(assets/img/food02.jpg);"></div></div>
+          <div class="tile2" style="left:176px;top:44px;width:52px;height:52px;"><div class="pic sp cell-10" style="background-image:url(assets/img/food02.jpg);"></div></div>
+          <div class="tile2" style="left:246px;top:26px;width:52px;height:52px;"><div class="pic sp cell-4" style="background-image:url(assets/img/food02.jpg);"></div></div>
+          <div class="tile2 dim" style="left:40px;top:112px;width:52px;height:52px;"><div class="pic sp cell-6" style="background-image:url(assets/img/food01.jpg);"></div>
+            <div style="position:absolute;left:-4px;bottom:-6px;background:#5F7A73;color:#F4EEE0;font-size:8px;padding:1px 4px;letter-spacing:.08em;">冰封</div>
+          </div>
+          <div class="tile2" style="left:126px;top:120px;width:52px;height:52px;"><div class="pic sp cell-8" style="background-image:url(assets/img/food02.jpg);"></div></div>
+          <div class="tile2" style="left:208px;top:132px;width:52px;height:52px;"><div class="pic sp cell-12" style="background-image:url(assets/img/food01.jpg);"></div></div>
+          <div class="tile2" style="left:60px;top:196px;width:52px;height:52px;"><div class="pic sp cell-13" style="background-image:url(assets/img/food01.jpg);"></div></div>
+          <div class="tile2" style="left:150px;top:210px;width:52px;height:52px;"><div class="pic sp cell-10" style="background-image:url(assets/img/food02.jpg);"></div></div>
+          <div class="tile2" style="left:246px;top:196px;width:52px;height:52px;"><div class="pic sp cell-2" style="background-image:url(assets/img/food01.jpg);"></div></div>
+          <div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:10px;letter-spacing:.24em;color:rgba(255,246,225,.55);">备 菜 案 台</div>
+        </div>
+        <!-- 配方条 -->
+        <div class="btn2" style="left:18px;right:18px;top:578px;height:42px;font-size:13px;letter-spacing:.14em;color:#7A7161;background:rgba(255,252,243,.4);">暂无可合成配方</div>
+        <!-- 收集槽 -->
+        <div style="position:absolute;left:18px;right:18px;top:630px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-size:11px;letter-spacing:.22em;color:#6A5B44;">收 集 槽</span>
+            <span class="num" style="font-size:11px;color:#4A443A;">0 / 7</span>
+          </div>
+          <div style="display:flex;gap:5px;margin-top:8px;">
+            <div style="width:44px;height:44px;border:1px solid rgba(28,27,25,.3);background:rgba(239,230,210,.75);"></div>
+            <div style="width:44px;height:44px;border:1px solid rgba(28,27,25,.3);background:rgba(239,230,210,.75);"></div>
+            <div style="width:44px;height:44px;border:1px solid rgba(28,27,25,.3);background:rgba(239,230,210,.75);"></div>
+            <div style="width:44px;height:44px;border:1px solid rgba(28,27,25,.3);background:rgba(239,230,210,.75);"></div>
+            <div style="width:44px;height:44px;border:1px solid rgba(28,27,25,.3);background:rgba(239,230,210,.75);"></div>
+            <div style="width:44px;height:44px;border:1px solid rgba(28,27,25,.3);background:rgba(239,230,210,.75);"></div>
+            <div style="width:44px;height:44px;border:1px solid rgba(28,27,25,.3);background:rgba(239,230,210,.75);"></div>
+          </div>
+        </div>
+        <!-- 工具条 -->
+        <div style="position:absolute;left:16px;right:16px;bottom:18px;">
+          <div style="height:1px;background:rgba(201,160,99,.85);margin-bottom:8px;"></div>
+          <div style="display:flex;">
+            <div class="tool2" style="flex:1;height:46px;">
+              <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M5 12a7 7 0 1 0 2-4.9"/><path d="M4 5v3.5h3.5"/></svg></div>
+              <div class="cap">撤回 0</div>
+            </div>
+            <div class="tool2" style="flex:1;height:46px;">
+              <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M8 4l7 8-7 8"/><path d="M13 8h7"/></svg></div>
+              <div class="cap">移出 0</div>
+            </div>
+            <div class="tool2" style="flex:1;height:46px;">
+              <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" stroke-opacity=".45"/></svg></div>
+              <div class="cap">洗牌 0</div>
+            </div>
+            <div class="tool2" style="flex:1;height:46px;">
+              <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M4 10h16a8 8 0 0 1-16 0z"/><path d="M9 10V6M15 10V6"/></svg></div>
+              <div class="cap">扩容 0</div>
+            </div>
+            <div class="tool2" style="flex:1;height:46px;">
+              <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="5" width="16" height="14"/><path d="M7 9h10M7 12h10M7 15h6"/></svg></div>
+              <div class="cap">更多</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>页眉（返回 / 关名 / 暂停）→ 订单条 → 加工台与切换区域 → 案台 → 配方条 → 收集槽 → 五格工具条</li>
+        <li>牌的遮挡关系：变暗的牌压在下层，移开上层后原位亮起（图中「冰封」牌保留 dim 处理）</li>
+        <li>五格工具条的名称与存量数字、收集槽 7 格全部不变</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>订单条由墨绿圆角块改为<b>玄墨漆面 + 泥金内框</b>，右侧菜图裁圆→裁方并加金边</li>
+        <li>案台从「绿色软垫」改为<b>榆木案台 + 刻线格目 + 四角铜包角</b>，牌落在格目上，遮挡关系一眼可读（这是本次对玩法可读性帮助最大的一处）</li>
+        <li>牌面圆角 5→2px，加 1px 墨边与上缘高光，「纸牌」变「骨牌」</li>
+        <li>冰封状态签换青灰底 + 冰青字，状态色不再与朱色主操作抢注意力</li>
+        <li>工具条去掉五个圆角块，改为<b>金线 + 线描器物 + 刻版小字</b>，整条压成一条「器物架」</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI10 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI10</div>
+    <div class="grow"><h3>新菜入册 · DiscoveryRevealView</h3><p class="mono">ServingHeader ｜ 成品特写 / 首次收录 / 分数与用料 / 继续实验</p></div>
+    <div class="hint"><span class="tag">整屏</span><span class="tag g" style="margin-left:6px;">仪式时刻</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI10.png" alt="现版新菜入册">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div><div class="gold-frame"></div>
+        <div style="position:absolute;left:22px;top:20px;font-size:26px;letter-spacing:.14em;">新菜入册</div>
+        <div style="position:absolute;right:24px;top:28px;font-size:11px;letter-spacing:.14em;color:#B03A2B;">图鉴 ＋1</div>
+        <div class="dbl-rule" style="top:64px;"><i>卍</i></div>
+        <!-- 成品特写 -->
+        <div style="position:absolute;left:20px;right:20px;top:82px;height:300px;background:#E4D8BC;border:1px solid rgba(28,27,25,.4);">
+          <div class="sig-0 sp2" style="position:absolute;inset:3px;background-image:url(assets/img/dishA.jpg);"></div>
+          <div style="position:absolute;inset:3px;border:1px solid rgba(232,211,169,.85);"></div>
+          <div class="seal-x" style="right:12px;top:12px;width:36px;height:36px;font-size:10px;background:#3E5A52;">新<br>入册</div>
+        </div>
+        <div style="position:absolute;left:22px;top:392px;font-size:10.5px;letter-spacing:.3em;color:#B03A2B;">首 次 收 录</div>
+        <div style="position:absolute;left:20px;top:410px;font-size:34px;letter-spacing:.12em;">辣椒炒肉</div>
+        <div style="position:absolute;left:22px;top:456px;font-size:11px;letter-spacing:.1em;color:#7A7161;">湘菜 · 日常家常 · 正篇第 1 关</div>
+        <!-- 记录 -->
+        <div style="position:absolute;left:20px;right:20px;top:488px;border-top:1px solid rgba(28,27,25,.4);border-bottom:1px solid rgba(28,27,25,.4);padding:12px 0 0;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-size:12.5px;letter-spacing:.1em;color:#4A443A;">合成基础分</span>
+            <span class="num" style="font-size:22px;color:#B03A2B;">120</span>
+          </div>
+          <div style="height:1px;background:rgba(201,160,99,.8);margin:12px 0 10px;"></div>
+          <div style="font-size:10.5px;letter-spacing:.22em;color:#6A5B44;">配 方 用 料</div>
+          <div style="display:flex;gap:10px;margin-top:8px;">
+            <div style="width:64px;">
+              <div class="sp cell-8" style="width:64px;height:46px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/food02.jpg);"></div>
+              <div style="font-size:9.5px;color:#4A443A;margin-top:4px;letter-spacing:.06em;">青椒片</div>
+            </div>
+            <div style="width:64px;">
+              <div class="sp cell-10" style="width:64px;height:46px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/food02.jpg);"></div>
+              <div style="font-size:9.5px;color:#4A443A;margin-top:4px;letter-spacing:.06em;">猪肉片</div>
+            </div>
+            <div style="width:64px;">
+              <div class="sp cell-12" style="width:64px;height:46px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/food01.jpg);"></div>
+              <div style="font-size:9.5px;color:#4A443A;margin-top:4px;letter-spacing:.06em;">蒜蓉</div>
+            </div>
+          </div>
+        </div>
+        <div class="btn2 zhu" style="left:20px;right:20px;bottom:24px;height:48px;font-size:16px;letter-spacing:.24em;">继续实验</div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>页眉（新菜入册 / 图鉴＋1）→ 成品特写 → 首次收录 + 菜名 → 分数与配方用料 → 继续实验</li>
+        <li>成品图仍是最大一块（300px 高），「先看图、再看名、再看分」的阅读顺序不变</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>成品图加<b>双层框 + 泥金内缘</b>，右上盖青印「新入册」——入册是「登记」动作，用印不用字牌</li>
+        <li>菜名 38→34 并加字距，下方补一行<b>刻版小字</b>（湘菜 · 日常家常 · 正篇第 1 关），替代空行</li>
+        <li>分数区由浅色圆角块改为<b>上下墨线夹住的一条账目行</b>，朱色等宽数字收在右端</li>
+        <li>配方用料统一为 64×46 料签，为后面图鉴详情的用料行立规矩</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI13 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI13</div>
+    <div class="grow"><h3>实验工具箱 · ToolboxSheet</h3><p class="mono">KitchenHeader + Handle + TitlePlaque ｜ ToolRow 列表 + 返回实验台</p></div>
+    <div class="hint"><span class="tag">弹层</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI13.png" alt="现版实验工具箱">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="img-fill" style="inset:0;background-image:url(assets/img/food01.jpg);filter:brightness(.5) saturate(.6);"></div>
+        <div style="position:absolute;inset:0;background:rgba(20,18,16,.62);"></div>
+        <div style="position:absolute;inset:0;opacity:.06;background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);"></div>
+        <div style="position:absolute;left:0;right:0;top:224px;bottom:0;background:linear-gradient(180deg,#FAF5E8,#F1E8D4);box-shadow:0 -12px 30px rgba(0,0,0,.35);">
+          <div style="position:absolute;left:0;right:0;top:0;height:1px;background:rgba(28,27,25,.5);"></div>
+          <div class="dbl-rule" style="top:14px;"><i>卍</i></div>
+          <div style="position:absolute;left:24px;top:32px;font-size:24px;letter-spacing:.1em;">实验工具箱</div>
+          <div style="position:absolute;right:24px;top:38px;font-size:10.5px;letter-spacing:.16em;color:#7A7161;">存量不足时不可用</div>
+          <!-- 5 行 -->
+          <div style="position:absolute;left:24px;right:24px;top:76px;">
+            <div style="display:flex;align-items:center;height:56px;border-bottom:1px dotted rgba(28,27,25,.3);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M5 12a7 7 0 1 0 2-4.9"/><path d="M4 5v3.5h3.5"/></svg>
+              <div style="margin-left:14px;flex:1;">
+                <div style="font-size:15px;letter-spacing:.1em;">撤回</div>
+                <div style="font-size:10px;letter-spacing:.1em;color:#7A7161;">存量 0 · 撤回上一步</div>
+              </div>
+              <div class="btn2" style="position:relative;width:64px;height:34px;font-size:12px;color:#A2988A;border-color:rgba(28,27,25,.2);">使用</div>
+            </div>
+            <div style="display:flex;align-items:center;height:56px;border-bottom:1px dotted rgba(28,27,25,.3);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M8 4l7 8-7 8"/><path d="M13 8h7"/></svg>
+              <div style="margin-left:14px;flex:1;">
+                <div style="font-size:15px;letter-spacing:.1em;">移除</div>
+                <div style="font-size:10px;letter-spacing:.1em;color:#7A7161;">存量 0 · 移出一张食材牌</div>
+              </div>
+              <div class="btn2" style="position:relative;width:64px;height:34px;font-size:12px;color:#A2988A;border-color:rgba(28,27,25,.2);">使用</div>
+            </div>
+            <div style="display:flex;align-items:center;height:56px;border-bottom:1px dotted rgba(28,27,25,.3);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" stroke-opacity=".45"/></svg>
+              <div style="margin-left:14px;flex:1;">
+                <div style="font-size:15px;letter-spacing:.1em;">洗牌</div>
+                <div style="font-size:10px;letter-spacing:.1em;color:#7A7161;">存量 0 · 重排案台牌面</div>
+              </div>
+              <div class="btn2" style="position:relative;width:64px;height:34px;font-size:12px;color:#A2988A;border-color:rgba(28,27,25,.2);">使用</div>
+            </div>
+            <div style="display:flex;align-items:center;height:56px;border-bottom:1px dotted rgba(28,27,25,.3);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><path d="M4 10h16a8 8 0 0 1-16 0z"/><path d="M9 10V6M15 10V6"/></svg>
+              <div style="margin-left:14px;flex:1;">
+                <div style="font-size:15px;letter-spacing:.1em;">扩容</div>
+                <div style="font-size:10px;letter-spacing:.1em;color:#7A7161;">存量 0 · 收集槽 +1 格</div>
+              </div>
+              <div class="btn2" style="position:relative;width:64px;height:34px;font-size:12px;color:#A2988A;border-color:rgba(28,27,25,.2);">使用</div>
+            </div>
+            <div style="display:flex;align-items:center;height:56px;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="5" width="16" height="14"/><path d="M7 9h10M7 12h10M7 15h6"/></svg>
+              <div style="margin-left:14px;flex:1;">
+                <div style="font-size:15px;letter-spacing:.1em;">灵感提示</div>
+                <div style="font-size:10px;letter-spacing:.1em;color:#7A7161;">存量 0 · 提示一条可用配方</div>
+              </div>
+              <div class="btn2" style="position:relative;width:64px;height:34px;font-size:12px;color:#A2988A;border-color:rgba(28,27,25,.2);">使用</div>
+            </div>
+          </div>
+          <div class="btn2" style="left:24px;right:24px;bottom:22px;height:44px;font-size:14px;letter-spacing:.2em;">返回实验台</div>
+        </div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>弹层头（标题 + 分隔）→ 道具行列表（图标 / 名 / 存量 / 使用）→ 返回实验台</li>
+        <li>「存量 0 → 使用不可点」的禁用逻辑与位置不变，这里只换皮肤</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>遮罩从纯黑改为<b>墨色 62% + 纸纹噪点</b>，背后菜照仍隐约可见，弹层仍属「纸」这一层</li>
+        <li>圆角卡片体改为<b>整幅折页</b>：顶部双线 + 万字当作拉手，替代现在的短横把手</li>
+        <li>行分隔从空白改为<b>点线</b>（账册感），图标换 26px 线描器物</li>
+        <li>「使用」按钮统一为<b>白纸 + 墨边 + 金内线</b>，禁用时整枚降到烟墨 40%，不再靠浅灰圆角块</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI16 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI16</div>
+    <div class="grow"><h3>实验报告 · WinResultView</h3><p class="mono">MenuHeader + Rule ｜ 报告卡 / 完成记录 / 新增图鉴 / 下一关 / 两个次操作</p></div>
+    <div class="hint"><span class="tag">二级页</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI16.png" alt="现版胜利结算">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div><div class="gold-frame"></div>
+        <div style="position:absolute;left:22px;top:20px;font-size:24px;letter-spacing:.12em;">实验报告</div>
+        <div class="dbl-rule" style="top:62px;"><i>卍</i></div>
+        <!-- 报告卡 -->
+        <div style="position:absolute;left:18px;right:18px;top:80px;height:330px;border:1px solid rgba(28,27,25,.4);background:rgba(255,252,244,.5);">
+          <div class="sig-0 sp2" style="position:absolute;left:3px;right:3px;top:3px;height:166px;background-image:url(assets/img/dishA.jpg);"></div>
+          <div style="position:absolute;left:3px;right:3px;top:3px;height:166px;border:1px solid rgba(232,211,169,.8);"></div>
+          <div style="position:absolute;left:14px;top:182px;font-size:10.5px;letter-spacing:.18em;color:#6A5B44;">正篇 / 第 1 关</div>
+          <div style="position:absolute;left:14px;top:200px;font-size:26px;letter-spacing:.1em;">午饭开灶</div>
+          <div style="position:absolute;right:16px;top:196px;letter-spacing:.16em;font-size:20px;color:#B03A2B;">★★★</div>
+          <div style="position:absolute;left:14px;top:240px;font-size:22px;letter-spacing:.2em;color:#B03A2B;">实验成功！</div>
+          <div class="num" style="position:absolute;left:14px;top:278px;font-size:12.5px;color:#4A443A;">360 分　·　用步 8　·　峰值 4 格</div>
+          <div class="seal-x" style="right:14px;top:246px;width:34px;height:34px;font-size:10px;">付<br>讫</div>
+        </div>
+        <!-- 完成记录 -->
+        <div style="position:absolute;left:20px;top:428px;font-size:11px;letter-spacing:.22em;color:#6A5B44;">本 局 完 成 记 录</div>
+        <div style="position:absolute;left:18px;right:18px;top:446px;">
+          <div style="display:flex;align-items:center;height:58px;border-bottom:1px solid rgba(28,27,25,.25);">
+            <div class="sp cell-0" style="width:44px;height:38px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/dishA.jpg);"></div>
+            <div style="margin-left:12px;flex:1;">
+              <div style="font-size:13.5px;letter-spacing:.06em;">制作辣椒炒肉</div>
+              <div style="font-size:10px;color:#7A7161;letter-spacing:.08em;">鲜青椒切块入锅</div>
+            </div>
+            <div class="num" style="font-size:15px;color:#B03A2B;">1 / 1</div>
+          </div>
+          <div style="display:flex;align-items:center;height:58px;border-bottom:1px solid rgba(28,27,25,.25);">
+            <div style="width:44px;height:38px;border:1px solid rgba(28,27,25,.3);display:grid;place-items:center;font-size:11px;color:#6A5B44;background:rgba(239,230,210,.8);">三同</div>
+            <div style="margin-left:12px;flex:1;">
+              <div style="font-size:13.5px;letter-spacing:.06em;">完成三同并清盘</div>
+              <div style="font-size:10px;color:#7A7161;letter-spacing:.08em;">棋盘备料已收尽</div>
+            </div>
+            <div class="num" style="font-size:15px;color:#B03A2B;">2 / 2</div>
+          </div>
+        </div>
+        <div style="position:absolute;left:20px;top:582px;font-size:11px;letter-spacing:.16em;color:#4A443A;">本局新增图鉴 <span class="num" style="color:#B03A2B;">1</span></div>
+        <div class="btn2 zhu" style="left:18px;right:18px;top:620px;height:50px;font-size:17px;letter-spacing:.16em;">下一关 · 鱼头上桌</div>
+        <div class="btn2" style="left:18px;top:692px;width:164px;height:46px;font-size:14px;letter-spacing:.14em;">关卡选择</div>
+        <div class="btn2" style="left:193px;right:18px;top:692px;height:46px;font-size:14px;letter-spacing:.14em;">再玩一次</div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>报告卡（图 / 关名 / 三星 / 成功 / 分数）→ 完成记录两条 → 新增图鉴 → 下一关 → 关卡选择与再玩一次</li>
+        <li>三星仍是图形化表现，分数行三组数据（分数 / 用步 / 峰值）顺序不变</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>报告卡变成<b>一张回执</b>：图在上，名字在下，右端盖「付讫」朱印——实验报告是这个游戏的「结账单」</li>
+        <li>「成功！」保留朱色，但字距拉开到 .2em，慢下来的读法更有仪式</li>
+        <li>完成记录行加<b>点线/细线分隔与左侧小料签</b>，数量仍用朱色等宽数字</li>
+        <li>主按钮与两个次按钮拉开层级：朱印面 vs 白纸墨边，避免现在三个按钮同权重</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI18 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI18</div>
+    <div class="grow"><h3>料理图鉴 · RecipeBookView</h3><p class="mono">Backdrop + SafeArea ｜ 收录进度 / 搜索 / 四档筛选 / RecipeCard 双列 / Navigation</p></div>
+    <div class="hint"><span class="tag">整屏</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI18.png" alt="现版料理图鉴">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div><div class="gold-frame"></div>
+        <div style="position:absolute;left:26px;top:26px;font-size:11px;letter-spacing:.28em;color:#6A5B44;">八大菜系 · 料理档案</div>
+        <div style="position:absolute;right:24px;top:24px;font-size:11.5px;letter-spacing:.14em;color:#4A443A;border-bottom:1px solid rgba(176,58,43,.6);padding-bottom:2px;">帮助</div>
+        <div style="position:absolute;left:22px;top:44px;font-size:34px;letter-spacing:.14em;">料理图鉴</div>
+        <div style="position:absolute;left:24px;top:92px;display:flex;gap:14px;align-items:baseline;">
+          <span style="font-size:10.5px;letter-spacing:.16em;color:#6A5B44;">已发现料理</span>
+          <span class="num" style="font-size:15px;color:#B03A2B;">12 / 160</span>
+          <span style="font-size:10.5px;letter-spacing:.16em;color:#6A5B44;margin-left:auto;">寻艺 <span class="num" style="color:#4A443A;">1 / 24</span></span>
+        </div>
+        <div class="bar2" style="left:24px;right:24px;top:116px;"><div class="fill" style="width:7.5%;"></div></div>
+        <div class="dbl-rule" style="top:130px;"><i>卍</i></div>
+        <!-- 搜索 -->
+        <div style="position:absolute;left:22px;right:22px;top:146px;height:40px;border:1px solid rgba(28,27,25,.4);background:rgba(255,252,244,.55);display:flex;align-items:center;padding:0 10px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9A063" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>
+          <span style="margin-left:8px;font-size:12px;letter-spacing:.08em;color:#8C8477;">搜索已发现料理</span>
+        </div>
+        <!-- 筛选 -->
+        <div class="chip2 on" style="left:22px;top:200px;width:72px;height:36px;">全部</div>
+        <div class="chip2" style="left:102px;top:200px;width:72px;height:36px;">普通</div>
+        <div class="chip2" style="left:182px;top:200px;width:72px;height:36px;">奇葩</div>
+        <div class="chip2" style="left:262px;top:200px;width:72px;height:36px;">黑暗</div>
+        <!-- 卡片 -->
+        <div class="card2" style="left:20px;top:250px;width:164px;height:152px;">
+          <div class="sig-0 sp2" style="position:absolute;left:3px;top:3px;width:156px;height:98px;background-image:url(assets/img/dishA.jpg);"></div>
+          <div style="position:absolute;left:7px;top:107px;font-size:16px;letter-spacing:.08em;">辣椒炒肉</div>
+          <div style="position:absolute;left:7px;top:130px;font-size:10.5px;letter-spacing:.06em;color:#7A7161;">湘菜 · 日常家常</div>
+        </div>
+        <div class="card2" style="left:191px;top:250px;width:164px;height:152px;">
+          <div class="sig-1 sp2" style="position:absolute;left:3px;top:3px;width:156px;height:98px;background-image:url(assets/img/dishA.jpg);"></div>
+          <div style="position:absolute;left:7px;top:107px;font-size:16px;letter-spacing:.08em;">油焖大虾</div>
+          <div style="position:absolute;left:7px;top:130px;font-size:10.5px;letter-spacing:.06em;color:#7A7161;">鲁菜 · 已做</div>
+        </div>
+        <div class="card2" style="left:20px;top:412px;width:164px;height:152px;">
+          <div class="sig-2 sp2" style="position:absolute;left:3px;top:3px;width:156px;height:98px;background-image:url(assets/img/dishA.jpg);"></div>
+          <div style="position:absolute;left:7px;top:107px;font-size:16px;letter-spacing:.08em;">虾饺</div>
+          <div style="position:absolute;left:7px;top:130px;font-size:10.5px;letter-spacing:.06em;color:#7A7161;">粤菜 · 已做</div>
+        </div>
+        <div class="card2" style="left:191px;top:412px;width:164px;height:152px;">
+          <div style="position:absolute;left:3px;top:3px;width:156px;height:98px;border:1px solid rgba(28,27,25,.2);background:rgba(239,230,210,.9);display:grid;place-items:center;">
+            <img src="assets/img/unknown.png" style="width:74px;opacity:.55;filter:grayscale(.3);" alt="未发现">
+          </div>
+          <div style="position:absolute;left:7px;top:107px;font-size:16px;letter-spacing:.08em;color:#6A5B44;">寻艺盖碗</div>
+          <div style="position:absolute;left:7px;top:130px;font-size:10.5px;letter-spacing:.06em;color:#A2988A;">未发现 · 未领图</div>
+        </div>
+        <!-- 导航 -->
+        <div style="position:absolute;left:20px;right:20px;bottom:16px;">
+          <div style="height:1px;background:rgba(28,27,25,.5);"></div>
+          <div style="display:flex;margin-top:9px;">
+            <div style="flex:1;text-align:center;padding-bottom:7px;color:#7A7161;"><span style="font-size:17px;letter-spacing:.18em;">首页</span></div>
+            <div style="flex:1;text-align:center;position:relative;padding-bottom:7px;">
+              <span style="font-size:17px;letter-spacing:.18em;">图鉴</span>
+              <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:26px;height:2px;background:#B03A2B;"></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>品牌小字 → 大标 → 收录进度（与「寻艺」并列）→ 搜索 → 四档筛选 → 双列卡片 → 底部导航</li>
+        <li>RecipeCard 的「图 / 名 / 类别」三段信息与两列宽度不变</li>
+        <li>未发现料理仍用「盖碗 + 灰字」表达，不额外加锁</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>大标从 26 提升到 <b>34</b> 并加字距，让「料理图鉴」像册页封面题字；小字与标题之间补刻版字号差</li>
+        <li>banner 背景图改为极淡<b>缠枝暗纹</b>（6% 墨），图鉴不再抢菜品颜色</li>
+        <li>搜索框由圆角药丸改为<b>直角款 + 铜镜描边图标</b>；筛选签条与关卡页签共用一套</li>
+        <li>卡片图直角、1px 墨边、泥金内缘；卡与卡之间留 7px 纸缝，不再用圆角白卡浮在底上</li>
+        <li>底部导航：文字 + 朱色描红，与首页完全一致（现在首页是深绿药丸、图鉴是另一套）</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI19 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI19</div>
+    <div class="grow"><h3>菜谱详情 · RecipeDetailView</h3><p class="mono">MenuHeader + Rule ｜ 成品大图 / 类别 / 菜名 / 档案 / 用料与步骤 / 挑战对应关卡</p></div>
+    <div class="hint"><span class="tag">二级页</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI19.png" alt="现版菜谱详情">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div><div class="gold-frame"></div>
+        <div style="position:absolute;left:22px;top:22px;width:30px;height:30px;border:1px solid rgba(28,27,25,.45);display:grid;place-items:center;font-size:15px;color:#4A443A;">‹</div>
+        <div style="position:absolute;left:62px;top:26px;font-size:24px;letter-spacing:.1em;">菜谱详情</div>
+        <div class="dbl-rule" style="top:66px;"><i>卍</i></div>
+        <div style="position:absolute;left:20px;right:20px;top:84px;height:212px;background:#E4D8BC;border:1px solid rgba(28,27,25,.4);">
+          <div class="sig-0 sp2" style="position:absolute;inset:3px;background-image:url(assets/img/dishA.jpg);"></div>
+          <div style="position:absolute;inset:3px;border:1px solid rgba(232,211,169,.85);"></div>
+          <div class="seal-x" style="left:14px;top:14px;width:34px;height:34px;font-size:10px;">已<br>入册</div>
+        </div>
+        <div style="position:absolute;left:22px;top:308px;font-size:10.5px;letter-spacing:.26em;color:#B03A2B;">湘 菜 · 正 式 册</div>
+        <div style="position:absolute;left:20px;top:322px;font-size:30px;letter-spacing:.12em;">辣椒炒肉</div>
+        <div style="position:absolute;left:22px;right:22px;top:366px;font-size:12px;line-height:1.75;color:#4A443A;">鲜青椒切块，与猪肉片同炒，出锅前留一段葱白提香。<br>日常家常味，湘菜馆的头一道下饭菜。</div>
+        <!-- 用料 -->
+        <div style="position:absolute;left:20px;right:20px;top:424px;">
+          <div style="font-size:10.5px;letter-spacing:.22em;color:#6A5B44;">配 方 用 料</div>
+          <div style="margin-top:8px;border-top:1px solid rgba(28,27,25,.3);">
+            <div style="display:flex;align-items:center;height:52px;border-bottom:1px solid rgba(28,27,25,.18);">
+              <div class="sp cell-8" style="width:40px;height:34px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/food02.jpg);"></div>
+              <span style="margin-left:12px;font-size:13.5px;letter-spacing:.06em;flex:1;">鲜青椒</span>
+              <span class="num" style="font-size:13px;color:#B03A2B;">× 1</span>
+            </div>
+            <div style="display:flex;align-items:center;height:52px;border-bottom:1px solid rgba(28,27,25,.18);">
+              <div class="sp cell-10" style="width:40px;height:34px;border:1px solid rgba(28,27,25,.3);background-image:url(assets/img/food02.jpg);"></div>
+              <span style="margin-left:12px;font-size:13.5px;letter-spacing:.06em;flex:1;">猪肉片</span>
+              <span class="num" style="font-size:13px;color:#B03A2B;">× 1</span>
+            </div>
+          </div>
+          <div style="margin-top:14px;font-size:10.5px;letter-spacing:.22em;color:#6A5B44;">需 要 的 步 骤</div>
+          <div style="margin-top:8px;border-left:2px solid rgba(201,160,99,.9);padding:2px 0 2px 12px;">
+            <div style="font-size:12.5px;line-height:1.7;color:#4A443A;">鲜青椒切块入锅，炒至起虎皮；<br>再下猪肉片，与蒜蓉同炒收汁。</div>
+          </div>
+        </div>
+        <div class="btn2 zhu" style="left:20px;right:20px;bottom:26px;height:48px;font-size:15px;letter-spacing:.18em;">挑战对应关卡 ›</div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>成品大图 → 类别 → 菜名 → 档案文字 → 用料与步骤 → 底部主操作</li>
+        <li>用料行仍是「缩略图 / 名称 / 数量」三段；步骤仍是列表</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>大图加双框，左上盖「已入册」朱印；已入册 / 未发现靠<b>印色</b>区分（朱 / 青灰），不再只靠文字</li>
+        <li>类别改为<b>朱色刻版小字</b>（字距 .26em），与菜名形成 10.5 → 30 的强落差</li>
+        <li>用料表从白卡圆角块改为<b>账册式表格</b>：上方 1px 墨线起头，行间细线，数量右对齐朱色</li>
+        <li>步骤改为<b>左侧金线批注块</b>，与关卡准备的「掌勺提示」同源</li>
+        <li>底部按钮改朱印面，文案保留「挑战对应关卡 ›」</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ UI21 ============ -->
+  <div class="sec-head" style="border:none;padding-bottom:0;margin:44px 0 0;">
+    <div class="sec-no" style="font-size:20px;min-width:auto;padding:4px 10px 0;">UI21</div>
+    <div class="grow"><h3>设置 · SettingsView</h3><p class="mono">MenuHeader + Rule ｜ 七项偏好 + 音量 + 玩法帮助 / 关于游戏</p></div>
+    <div class="hint"><span class="tag">二级页</span></div>
+  </div>
+  <div class="cmp">
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span>现版</span><span>750×1624</span></div>
+      <img class="shot" src="assets/before/UI21.png" alt="现版设置">
+    </figure>
+    <div class="arrow"><b>→</b>改版</div>
+    <figure class="phwrap" style="margin:0;">
+      <div class="phlabel"><span class="now">改版 · 宣纸朱批</span><span>375×812</span></div>
+      <div class="viewport"><div class="phone">
+        <div class="paper-bg"></div><div class="gold-frame"></div>
+        <div style="position:absolute;left:22px;top:22px;width:30px;height:30px;border:1px solid rgba(28,27,25,.45);display:grid;place-items:center;font-size:15px;color:#4A443A;">‹</div>
+        <div style="position:absolute;left:62px;top:26px;font-size:24px;letter-spacing:.1em;">设置</div>
+        <div class="dbl-rule" style="top:66px;"><i>卍</i></div>
+        <div style="position:absolute;left:20px;right:20px;top:86px;padding:0 16px;background:rgba(255,252,244,.5);border:1px solid rgba(28,27,25,.22);">
+          <div style="display:flex;align-items:center;height:46px;border-bottom:1px solid rgba(28,27,25,.12);">
+            <span style="flex:1;font-size:14px;letter-spacing:.08em;">背景音乐</span>
+            <div style="display:flex;border:1px solid rgba(28,27,25,.4);font-size:11px;letter-spacing:.1em;">
+              <span style="padding:4px 9px;background:#B03A2B;color:#FCF4E5;">开</span><span style="padding:4px 9px;color:#7A7161;">关</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;height:46px;border-bottom:1px solid rgba(28,27,25,.12);">
+            <span style="flex:1;font-size:14px;letter-spacing:.08em;">游戏音效</span>
+            <div style="display:flex;border:1px solid rgba(28,27,25,.4);font-size:11px;letter-spacing:.1em;">
+              <span style="padding:4px 9px;background:#B03A2B;color:#FCF4E5;">开</span><span style="padding:4px 9px;color:#7A7161;">关</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;height:46px;border-bottom:1px solid rgba(28,27,25,.12);">
+            <span style="flex:1;font-size:14px;letter-spacing:.08em;">触觉反馈<span style="font-size:10px;color:#A2988A;margin-left:6px;letter-spacing:.06em;">设备不支持</span></span>
+            <div style="display:flex;border:1px solid rgba(28,27,25,.2);font-size:11px;letter-spacing:.1em;opacity:.5;">
+              <span style="padding:4px 9px;">开</span><span style="padding:4px 9px;">关</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;height:56px;border-bottom:1px solid rgba(28,27,25,.12);">
+            <span style="font-size:14px;letter-spacing:.08em;width:70px;">主音量</span>
+            <div style="flex:1;position:relative;height:6px;background:rgba(28,27,25,.14);">
+              <div style="position:absolute;left:0;top:0;bottom:0;width:62%;background:linear-gradient(90deg,#C4632F,#B03A2B);"></div>
+              <div style="position:absolute;left:62%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border:1px solid #8C2A1E;background:#B03A2B;"></div>
+            </div>
+            <div style="width:34px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;height:46px;border-bottom:1px solid rgba(28,27,25,.12);">
+            <span style="flex:1;font-size:14px;letter-spacing:.08em;">简化动画</span>
+            <div style="display:flex;border:1px solid rgba(28,27,25,.4);font-size:11px;letter-spacing:.1em;">
+              <span style="padding:4px 9px;color:#7A7161;">开</span><span style="padding:4px 9px;background:#3E5A52;color:#F3EAD5;">关</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;height:46px;border-bottom:1px solid rgba(28,27,25,.12);">
+            <span style="flex:1;font-size:14px;letter-spacing:.08em;">显示新手引导</span>
+            <div style="display:flex;border:1px solid rgba(28,27,25,.4);font-size:11px;letter-spacing:.1em;">
+              <span style="padding:4px 9px;background:#B03A2B;color:#FCF4E5;">开</span><span style="padding:4px 9px;color:#7A7161;">关</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;height:46px;">
+            <span style="flex:1;font-size:14px;letter-spacing:.08em;">高对比状态标记</span>
+            <div style="display:flex;border:1px solid rgba(28,27,25,.4);font-size:11px;letter-spacing:.1em;">
+              <span style="padding:4px 9px;color:#7A7161;">开</span><span style="padding:4px 9px;background:#B03A2B;color:#FCF4E5;">关</span>
+            </div>
+          </div>
+        </div>
+        <div class="btn2" style="left:20px;right:20px;top:496px;height:48px;justify-content:flex-start;padding-left:18px;font-size:14px;letter-spacing:.12em;background:transparent;border-color:transparent;border-bottom:1px solid rgba(28,27,25,.25);">玩法帮助<span style="margin-left:auto;color:#B03A2B;">›</span></div>
+        <div class="btn2" style="left:20px;right:20px;top:552px;height:48px;justify-content:flex-start;padding-left:18px;font-size:14px;letter-spacing:.12em;background:transparent;border-color:transparent;border-bottom:1px solid rgba(28,27,25,.25);">关于游戏<span style="margin-left:auto;color:#B03A2B;">›</span></div>
+        <div style="position:absolute;left:24px;right:24px;bottom:40px;">
+          <svg width="60" height="26" viewBox="0 0 60 26" fill="none" stroke="#C9A063" stroke-width="1.2" stroke-linecap="round" opacity=".8">
+            <path d="M14 18c0-4 4-6 6-6 2-4 7-5 9-2 3-1 6 2 5 5 3 1 3 6 0 7H16c-2 0-3-2-2-4z"/>
+            <path d="M38 18c0-4 4-6 6-6 2-4 7-5 9-2 3-1 6 2 5 5 3 1 3 6 0 7H40c-2 0-3-2-2-4z" stroke-opacity=".4"/>
+          </svg>
+          <div style="font-size:10px;letter-spacing:.2em;color:#A2988A;margin-top:6px;">所有偏好存于本机，不上传。</div>
+        </div>
+      </div></div>
+    </figure>
+    <div class="notes">
+      <h5 class="k">保留</h5>
+      <ul>
+        <li>七项偏好（音乐 / 音效 / 触觉 / 音量 / 简化动画 / 新手引导 / 高对比）与两个链接入口，顺序与文案不变</li>
+        <li>触觉「设备不支持」的禁用态保留，只是降低对比</li>
+      </ul>
+      <h5>变化</h5>
+      <ul>
+        <li>开关从圆角药丸改为<b>对开小签（开 / 关）</b>，选中侧朱底白字，关闭侧仅墨字——中式「阴阳」比滑动开关更贴合母题，也不影响点按面积</li>
+        <li>额外区分<b>青底</b>用于「简化动画」这类中性偏好，避免满屏朱红</li>
+        <li>音量条改为<b>朱色描线 + 方形印钮</b>，替代圆形滑块</li>
+        <li>整组设置收进一张<b>纸卡</b>，行间用细线；两个链接行改为无底的通栏批注行</li>
+        <li>底部补一行小字说明本地存储，沿用现有「本地数据说明」的语义</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 伍 · 其余界面 ================= -->
+<div class="sheet">
+  <div class="sec-head">
+    <div class="sec-no">伍</div>
+    <div class="grow">
+      <h2>其余 17 屏：同一母题怎么延展</h2>
+      <p class="mono">不逐一重绘，但给出确定的替换规则 —— 每条规则只作用于「壳」，不触碰结构与文案</p>
+    </div>
+    <div class="hint">弹层 9 + 状态 4<br>+ 帮助/关于/恢复/黑暗</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;">
+    <figure style="margin:0;"><img src="assets/before/UI06.png" style="width:100%;border:1px solid rgba(28,27,25,.3);" alt="新手教学"><figcaption class="mono" style="margin-top:5px;">UI06 新手教学</figcaption></figure>
+    <figure style="margin:0;"><img src="assets/before/UI08.png" style="width:100%;border:1px solid rgba(28,27,25,.3);" alt="多配方确认"><figcaption class="mono" style="margin-top:5px;">UI08 多配方</figcaption></figure>
+    <figure style="margin:0;"><img src="assets/before/UI15.png" style="width:100%;border:1px solid rgba(28,27,25,.3);" alt="暂停菜单"><figcaption class="mono" style="margin-top:5px;">UI15 暂停</figcaption></figure>
+    <figure style="margin:0;"><img src="assets/before/UI20.png" style="width:100%;border:1px solid rgba(28,27,25,.3);" alt="未发现菜谱"><figcaption class="mono" style="margin-top:5px;">UI20 未发现</figcaption></figure>
+    <figure style="margin:0;"><img src="assets/before/UI23.png" style="width:100%;border:1px solid rgba(28,27,25,.3);" alt="退出确认"><figcaption class="mono" style="margin-top:5px;">UI23 退出确认</figcaption></figure>
+    <figure style="margin:0;"><img src="assets/before/UI25.png" style="width:100%;border:1px solid rgba(28,27,25,.3);" alt="黑暗挑战"><figcaption class="mono" style="margin-top:5px;">UI25 黑暗</figcaption></figure>
+    <figure style="margin:0;"><img src="assets/before/UI29.png" style="width:100%;border:1px solid rgba(28,27,25,.3);" alt="加载失败"><figcaption class="mono" style="margin-top:5px;">UI29 加载失败</figcaption></figure>
+    <figure style="margin:0;"><img src="assets/before/UI30.png" style="width:100%;border:1px solid rgba(28,27,25,.3);" alt="食材详情"><figcaption class="mono" style="margin-top:5px;">UI30 食材详情</figcaption></figure>
+  </div>
+  <p class="mono" style="margin-top:10px;">上排为现版原图（同一母题下的 8 个代表屏），改版按下列规则整体替换，不逐屏重排。</p>
+
+  <div class="rule-x"><i></i><span>替 换 规 则</span><i></i></div>
+  <table>
+    <tr><th style="width:150px;">界面族</th><th style="width:210px;">涉及屏</th><th>母题落法</th></tr>
+    <tr>
+      <td><b>折页弹层</b></td>
+      <td>UI06 / 08 / 09 / 11 / 15 / 17 / 23 / 26 / 30</td>
+      <td>统一：墨色 62% 遮罩 + 纸纹噪点 → 折页自下展开 → 顶部<b>双线 + 万字</b>作拉手 → 标题下 TitlePlaque 换<b>金线万字条</b> → 主副按钮沿用「朱印面 / 白纸墨边」。九个弹层一次到位，无需单独设计。</td>
+    </tr>
+    <tr>
+      <td><b>未发现 / 空态</b></td>
+      <td>UI20 / UI18 空列表 / UI29</td>
+      <td>盖碗剪影降到 55% 并去彩；空态用<b>三朵云纹</b>收尾；说明文字用刻版小字 + 朱色一句指路（「去试做这道菜」同上）。</td>
+    </tr>
+    <tr>
+      <td><b>黑暗挑战线</b></td>
+      <td>UI25 / DarkLevelCard / 黑暗弹层</td>
+      <td>同一套版式，把「纸」换成「漆」：玄青 #17211F 底 + 描金线 + 黑印「黑暗」；牌面亮度不变（可读性优先），只在边框与印章上区分，让玩家一眼分辨「这是另一条线」。</td>
+    </tr>
+    <tr>
+      <td><b>说明与链接页</b></td>
+      <td>UI22 帮助 / UI28 关于 / UI24 恢复</td>
+      <td>HelpRow 由圆角卡改为<b>无底的册页条目</b>（标题 + 细线 + 正文），页尾留空白；关于页的 Logo 加双框，版本号用等宽数字。</td>
+    </tr>
+    <tr>
+      <td><b>提示条与状态签</b></td>
+      <td>UI27 合成反馈 / UI12 状态签 / CraftToast</td>
+      <td>提示条改<b>窄幅纸签</b>（左端朱线 + 右端小器物图）；状态签（冰封/火候/变质）改为<b>方签 + 竖排二字</b>，色只用冰青/赭石/烟墨三档。</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ================= 陆 · 落地 ================= -->
+<div class="sheet">
+  <div class="sec-head">
+    <div class="sec-no">陆</div>
+    <div class="grow">
+      <h2>如果要做，落在工程的哪一层</h2>
+      <p class="mono">本节只做映射说明，不产生任何代码改动</p>
+    </div>
+    <div class="hint">先换壳，再换卡<br>最后换图标与纹样</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h4>令牌 → 现有落点</h4>
+      <table class="nowrap" style="table-layout:fixed;">
+        <tr><th style="width:88px;">设计对象</th><th>工程落点</th><th style="width:96px;">改动量</th></tr>
+        <tr><td>12 个色值</td><td>Kit.ts <span class="mono">palette</span> + 各预制体里已烘死的 Sprite 色</td><td>中（需逐屏替换）</td></tr>
+        <tr><td>页眉分隔</td><td><span class="mono">MenuHeaderRule</span> / <span class="mono">ArchiveRule</span>（现为 2px 实线）</td><td>小（同名换 9-slice 图）</td></tr>
+        <tr><td>弹层标题线</td><td><span class="mono">TitlePlaque</span>（10 个弹层共用）</td><td>小</td></tr>
+        <tr><td>印章</td><td><span class="mono">CuisineSeal</span> 抽成通用组件，供 UI02/10/16/19 复用</td><td>小</td></tr>
+        <tr><td>工具图标</td><td><span class="mono">Utensil</span>（26×26 彩色贴图 → 24×24 线描）</td><td>小（同名替换）</td></tr>
+        <tr><td>导航描红</td><td><span class="mono">Navigation/Mark</span>（31×2，已存在）</td><td>极小（改色）</td></tr>
+        <tr><td>字体</td><td>大量 Label 的 <span class="mono">fontFamily</span>（173 处 sans-serif）</td><td>大（需字体资源 + 子集化）</td></tr>
+        <tr><td>字阶</td><td>24 级 → 8 级，逐 Label 归位</td><td>大（建议按屏分批）</td></tr>
+      </table>
+    </div>
+    <div>
+      <h4>需要新做的资产</h4>
+      <ul>
+        <li><b>纹样 5 张</b>：万字分隔条、回纹角花、云纹、水波纹、缠枝底纹（全部 9-slice，1px 线）</li>
+        <li><b>印章 2 枚</b>：朱印「开席 / 一关 / 付讫」共用模板；黑印「黑暗」</li>
+        <li><b>器物图标 10 枚</b>：24×24 描边，1.4px</li>
+        <li><b>宋体 1 套</b>：思源宋体 Regular + Bold，子集化到 GB2312 常用字 + 界面文案</li>
+      </ul>
+      <h4 style="margin-top:16px;">风险与边界</h4>
+      <ul>
+        <li><b>包体</b>：中文字体子集后约 2–3MB，微信小游戏需复核整包大小；否则退回系统宋体（观感下降约两成）</li>
+        <li><b>可读性</b>：宋体正文在 11px 以下笔画会粘连，故设 11px 为下限，注记不再更小</li>
+        <li><b>不改</b>：关卡结构、数值、订单文案、交互流程、动效时长上限、安全区策略</li>
+        <li><b>不做</b>：不在本轮引入 3D、粒子、着色器；纹样全部走静态 9-slice</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rule-x"><i></i><span>如 果 只 做 三 件 事</span><i></i></div>
+  <div class="grid3">
+    <div class="card-p">
+      <h4>① 换壳（1 天量级）</h4>
+      <p style="font-size:13px;">先改三套壳：整屏页眉、二级页眉、弹层头。29 屏立刻有统一的「页」感，再谈细节。</p>
+    </div>
+    <div class="card-p">
+      <h4>② 换正文（2 天量级）</h4>
+      <p style="font-size:13px;">把 173 处 sans-serif 正文换宋体、24 级字阶收成 8 级。这一件对「中式」的贡献最大，也最容易被忽略。</p>
+    </div>
+    <div class="card-p">
+      <h4>③ 换朱（半天量级）</h4>
+      <p style="font-size:13px;">把「主操作」收敛成每屏一处朱印面，其余按钮退成白纸墨边。红一少，仪式感就出来了。</p>
+    </div>
+  </div>
+
+  <div style="margin-top:34px;display:flex;align-items:center;gap:22px;border-top:1px solid rgba(28,27,25,.2);padding-top:24px;">
+    <div class="seal" style="width:70px;height:82px;font-size:15px;letter-spacing:.22em;">宣纸朱批</div>
+    <div style="flex:1;">
+      <p style="margin:0;font-size:15px;line-height:1.9;color:#1C1B19;">
+        本稿只到设计层：所有改版画面均为按现有预制体结构重绘的展示稿，工程文件、预制体、脚本与配置<b>零改动</b>。
+      </p>
+      <p style="margin:8px 0 0;font-size:13px;color:#6A5B44;">
+        若要往下走，建议你先回答一个问题：<b>这套「纸 + 墨 + 朱」的母题，是否比现在的「暖黄 + 墨绿」更接近你想要的「中国味」？</b>
+        如果答案是「方向对了但太重」，我们可以只保留纸与朱、去掉纹样与金线，得到一版更轻的中式；
+        如果答案是「还想要更重」，则把弹层与黑暗线整体推到漆器方向。
+      </p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /doc -->
+</body>
+</html>

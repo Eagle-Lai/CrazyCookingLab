@@ -1,0 +1,3 @@
+[
+  {"interactionId":"PAIR_YUE_SHRIMP","sourceId":"ING_SHRIMP","targetId":"ING_4FD8BBC8EB","name":"茶楼等薄皮","actionType":"HINT","trigger":"ON_PAIR_CONFIRM","consumesInput":false,"maxUsePerPair":1,"blockedStates":["FROZEN","SPOILED"],"feedback":"茶楼师傅还在等一张薄皮。","designBasis":"PDF p3","effectId":null}
+]

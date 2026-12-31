@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻翻就开席 · V15 炽暖：只换配色，把火候烧旺</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --lac0:#6B2A1A; --lac1:#4E1C12; --lac2:#462016;
+  --zhu:#B23A23; --zhuhi:#D9543C;
+  --gold:#F4CE8A; --gold2:#FFE9C2; --gold3:#FFF7E4;
+  --ink:#2B120B;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;
+  --sans:"Microsoft YaHei","PingFang SC",sans-serif;
+  /* 鎏金：暗→亮→暗的金属渐变，用于线与边 */
+  --gild-line:linear-gradient(90deg,rgba(196,140,78,0) 0%,rgba(226,174,108,.55) 12%,rgba(255,238,198,.95) 38%,rgba(255,250,236,1) 50%,rgba(255,238,198,.95) 62%,rgba(226,174,108,.55) 88%,rgba(196,140,78,0) 100%);
+}
+body{margin:0;
+  background:
+    radial-gradient(1500px 760px at 50% -220px,rgba(136,62,36,.95) 0%,rgba(70,28,18,.60) 46%,rgba(0,0,0,0) 74%),
+    radial-gradient(900px 520px at 50% 100%,rgba(168,82,44,.26),rgba(0,0,0,0) 70%),
+    #2E1810;
+  font-family:var(--serif);color:#FDF0D9;-webkit-font-smoothing:antialiased}
+.doc{max-width:1240px;margin:0 auto;padding:44px 24px 96px}
+/* 漆面：提亮一档 + 斜向鎏金反光 + 细腻打磨纹 */
+.sheet{
+  background:
+    linear-gradient(172deg,#6B2C1D 0%,#5A2418 48%,#4A1C12 100%);
+  background-image:
+    linear-gradient(172deg,rgba(107,44,29,.0) 0%,rgba(90,36,24,.0) 100%),
+    url(assets_gild/grain.png),
+    linear-gradient(172deg,#6B2C1D 0%,#5A2418 48%,#4A1C12 100%);
+  background-size:100% 100%,132px 132px,100% 100%;
+  background-blend-mode:normal,soft-light,normal;
+  border:1px solid rgba(238,192,132,.36);
+  box-shadow:
+    0 32px 80px rgba(0,0,0,.58),
+    0 0 0 1px rgba(255,236,198,.12),
+    inset 0 1px 0 rgba(255,247,224,.34),
+    inset 0 -1px 0 rgba(110,52,26,.60),
+    inset 0 0 90px rgba(255,178,104,.06),
+    inset 0 -90px 120px rgba(40,14,8,.30);
+  padding:44px 46px 52px;margin-bottom:28px;position:relative;overflow:hidden}
+.sheet::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,240,210,0) 0%,rgba(255,236,198,.06) 17%,rgba(255,250,236,.12) 27%,rgba(255,226,168,.05) 37%,rgba(255,240,210,0) 50%),
+    linear-gradient(64deg,rgba(255,246,224,0) 58%,rgba(255,246,224,.05) 68%,rgba(255,246,224,0) 78%),
+    radial-gradient(120% 70% at 50% -12%,rgba(255,198,132,.18),rgba(255,198,132,0) 62%);}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--gild-line);opacity:.75;pointer-events:none}
+h1{font-size:40px;letter-spacing:.1em;margin:6px 0 4px;
+  background:linear-gradient(176deg,#FFFBE8 0%,#FFF0CE 30%,#F2CC92 43%,#D9A263 50%,#F7D8A6 58%,#FFF7E2 74%,#FFFCF3 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 16px rgba(255,168,108,.30))}
+h2{font-size:26px;letter-spacing:.12em;margin:0 0 6px;
+  background:linear-gradient(180deg,#FFFCF0 0%,#FFECC6 40%,#E8BC82 72%,#FBE2B8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-size:19px;letter-spacing:.08em;margin:0 0 4px;color:#FFE2B0}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:#FFE6BC;font-weight:500;text-shadow:0 1px 6px rgba(255,178,110,.25)}
+p{font-size:14.5px;line-height:1.9;color:#EDD6B9;margin:7px 0}
+.lead{font-size:16.5px;color:#FDE6C8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#CDAA80}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:#DDB98D;padding:8px 9px;
+  border-bottom:1px solid rgba(238,192,132,.42);background:linear-gradient(180deg,rgba(255,226,178,.05),rgba(255,226,178,0))}
+td{padding:9px;border-bottom:1px solid rgba(238,192,132,.16);color:#EDD6B9;vertical-align:top;line-height:1.6}
+td b{color:#FFF6E2}
+ul{margin:6px 0 0;padding-left:16px}
+li{font-size:13px;line-height:1.8;color:#EDD6B9;margin-bottom:3px}
+li b{color:#FFF6E2}
+.tag{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;padding:2px 8px;
+  border:1px solid rgba(238,192,132,.55);color:#FBE2B4;
+  background:linear-gradient(180deg,rgba(255,232,190,.10),rgba(255,206,150,.02));
+  box-shadow:inset 0 1px 0 rgba(255,248,228,.18)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card-p{position:relative;padding:16px 18px;
+  background:
+    linear-gradient(158deg,rgba(255,232,190,.12) 0%,rgba(255,206,150,.045) 42%,rgba(255,190,126,.02) 100%),
+    linear-gradient(180deg,rgba(255,178,110,.06),rgba(120,48,22,.10));
+  border:1px solid rgba(238,192,132,.30);
+  box-shadow:inset 0 1px 0 rgba(255,248,226,.22),0 8px 20px rgba(0,0,0,.20)}
+.card-p::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--gild-line);opacity:.55;pointer-events:none}
+.seal{display:inline-grid;place-items:center;
+  background:linear-gradient(158deg,#D0503A 0%,#B03423 46%,#8E2517 100%);
+  color:#FFF6E2;font-family:"Kaiti SC","KaiTi",serif;
+  writing-mode:vertical-rl;letter-spacing:.16em;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,236,196,.70),
+    inset 0 1px 0 rgba(255,250,236,.55),
+    inset 0 -6px 12px rgba(90,20,10,.45),
+    0 6px 18px rgba(0,0,0,.45),
+    0 0 0 1px rgba(190,132,72,.35)}
+/* ==== 手机画布：整体提亮，顶部加一层暖光反射 ==== */
+.page{position:relative;width:375px;height:812px;transform:scale(.84);transform-origin:top left;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% -8%,#8A4229 0%,#5E2719 52%,#471C13 100%);color:#FDF0D9;
+  box-shadow:inset 0 1px 0 rgba(255,240,206,.28)}
+.page::after{content://;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;/n  background:/n    radial-gradient(62% 42% at 28% 4%,rgba(255,200,146,.10),rgba(255,200,146,0) 62%),
+    radial-gradient(70% 46% at 82% 102%,rgba(255,164,104,.08),rgba(255,164,104,0) 70%)}
+.vp{width:315px;height:682px;overflow:hidden;border:1px solid rgba(238,192,132,.46);
+  box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,232,186,.14),inset 0 1px 0 rgba(255,246,224,.28)}
+.shotbox{position:relative;width:315px;border:1px solid rgba(238,192,132,.26);overflow:hidden;background:#000;
+  box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.shotbox img{width:100%;display:block}
+.pair{display:grid;grid-template-columns:repeat(3,315px);gap:20px;justify-content:center}
+.cap{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;color:#CDAA80;margin:0 0 7px}
+.cap b{letter-spacing:.1em;color:#F6D5A0}
+/* ==== 质感层 ==== */
+.bokeh{position:absolute;inset:0;pointer-events:none;filter:blur(14px);opacity:.55;
+  background:
+   radial-gradient(38px 38px at 12% 18%,rgba(255,214,166,.55),rgba(255,214,166,0) 70%),
+   radial-gradient(26px 26px at 86% 12%,rgba(255,196,140,.45),rgba(255,196,140,0) 70%),
+   radial-gradient(44px 44px at 92% 46%,rgba(255,226,180,.35),rgba(255,226,180,0) 70%),
+   radial-gradient(20px 20px at 20% 62%,rgba(255,204,152,.30),rgba(255,204,152,0) 70%)}
+/* 盘子：金沿更亮一档，加一圈柔和反光 */
+.dish{position:absolute;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,244,214,.92),
+             0 0 0 6px rgba(168,58,38,.95),
+             0 0 0 7px rgba(255,224,168,.78),
+             0 0 0 8px rgba(255,236,196,.14),
+             0 26px 52px rgba(0,0,0,.55),
+             0 2px 12px rgba(255,186,118,.22),
+             0 0 22px rgba(255,196,130,.14),
+             inset 0 -22px 38px rgba(78,22,12,.60),
+             inset 0 10px 22px rgba(255,214,166,.14),
+             inset 0 1px 0 rgba(255,248,228,.45)}
+.dish::after{content://;position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;/n  background:radial-gradient(78% 26% at 50% 101%,rgba(255,206,142,.26),rgba(255,206,142,0) 72%),
+             radial-gradient(40% 20% at 84% 84%,rgba(255,224,172,.18),rgba(255,224,172,0) 72%)}
+.dish .food{position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:saturate(1.34) contrast(1.10) brightness(1.08)}
+.dish .rimlight{position:absolute;inset:0;background:
+  radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 58%,rgba(255,240,206,.22) 74%,rgba(255,240,206,.0) 88%),
+  radial-gradient(60% 40% at 50% 2%,rgba(255,244,214,.30),rgba(255,244,214,0) 70%)}
+.dish .gloss{position:absolute;inset:0;mix-blend-mode:screen;background:
+  radial-gradient(26% 14% at 34% 24%,rgba(255,250,235,.58),rgba(255,250,235,0) 70%),
+  radial-gradient(16% 9% at 52% 18%,rgba(255,245,225,.45),rgba(255,245,225,0) 70%),
+  radial-gradient(20% 10% at 70% 40%,rgba(255,246,230,.32),rgba(255,246,230,0) 70%)}
+.dish .juice{position:absolute;inset:0;mix-blend-mode:overlay;background:
+  linear-gradient(180deg,rgba(255,214,166,0) 55%,rgba(214,116,50,.30) 82%,rgba(152,60,24,.36) 100%)}
+.dish .shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(0,0,0,0) 55%,rgba(72,22,12,.42) 100%)}
+.steam2{position:absolute;pointer-events:none;filter:blur(3px);
+  background:
+   radial-gradient(26% 14% at 40% 40%,rgba(255,252,244,.55),rgba(255,252,244,0) 72%),
+   radial-gradient(20% 10% at 58% 24%,rgba(255,252,244,.42),rgba(255,252,244,0) 72%),
+   radial-gradient(16% 8% at 48% 10%,rgba(255,252,244,.32),rgba(255,252,244,0) 72%),
+   radial-gradient(30% 12% at 66% 56%,rgba(255,250,240,.22),rgba(255,250,240,0) 72%)}
+/* 朱漆牌 / 主按钮：漆面提亮 + 上沿鎏金 */
+.plaque{position:absolute;
+  background:
+    linear-gradient(180deg,rgba(255,226,178,.14) 0%,rgba(255,226,178,0) 26%),
+    linear-gradient(180deg,#B93B26 0%,#962A19 100%);
+  border:1px solid rgba(244,206,138,.58);
+  box-shadow:0 8px 20px rgba(0,0,0,.42),
+             inset 0 1px 0 rgba(255,236,196,.48),
+             inset 0 -8px 14px rgba(0,0,0,.28),
+             0 0 0 1px rgba(255,236,196,.10)}
+.plaque.gold{border-color:rgba(255,238,200,.88);
+  box-shadow:0 10px 24px rgba(0,0,0,.48),
+             0 0 22px rgba(255,196,132,.26),
+             inset 0 1px 0 rgba(255,244,212,.55),
+             inset 0 -9px 16px rgba(0,0,0,.26)}
+.hair{position:absolute;height:1px;background:linear-gradient(90deg,rgba(244,206,138,0),rgba(244,206,138,.55) 18%,rgba(255,246,222,.95) 50%,rgba(244,206,138,.55) 82%,rgba(244,206,138,0))}
+.chipDark{position:absolute;background:rgba(56,24,16,.52);border:1px solid rgba(238,192,132,.38);display:grid;place-items:center;color:#EDD6B9;font-size:11.5px;letter-spacing:.1em;
+  box-shadow:inset 0 1px 0 rgba(255,240,206,.14),0 4px 12px rgba(0,0,0,.22)}
+.vtext{writing-mode:vertical-rl;letter-spacing:.24em}
+/* 解剖用的四联 */
+.study{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.study figure{margin:0}
+.study .disc{position:relative;width:100%;padding-top:100%;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(244,206,138,.65),0 0 0 6px rgba(168,58,38,.35),0 14px 30px rgba(0,0,0,.45)}
+.study .disc .inner{position:absolute;inset:0}
+
+.doc{max-width:1280px;padding:36px 20px 80px}
+.sheet{padding:38px 40px 46px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.num{font-family:var(--sans);font-weight:700;font-size:40px;line-height:1;
+  background:linear-gradient(180deg,#FFF9E8 0%,#FFE3B2 46%,#E0AE6E 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.num small{font-size:15px;font-weight:500;letter-spacing:.04em;-webkit-text-fill-color:#C9A67C}
+.kv{width:100%;border-collapse:collapse;font-size:13px}
+.kv td,.kv th{vertical-align:middle}
+.kv .r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.kv tr:hover td{background:rgba(255,226,178,.04)}
+.bad{color:#FF9C7A}
+.good{color:#9FE0A8}
+.pill{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.12em;
+  padding:3px 9px;border-radius:2px;background:rgba(255,232,190,.10);border:1px solid rgba(238,192,132,.45);color:#FBE2B4}
+.p0{background:rgba(196,60,34,.30);border-color:rgba(255,160,120,.55);color:#FFD9C4}
+figure{margin:0}
+figcaption{margin-top:9px;font-size:12px;color:#E3C9A8;line-height:1.7}
+.hl{color:#FFE7BE;font-weight:600}
+
+/* ================= V14 亮纸：文档与设计同调 ================= */
+body{
+  background:
+    radial-gradient(1400px 720px at 50% -200px,rgba(255,248,232,.95) 0%,rgba(250,238,214,.60) 46%,rgba(0,0,0,0) 74%),
+    #F1E1C4!important;
+  color:#3A1F14!important;
+}
+.sheet{
+  background:#FFF9EA!important;
+  background-image:none!important;
+  border:1px solid rgba(200,158,102,.50)!important;
+  box-shadow:0 20px 52px rgba(140,96,50,.16),
+             0 2px 6px rgba(140,96,50,.08),
+             inset 0 1px 0 #fff!important;
+}
+.sheet::before{background:none!important}
+.sheet::after{opacity:.85!important}
+h1{
+  background:none!important;color:#BE2C14!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  filter:none!important;text-shadow:0 1px 0 rgba(255,255,255,.6)!important;
+}
+h2{
+  background:none!important;color:#3A1F14!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  filter:none!important;
+}
+.kicker{color:#C73218!important;text-shadow:none!important}
+.lead{color:#55220E!important}
+.mono{color:#834425!important}
+.tag{background:#FFF6E4!important;border:1px solid rgba(200,158,102,.60)!important;color:#75341A!important}
+.card-p{
+  background:#FFFBE9!important;
+  border:1px solid rgba(200,158,102,.42)!important;
+  box-shadow:0 3px 10px rgba(140,96,50,.08)!important;
+}
+.card-p::after{opacity:.42!important}
+.seal{
+  background:linear-gradient(180deg,#C8472F,#BE2C14)!important;
+  border:1px solid rgba(255,224,180,.70)!important;
+  color:#FFF6E4!important;
+  box-shadow:0 4px 12px rgba(150,60,30,.24)!important;
+}
+.cap{color:#93522E!important}
+.cap b{color:#BE2C14!important}
+.shotbox{background:#FFF9EA!important;border:1px solid rgba(200,158,102,.45)!important}
+.pill{background:#FFF3DC!important;border:1px solid rgba(200,158,102,.62)!important;color:#7A2013!important}
+.num{
+  background:linear-gradient(180deg,#C8472F 0%,#BE2C14 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.num small{-webkit-text-fill-color:#93522E!important}
+.kv{color:#3A1F14!important}
+.kv th{background:rgba(226,168,92,.12)!important;color:#75341A!important;
+  border-bottom:1px solid rgba(200,158,102,.45)!important;padding:8px 10px!important;text-align:left}
+.kv td{border-bottom:1px solid rgba(200,158,102,.24)!important;padding:7px 10px!important}
+.kv tr:hover td{background:rgba(226,168,92,.08)!important}
+.bad{color:#C73218!important}
+.good{color:#2F7A48!important}
+figcaption{color:#753C1E!important}
+
+
+/* 亮纸上的正文对比：全篇统一到深棕，只有 mono 允许中棕 */
+.sheet p,.sheet td,.sheet th,.sheet figcaption,.sheet li,.sheet div:not(.seal):not(.num){color:#55220E}
+.card-p p{color:#55220E!important}
+.kv td{color:#33180D!important}
+.kv th{color:#5C3320!important}
+.sheet .mono{color:#834425!important}
+.sheet .cap span{color:#93522E!important}
+.kicker{color:#C73218!important}
+.lead{color:#3A1F14!important}
+.kv td.bad{color:#C73218!important}
+.kv td.good{color:#2F7A48!important}
+.kv b,.sheet td b,.sheet th b{color:#8A3A18!important}
+.sheet p b{color:#7A2A12!important}
+
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- 封面 -->
+<div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:34px;position:relative;z-index:2;">
+    <div style="flex:1">
+      <div class="kicker">翻翻就开席 · V15 · 炽暖</div>
+      <h1>只换颜色<br><span style="font-size:31px;letter-spacing:.15em;color:#C73218;">把火候烧旺</span></h1>
+      <p class="lead" style="max-width:780px;margin-top:16px;">
+        这一版<b>不动任何布局、结构、图形和交互</b>——三屏的坐标、卡片数量、按钮位置、菜单路径与 V14 完全一致。
+        唯一改变的是配色：把米白底烧成暖杏，把朱红提成辣椒红，把沙金换成琥珀金，把白瓷烘成暖象牙。
+        目标是同一套界面里，<b>色温更暖、强调更狠、食欲更强</b>，而文字依然清楚、眼睛依然舒服。
+      </p>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+        <span class="tag">零结构改动</span><span class="tag">暖杏底</span><span class="tag">辣椒红主色</span><span class="tag">琥珀金强调</span><span class="tag">暖象牙器物</span>
+      </div>
+    </div>
+    <div style="text-align:center;padding-top:2px;">
+      <div class="seal" style="width:84px;height:84px;font-size:25px;">炽暖</div>
+      <div class="mono" style="margin-top:12px;writing-mode:vertical-rl;letter-spacing:.3em;">暖 · 辣 · 亮</div>
+    </div>
+  </div>
+
+  <div class="grid4" style="margin-top:30px;">
+    <div class="card-p"><div class="num">82<small> 色一对一</small></div><p style="font-size:12.5px;margin:8px 0 0;">全量色值重映射。<br><span class="mono">布局 / 结构 / 图形 / 交互 0 改动</span></p></div>
+    <div class="card-p"><div class="num">+5<small>% 饱和</small></div><p style="font-size:12.5px;margin:8px 0 0;">首页平均饱和度。<br><span class="mono">V14 0.599 → V15 0.630</span></p></div>
+    <div class="card-p"><div class="num">4.6<small>% → 1.3%</small></div><p style="font-size:12.5px;margin:8px 0 0;">死白占比（V&gt;0.97）。<br><span class="mono">实机 1.8%｜越接近越不刺眼</span></p></div>
+    <div class="card-p"><div class="num">11.97<small>:1 对比</small></div><p style="font-size:12.5px;margin:8px 0 0;">正文/暖杏底对比度。<br><span class="mono">WCAG AA 标准 4.5:1</span></p></div>
+  </div>
+</div>
+
+<!-- 壹 色板 -->
+<div class="sheet">
+  <div class="kicker">壹 · 色板</div>
+  <h2>五个层级，各管各的事</h2>
+  <p class="lead" style="max-width:900px;">
+    食欲感不是"全部调红"，而是<b>让每一层颜色只做一件事</b>：背景负责暖，主色负责冲，强调色负责勾，器物负责托，文字负责读。
+    下面这张表是 V15 的完整层级，所有色值都可直接在引擎里复用。
+  </p>
+
+  <table class="kv" style="margin-top:22px;">
+    <tr><th style="width:130px;">层级</th><th style="width:210px;">V14 → V15</th><th style="width:120px;">作用</th><th>规则</th></tr>
+    <tr><td><b>主色 · 辣椒红</b></td><td class="mono">#C0392B → #D93A1C</td><td>题头 / 主按钮 / 底栏</td><td>提高饱和度与色温，明度只升一档——冲在最前，但不压过食物</td></tr>
+    <tr><td><b>强调 · 琥珀金</b></td><td class="mono">#F0C583 → #F7BC4A</td><td>进度条 / 金线 / 描边</td><td>从浅沙金换成高饱和暖橙金，只做 1px 线和小面积，不做面</td></tr>
+    <tr><td><b>背景 · 暖杏</b></td><td class="mono">#F9EBD2 → #FBE7BE</td><td>画布 / 信息区</td><td>色温升、饱和度升，但明度略降——更暖，同时死白更少</td></tr>
+    <tr><td><b>器物 · 暖象牙</b></td><td class="mono">#FFFCF2 → #FFF9E8</td><td>卡槽 / 白瓷碟 / 卡片</td><td>从冷白瓷烘成象牙，保留"干净"又削掉刺眼的高光</td></tr>
+    <tr><td><b>文字 · 深红棕</b></td><td class="mono">#3E1C0F → #4A1A0B</td><td>标题 / 正文 / 弱化</td><td>带一点红味，与暖杏底同色系但明度差极大，保证可读</td></tr>
+    <tr><td><b>案台 · 蜜木</b></td><td class="mono">#DCBC8E → #E4B674</td><td>局内案台</td><td>从灰调木换成暖蜜木，和主色同色相，三屏色温才一致</td></tr>
+  </table>
+
+  <div class="grid3" style="margin-top:26px;">
+    <div class="card-p">
+      <div class="cap"><b>① 暖，靠色温不靠加红</b><span>HUE</span></div>
+      <p style="font-size:12.5px;margin:10px 0 0;line-height:1.85;">
+        朱红从 <span class="mono">#C0392B</span> 到 <span class="mono">#D93A1C</span>，是把色相往橙推、饱和度抬高，
+        而不是简单叠一层红。结果读作"刚出锅的辣油"，不是"警告色"。
+      </p>
+    </div>
+    <div class="card-p">
+      <div class="cap"><b>② 强烈，靠层级不靠全局</b><span>LAYER</span></div>
+      <p style="font-size:12.5px;margin:10px 0 0;line-height:1.85;">
+        明度几乎没变（首页 0.526 → 0.522），变的是饱和度与色温。<br>
+        所以"更强烈"来自对比关系，不是把整个屏幕调浓——这是 V13 高饱和显脏的反面。
+      </p>
+    </div>
+    <div class="card-p">
+      <div class="cap"><b>③ 舒服，靠收死白</b><span>COMFORT</span></div>
+      <p style="font-size:12.5px;margin:10px 0 0;line-height:1.85;">
+        白瓷降到暖象牙后，首页死白从 4.6% 掉到 1.3%，比实机的 1.8% 还低。
+        亮度没丢，刺眼的高光先没了。
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- 贰 对照 -->
+<div class="sheet">
+  <div class="kicker">贰 · 对照</div>
+  <h2>同样一桌菜，火候不同</h2>
+  <p class="lead" style="max-width:900px;">
+    四张图用的是<b>同一个主图、同一套坐标、同一批菜品</b>，只有 UI 配色不同。
+    从左到右：实机参考 → V13（暗厅）→ V14（亮厅）→ V15（炽暖）。V15 的界面色温明显更贴近实机的暖红调。
+  </p>
+  <figure class="shotbox" style="margin-top:20px;width:100%;">
+    <img src="对比_首页_四方.jpg" style="width:100%;display:block;border-radius:4px;">
+    <figcaption>实机 / V13 / V14 / V15，同画幅 375×812。V15 题头与主按钮的辣椒红更接近实机的朱漆色。</figcaption>
+  </figure>
+
+  <figure class="shotbox" style="margin-top:20px;width:100%;">
+    <img src="对比_三屏_V14与V15.jpg" style="width:100%;display:block;border-radius:4px;">
+    <figcaption>上排 V14 / 下排 V15。三屏坐标与元素逐一对应，仅色值改变。</figcaption>
+  </figure>
+
+  <div class="grid3" style="margin-top:22px;">
+    <div class="card-p">
+      <div class="cap"><b>首页</b><span>HOME</span></div>
+      <table class="kv" style="margin-top:10px;font-size:12.2px;">
+        <tr><td>明度 V</td><td class="r">0.522（V14 0.526）</td></tr>
+        <tr><td>饱和度 S</td><td class="r good">0.630（V14 0.599）</td></tr>
+        <tr><td>死白</td><td class="r good">1.3%（V14 4.6%）</td></tr>
+        <tr><td>暗部</td><td class="r">15.8%（不变）</td></tr>
+      </table>
+    </div>
+    <div class="card-p">
+      <div class="cap"><b>局内</b><span>GAME</span></div>
+      <table class="kv" style="margin-top:10px;font-size:12.2px;">
+        <tr><td>明度 V</td><td class="r">0.663（V14 0.669）</td></tr>
+        <tr><td>饱和度 S</td><td class="r good">0.484（V14 0.432）</td></tr>
+        <tr><td>死白</td><td class="r">7.9%（不变）</td></tr>
+        <tr><td>暗部</td><td class="r">5.9%（不变）</td></tr>
+      </table>
+    </div>
+    <div class="card-p">
+      <div class="cap"><b>图鉴</b><span>BOOK</span></div>
+      <table class="kv" style="margin-top:10px;font-size:12.2px;">
+        <tr><td>明度 V</td><td class="r">0.660（V14 0.668）</td></tr>
+        <tr><td>饱和度 S</td><td class="r good">0.445（V14 0.384）</td></tr>
+        <tr><td>死白</td><td class="r good">0.0%（V14 0.2%）</td></tr>
+        <tr><td>暗部</td><td class="r">13.2%（V14 13.1%）</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 叁 可读性 -->
+<div class="sheet">
+  <div class="kicker">叁 · 可读性与舒适度</div>
+  <h2>暖得起来，也读得清楚</h2>
+  <p class="lead" style="max-width:900px;">
+    配色改动最大的风险是"为了暖牺牲可读"。V15 逐对检查了文字与底色的 WCAG 对比度：
+    除主按钮上的大字外，全部达到 AA+（≥4.5:1）。
+  </p>
+
+  <table class="kv" style="margin-top:20px;">
+    <tr><th style="width:230px;">文字 / 底色</th><th style="width:130px;">对比度</th><th style="width:110px;">WCAG</th><th>结论</th></tr>
+    <tr><td>主标题 / 暖杏底</td><td class="r good">11.97:1</td><td class="r good">AA+</td><td>远超标准</td></tr>
+    <tr><td>正文 / 暖杏底</td><td class="r good">10.65:1</td><td class="r good">AA+</td><td>远超标准</td></tr>
+    <tr><td>弱化说明 / 暖杏底</td><td class="r good">6.13:1</td><td class="r good">AA+</td><td>弱化级别仍达标</td></tr>
+    <tr><td>次按钮字 / 暖象牙</td><td class="r good">8.83:1</td><td class="r good">AA+</td><td>清晰</td></tr>
+    <tr><td>底栏选中字 / 暖象牙</td><td class="r good">4.99:1</td><td class="r good">AA+</td><td>达标</td></tr>
+    <tr><td>顶栏字 / 辣椒红</td><td class="r good">4.78:1</td><td class="r good">AA+</td><td>达标</td></tr>
+    <tr><td>主按钮大字 / 辣椒红</td><td class="r">4.20:1</td><td class="r">大字 AA</td><td>大字标准 3:1，达标</td></tr>
+    <tr><td>案台牌名 / 暖象牙</td><td class="r good">13.83:1</td><td class="r good">AA+</td><td>最清晰</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:24px;">
+    <div class="card-p">
+      <div class="cap"><b>三屏一致性</b><span>CONSISTENCY</span></div>
+      <p style="font-size:12.2px;margin:10px 0 0;line-height:1.95;">
+        主色、强调金、暖杏底、暖象牙器物这四个色值在首页 / 局内 / 图鉴<b>完全复用</b>，
+        局内案台的蜜木与主色同色相。三屏放在一起，色温、明度、饱和度处在同一档，不会出现"一屏暖、一屏冷"。
+      </p>
+    </div>
+    <div class="card-p">
+      <div class="cap"><b>食物仍是主角</b><span>FOOD FIRST</span></div>
+      <p style="font-size:12.2px;margin:10px 0 0;line-height:1.95;">
+        UI 的饱和度虽提升，但主图与菜品卡<b>没有加任何滤镜</b>，仍是原始实拍。
+        高饱和只出现在小面积的按钮、进度条和金线上——界面负责烘托，食物负责馋人。
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- 肆 交付 -->
+<div class="sheet">
+  <div class="kicker">肆 · 交付</div>
+  <h2>可直接复用的东西</h2>
+
+  <div class="grid2" style="margin-top:18px;">
+    <div class="card-p">
+      <div class="cap"><b>V15 核心色板</b><span>PALETTE</span></div>
+      <table class="kv" style="margin-top:10px;font-size:12.2px;">
+        <tr><td>辣椒红（主色）</td><td class="mono">#D93A1C</td></tr>
+        <tr><td>辣椒红深 / 亮</td><td class="mono">#B52B14 / #E34C22</td></tr>
+        <tr><td>琥珀金（强调）</td><td class="mono">#F7BC4A</td></tr>
+        <tr><td>琥珀金深</td><td class="mono">#EB9B21</td></tr>
+        <tr><td>暖杏（背景）</td><td class="mono">#FBE7BE → #F2D2A2</td></tr>
+        <tr><td>暖象牙（器物）</td><td class="mono">#FFF9E8</td></tr>
+        <tr><td>深红棕（文字）</td><td class="mono">#4A1A0B / #55220E / #834425</td></tr>
+        <tr><td>蜜木（案台）</td><td class="mono">#E4B674 → #C08750</td></tr>
+      </table>
+    </div>
+    <div class="card-p">
+      <div class="cap"><b>三条不可越的线</b><span>RULES</span></div>
+      <p style="font-size:12.2px;margin:10px 0 0;line-height:1.95;">
+        <b>1. 高饱和只给强调色</b>：辣椒红与琥珀金只出现在按钮、进度条、1px 线和图标，不做大面积背景。<br>
+        <b>2. 背景升暖要降明度</b>：色温与饱和度上去时，明度降一档，死白才不会反弹。<br>
+        <b>3. 文字与底同色系、不同明度</b>：深红棕配暖杏，色相接近但明度差极大，暖而不糊。
+      </p>
+    </div>
+  </div>
+
+  <figure class="shotbox" style="margin-top:22px;width:100%;">
+    <img src="预览_三屏并排.jpg" style="width:100%;display:block;border-radius:4px;">
+    <figcaption>V15 首页 / 局内 / 图鉴，750×1624 同画幅。</figcaption>
+  </figure>
+
+  <div style="margin-top:26px;padding-top:18px;border-top:1px solid rgba(243,203,146,.22);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;">
+    <div>
+      <div class="mono" style="font-size:11px;letter-spacing:.20em;color:#C9A67C;">V15 · 炽暖 · 交付</div>
+      <p style="font-size:12px;margin:8px 0 0;color:#8A4E28;line-height:1.8;">
+        管线：<span class="mono">temp/gild14/{makepalette.py, maps15.cjs, v15.css, render14.cjs}</span><br>
+        映射：<span class="mono">82 色一对一 · 布局 / 结构 / 图形 / 交互 0 改动</span>
+      </p>
+    </div>
+    <div class="mono" style="font-size:11px;color:#8A5A38;">V13 → V14 → <b>V15</b></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻翻就开席 · V10 鎏金星沙：更亮的金，更细的砂</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --lac0:#6B2A1A; --lac1:#4E1C12; --lac2:#462016;
+  --zhu:#B23A23; --zhuhi:#D9543C;
+  --gold:#F4CE8A; --gold2:#FFE9C2; --gold3:#FFF7E4;
+  --ink:#2B120B;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;
+  --sans:"Microsoft YaHei","PingFang SC",sans-serif;
+  /* 鎏金：暗→亮→暗的金属渐变，用于线与边 */
+  --gild-line:linear-gradient(90deg,rgba(196,140,78,0) 0%,rgba(226,174,108,.55) 12%,rgba(255,238,198,.95) 38%,rgba(255,250,236,1) 50%,rgba(255,238,198,.95) 62%,rgba(226,174,108,.55) 88%,rgba(196,140,78,0) 100%);
+}
+body{margin:0;
+  background:
+    radial-gradient(1500px 760px at 50% -220px,rgba(136,62,36,.95) 0%,rgba(70,28,18,.60) 46%,rgba(0,0,0,0) 74%),
+    radial-gradient(900px 520px at 50% 100%,rgba(168,82,44,.26),rgba(0,0,0,0) 70%),
+    #2E1810;
+  font-family:var(--serif);color:#FDF0D9;-webkit-font-smoothing:antialiased}
+.doc{max-width:1240px;margin:0 auto;padding:44px 24px 96px}
+/* 漆面：提亮一档 + 斜向鎏金反光 + 细腻打磨纹 */
+.sheet{
+  background:
+    linear-gradient(172deg,#6B2C1D 0%,#5A2418 48%,#4A1C12 100%);
+  background-image:
+    linear-gradient(172deg,rgba(107,44,29,.0) 0%,rgba(90,36,24,.0) 100%),
+    url(assets_gild/grain.png),
+    linear-gradient(172deg,#6B2C1D 0%,#5A2418 48%,#4A1C12 100%);
+  background-size:100% 100%,132px 132px,100% 100%;
+  background-blend-mode:normal,soft-light,normal;
+  border:1px solid rgba(238,192,132,.36);
+  box-shadow:
+    0 32px 80px rgba(0,0,0,.58),
+    0 0 0 1px rgba(255,236,198,.12),
+    inset 0 1px 0 rgba(255,247,224,.34),
+    inset 0 -1px 0 rgba(110,52,26,.60),
+    inset 0 0 90px rgba(255,178,104,.06),
+    inset 0 -90px 120px rgba(40,14,8,.30);
+  padding:44px 46px 52px;margin-bottom:28px;position:relative;overflow:hidden}
+.sheet::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,240,210,0) 0%,rgba(255,236,198,.06) 17%,rgba(255,250,236,.12) 27%,rgba(255,226,168,.05) 37%,rgba(255,240,210,0) 50%),
+    linear-gradient(64deg,rgba(255,246,224,0) 58%,rgba(255,246,224,.05) 68%,rgba(255,246,224,0) 78%),
+    radial-gradient(120% 70% at 50% -12%,rgba(255,198,132,.18),rgba(255,198,132,0) 62%);}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--gild-line);opacity:.75;pointer-events:none}
+h1{font-size:40px;letter-spacing:.1em;margin:6px 0 4px;
+  background:linear-gradient(176deg,#FFFDF6 0%,#FFF0CE 30%,#F2CC92 43%,#D9A263 50%,#F7D8A6 58%,#FFF7E2 74%,#FFFCF3 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 16px rgba(255,168,108,.30))}
+h2{font-size:26px;letter-spacing:.12em;margin:0 0 6px;
+  background:linear-gradient(180deg,#FFFCF0 0%,#FFECC6 40%,#E8BC82 72%,#FBE2B8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-size:19px;letter-spacing:.08em;margin:0 0 4px;color:#FFE2B0}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:#FFE6BC;font-weight:500;text-shadow:0 1px 6px rgba(255,178,110,.25)}
+p{font-size:14.5px;line-height:1.9;color:#EDD6B9;margin:7px 0}
+.lead{font-size:16.5px;color:#FDE6C8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#CDAA80}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:#DDB98D;padding:8px 9px;
+  border-bottom:1px solid rgba(238,192,132,.42);background:linear-gradient(180deg,rgba(255,226,178,.05),rgba(255,226,178,0))}
+td{padding:9px;border-bottom:1px solid rgba(238,192,132,.16);color:#EDD6B9;vertical-align:top;line-height:1.6}
+td b{color:#FFF6E2}
+ul{margin:6px 0 0;padding-left:16px}
+li{font-size:13px;line-height:1.8;color:#EDD6B9;margin-bottom:3px}
+li b{color:#FFF6E2}
+.tag{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;padding:2px 8px;
+  border:1px solid rgba(238,192,132,.55);color:#FBE2B4;
+  background:linear-gradient(180deg,rgba(255,232,190,.10),rgba(255,206,150,.02));
+  box-shadow:inset 0 1px 0 rgba(255,248,228,.18)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card-p{position:relative;padding:16px 18px;
+  background:
+    linear-gradient(158deg,rgba(255,232,190,.12) 0%,rgba(255,206,150,.045) 42%,rgba(255,190,126,.02) 100%),
+    linear-gradient(180deg,rgba(255,178,110,.06),rgba(120,48,22,.10));
+  border:1px solid rgba(238,192,132,.30);
+  box-shadow:inset 0 1px 0 rgba(255,248,226,.22),0 8px 20px rgba(0,0,0,.20)}
+.card-p::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--gild-line);opacity:.55;pointer-events:none}
+.seal{display:inline-grid;place-items:center;
+  background:linear-gradient(158deg,#D0503A 0%,#B03423 46%,#8E2517 100%);
+  color:#FFF6E2;font-family:"Kaiti SC","KaiTi",serif;
+  writing-mode:vertical-rl;letter-spacing:.16em;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,236,196,.70),
+    inset 0 1px 0 rgba(255,250,236,.55),
+    inset 0 -6px 12px rgba(90,20,10,.45),
+    0 6px 18px rgba(0,0,0,.45),
+    0 0 0 1px rgba(190,132,72,.35)}
+/* ==== 手机画布：整体提亮，顶部加一层暖光反射 ==== */
+.page{position:relative;width:375px;height:812px;transform:scale(.84);transform-origin:top left;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% -8%,#8A4229 0%,#5E2719 52%,#471C13 100%);color:#FDF0D9;
+  box-shadow:inset 0 1px 0 rgba(255,240,206,.28)}
+.page::after{content://;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;/n  background:/n    radial-gradient(62% 42% at 28% 4%,rgba(255,200,146,.10),rgba(255,200,146,0) 62%),
+    radial-gradient(70% 46% at 82% 102%,rgba(255,164,104,.08),rgba(255,164,104,0) 70%)}
+.vp{width:315px;height:682px;overflow:hidden;border:1px solid rgba(238,192,132,.46);
+  box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,232,186,.14),inset 0 1px 0 rgba(255,246,224,.28)}
+.shotbox{position:relative;width:315px;border:1px solid rgba(238,192,132,.26);overflow:hidden;background:#000;
+  box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.shotbox img{width:100%;display:block}
+.pair{display:grid;grid-template-columns:repeat(3,315px);gap:20px;justify-content:center}
+.cap{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;color:#CDAA80;margin:0 0 7px}
+.cap b{letter-spacing:.1em;color:#F6D5A0}
+/* ==== 质感层 ==== */
+.bokeh{position:absolute;inset:0;pointer-events:none;filter:blur(14px);opacity:.55;
+  background:
+   radial-gradient(38px 38px at 12% 18%,rgba(255,214,166,.55),rgba(255,214,166,0) 70%),
+   radial-gradient(26px 26px at 86% 12%,rgba(255,196,140,.45),rgba(255,196,140,0) 70%),
+   radial-gradient(44px 44px at 92% 46%,rgba(255,226,180,.35),rgba(255,226,180,0) 70%),
+   radial-gradient(20px 20px at 20% 62%,rgba(255,204,152,.30),rgba(255,204,152,0) 70%)}
+/* 盘子：金沿更亮一档，加一圈柔和反光 */
+.dish{position:absolute;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,244,214,.92),
+             0 0 0 6px rgba(168,58,38,.95),
+             0 0 0 7px rgba(255,224,168,.78),
+             0 0 0 8px rgba(255,236,196,.14),
+             0 26px 52px rgba(0,0,0,.55),
+             0 2px 12px rgba(255,186,118,.22),
+             0 0 22px rgba(255,196,130,.14),
+             inset 0 -22px 38px rgba(78,22,12,.60),
+             inset 0 10px 22px rgba(255,214,166,.14),
+             inset 0 1px 0 rgba(255,248,228,.45)}
+.dish::after{content://;position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;/n  background:radial-gradient(78% 26% at 50% 101%,rgba(255,206,142,.26),rgba(255,206,142,0) 72%),
+             radial-gradient(40% 20% at 84% 84%,rgba(255,224,172,.18),rgba(255,224,172,0) 72%)}
+.dish .food{position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:saturate(1.34) contrast(1.10) brightness(1.08)}
+.dish .rimlight{position:absolute;inset:0;background:
+  radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 58%,rgba(255,240,206,.22) 74%,rgba(255,240,206,.0) 88%),
+  radial-gradient(60% 40% at 50% 2%,rgba(255,244,214,.30),rgba(255,244,214,0) 70%)}
+.dish .gloss{position:absolute;inset:0;mix-blend-mode:screen;background:
+  radial-gradient(26% 14% at 34% 24%,rgba(255,250,235,.58),rgba(255,250,235,0) 70%),
+  radial-gradient(16% 9% at 52% 18%,rgba(255,245,225,.45),rgba(255,245,225,0) 70%),
+  radial-gradient(20% 10% at 70% 40%,rgba(255,246,230,.32),rgba(255,246,230,0) 70%)}
+.dish .juice{position:absolute;inset:0;mix-blend-mode:overlay;background:
+  linear-gradient(180deg,rgba(255,214,166,0) 55%,rgba(214,116,50,.30) 82%,rgba(152,60,24,.36) 100%)}
+.dish .shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(0,0,0,0) 55%,rgba(72,22,12,.42) 100%)}
+.steam2{position:absolute;pointer-events:none;filter:blur(3px);
+  background:
+   radial-gradient(26% 14% at 40% 40%,rgba(255,252,244,.55),rgba(255,252,244,0) 72%),
+   radial-gradient(20% 10% at 58% 24%,rgba(255,252,244,.42),rgba(255,252,244,0) 72%),
+   radial-gradient(16% 8% at 48% 10%,rgba(255,252,244,.32),rgba(255,252,244,0) 72%),
+   radial-gradient(30% 12% at 66% 56%,rgba(255,250,240,.22),rgba(255,250,240,0) 72%)}
+/* 朱漆牌 / 主按钮：漆面提亮 + 上沿鎏金 */
+.plaque{position:absolute;
+  background:
+    linear-gradient(180deg,rgba(255,226,178,.14) 0%,rgba(255,226,178,0) 26%),
+    linear-gradient(180deg,#B93B26 0%,#962A19 100%);
+  border:1px solid rgba(244,206,138,.58);
+  box-shadow:0 8px 20px rgba(0,0,0,.42),
+             inset 0 1px 0 rgba(255,236,196,.48),
+             inset 0 -8px 14px rgba(0,0,0,.28),
+             0 0 0 1px rgba(255,236,196,.10)}
+.plaque.gold{border-color:rgba(255,238,200,.88);
+  box-shadow:0 10px 24px rgba(0,0,0,.48),
+             0 0 22px rgba(255,196,132,.26),
+             inset 0 1px 0 rgba(255,244,212,.55),
+             inset 0 -9px 16px rgba(0,0,0,.26)}
+.hair{position:absolute;height:1px;background:linear-gradient(90deg,rgba(244,206,138,0),rgba(244,206,138,.55) 18%,rgba(255,246,222,.95) 50%,rgba(244,206,138,.55) 82%,rgba(244,206,138,0))}
+.chipDark{position:absolute;background:rgba(56,24,16,.52);border:1px solid rgba(238,192,132,.38);display:grid;place-items:center;color:#EDD6B9;font-size:11.5px;letter-spacing:.1em;
+  box-shadow:inset 0 1px 0 rgba(255,240,206,.14),0 4px 12px rgba(0,0,0,.22)}
+.vtext{writing-mode:vertical-rl;letter-spacing:.24em}
+/* 解剖用的四联 */
+.study{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.study figure{margin:0}
+.study .disc{position:relative;width:100%;padding-top:100%;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(244,206,138,.65),0 0 0 6px rgba(168,58,38,.35),0 14px 30px rgba(0,0,0,.45)}
+.study .disc .inner{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- 封面 -->
+<div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:30px;position:relative;z-index:2;">
+    <div style="flex:1">
+      <div class="kicker">翻翻就开席 · V10 · 鎏金星沙</div>
+      <h1>让金沙在光里发亮<br><span style="font-size:30px;letter-spacing:.16em;color:#F5CD95;">亮度 · 雾光 · 金砂 · 金属层次</span></h1>
+      <p class="lead" style="max-width:720px;margin-top:16px;">
+        V9 把金压进了材质，但整体偏"沉金"。这一版只做四件事：<b>亮度再提一档</b>、把光做成会散开的<b>柔雾</b>、
+        把金砂撒进雾里、把金属明暗再分一层 —— 金是"亮"出来的，不是"浓"出来的。
+        版面骨架与横向错落不动；四处调整：① 左栏撤掉、操作按钮沉底（案台 317→375 满宽）② 牌面 82×104→94×103（+15%）③ 雪碧取格 1.5:1→1:1 ④ 三屏字号整体上抬一档（详见叁）。
+      </p>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+        <span class="tag">亮度再提一档</span><span class="tag">金沙颗粒</span><span class="tag">朦胧光晕</span><span class="tag">金属分层</span>
+      </div>
+    </div>
+    <div style="text-align:center;padding-top:2px;">
+      <div class="seal" style="width:84px;height:84px;font-size:25px;">金沙</div>
+      <div class="mono" style="margin-top:12px;writing-mode:vertical-rl;letter-spacing:.3em;">亮而不刺</div>
+    </div>
+  </div>
+</div>
+
+<!-- 壹 · 六项升级 -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:22px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">壹</div>
+    <div style="flex:1"><h2>鎏金的四件事：亮、雾、砂、金属</h2><p class="mono">不加新装饰；只把亮度、光晕、颗粒与金属反光重新配平</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">亮要有落点<br>金要有明暗</div>
+  </div>
+
+  <div class="grid3">
+    <div class="card-p">
+      <h3>① 底：亮调琥珀漆面</h3>
+      <p style="font-size:13px;">1125×2436 逐像素重算：中间调整体抬高，<b>顶部压一层渐隐</b>，金砂成簇撒在受光区。亮，但底子仍是琥珀。</p>
+      <p class="mono" style="margin-top:6px;">中间调 +18% · 顶部渐隐 0.70→1.00 · 金砂 4–12 颗/簇</p>
+    </div>
+    <div class="card-p">
+      <h3>② 光：柔雾三层</h3>
+      <p style="font-size:13px;">主光晕（近）+ 天光薄雾（远）+ 掠光（面）。光用<b>金色不用白色</b>——提亮但不掉饱和，雾边是散的，没有可见边界。</p>
+      <p class="mono" style="margin-top:6px;">screen 叠加 · 单层 ≤34% · 光晕半径 ≥40% 屏宽</p>
+    </div>
+    <div class="card-p">
+      <h3>③ 边：金属渐变</h3>
+      <p style="font-size:13px;">亮线 / 暗槽 / 金环 / 内高光 / 收口五段叠出来，沿长度还有明暗起伏。金环变宽，出现<b>镜面断点</b>——这才是金，不是黄线。</p>
+      <p class="mono" style="margin-top:6px;">1px 亮线 + 5px 金带 + 1px 暗铜 · 双弧反光</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:18px;">
+    <div class="card-p">
+      <h3>④ 面：器物牌面</h3>
+      <p style="font-size:13px;">按钮、托盘、页签＝金边 + 自定漆面；<b>光并进背景层</b>，不再用盖在字上的蒙版——上一版字被压暗，就是这里。</p>
+      <p class="mono" style="margin-top:6px;">九宫格 9-slice · 只画边不留 fill · 尺寸零变化</p>
+    </div>
+    <div class="card-p">
+      <h3>⑤ 主体：盘与菜</h3>
+      <p style="font-size:13px;">盘沿金属环加外发光，光<b>溢</b>到菜与瓷上；菜提亮到 1.09，但高光偏暖白，不追纯白——过了就假。</p>
+      <p class="mono" style="margin-top:6px;">盘沿 9px · 外辉 46px · brightness ≤1.09</p>
+    </div>
+    <div class="card-p">
+      <h3>⑥ 细节：金沙与颗粒</h3>
+      <p style="font-size:13px;">150px 颗粒统一材质；浮尘 300/600 双尺度；再加一层<b>失焦金尘</b>——小光点被雾化，才会"在光里发亮"。</p>
+      <p class="mono" style="margin-top:6px;">颗粒 ≤38% · 浮尘 ≤52% · 只加光，不加暗</p>
+    </div>
+  </div>
+
+  <div class="card-p" style="margin-top:18px;">
+    <p style="margin:0;font-size:13.5px;color:#FBE6C8;">
+      <b>克制条款（防止变廉价）</b>：亮度不追纸白——追纸白就成"打光过曝"，只追"透"；一屏只有一处最亮；
+      金砂只落在受光区，暗处必须收住；雾不叠第二层，叠了就糊；金字只给标题与数值，正文一律不描金；
+      所有光都"只加不减"，宁可少一层，也不靠调暗换对比。
+    </p>
+  </div>
+</div>
+
+<!-- 贰 · 解剖 -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:22px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">贰</div>
+    <div style="flex:1"><h2>一道菜的四个状态：光是一层层加上去的</h2><p class="mono">同一张菜图，四步递进；每一步都可单独开关</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">左→右<br>原图 / 上盘 / 加光 / 加汁汽</div>
+  </div>
+
+  <div class="study">
+    <figure>
+      <div class="disc"><div class="inner" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1) brightness(1.04);"></div></div>
+      <figcaption style="margin-top:10px;font-size:12.5px;color:#EBD3B4;">① 原图<br><span class="mono">saturate 1.34 / contrast 1.10</span></figcaption>
+    </figure>
+    <figure>
+      <div class="disc"><div class="inner" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1) brightness(1.04);"></div>
+        <div class="inner" style="background:radial-gradient(90% 80% at 50% 30%,rgba(0,0,0,0) 55%,rgba(40,12,8,.62) 100%);"></div></div>
+      <figcaption style="margin-top:10px;font-size:12.5px;color:#EBD3B4;">② 上盘<br><span class="mono">三层边 + 盘底暗角</span></figcaption>
+    </figure>
+    <figure>
+      <div class="disc"><div class="inner" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1) brightness(1.04);"></div>
+        <div class="inner" style="background:radial-gradient(90% 80% at 50% 30%,rgba(0,0,0,0) 55%,rgba(40,12,8,.62) 100%);"></div>
+        <div class="inner" style="mix-blend-mode:screen;background:
+          radial-gradient(26% 14% at 34% 26%,rgba(255,252,240,.8),rgba(255,250,235,0) 70%),
+          radial-gradient(16% 9% at 54% 20%,rgba(255,248,232,.62),rgba(255,245,225,0) 70%),
+          radial-gradient(20% 10% at 70% 42%,rgba(255,250,240,.48),rgba(255,246,230,0) 70%);"></div>
+        <div class="inner" style="background:radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 60%,rgba(255,235,192,.34) 78%,rgba(255,232,186,0) 92%);"></div></div>
+      <figcaption style="margin-top:10px;font-size:12.5px;color:#EBD3B4;">③ 加光<br><span class="mono">油膜高光 + 轮廓光</span></figcaption>
+    </figure>
+    <figure>
+      <div class="disc"><div class="inner" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1) brightness(1.04);"></div>
+        <div class="inner" style="background:radial-gradient(90% 80% at 50% 30%,rgba(0,0,0,0) 55%,rgba(40,12,8,.62) 100%);"></div>
+        <div class="inner" style="mix-blend-mode:screen;background:
+          radial-gradient(26% 14% at 34% 26%,rgba(255,252,240,.8),rgba(255,250,235,0) 70%),
+          radial-gradient(16% 9% at 54% 20%,rgba(255,248,232,.62),rgba(255,245,225,0) 70%),
+          radial-gradient(20% 10% at 70% 42%,rgba(255,250,240,.48),rgba(255,246,230,0) 70%);"></div>
+        <div class="inner" style="mix-blend-mode:overlay;background:linear-gradient(180deg,rgba(255,206,152,0) 55%,rgba(210,112,46,.46) 82%,rgba(134,48,18,.66) 100%);"></div>
+        <div class="inner" style="background:radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 60%,rgba(255,235,192,.34) 78%,rgba(255,232,186,0) 92%);"></div></div>
+      <figcaption style="margin-top:10px;font-size:12.5px;color:#EBD3B4;">④ 加汁汽<br><span class="mono">汤汁 overlay + 热气</span></figcaption>
+    </figure>
+  </div>
+  <p class="mono" style="margin-top:12px;">看第 4 张与第 1 张的差别：亮度没变多少，但"湿"了、"厚"了、"热"了 —— 这就是垂涎感的来源，不是把颜色调艳。</p>
+</div>
+<!-- ================= 叁 · 三屏 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">叁</div>
+    <div style="flex:1"><h2>三屏对照：同画幅，实拍 / 上一版 / 最新版</h2><p class="mono">三图同画幅 750×1624、同一屏位：实拍（现有版本）　｜　上一版（V9 鎏金纵深）　｜　最新版（V10 鎏金星沙）<br>亮度基准：实拍（米白纸底）→ V9（琥珀亮调）→ V10（再提一档：均值 +11%~28%，靠柔光与金砂，不靠白光）<br>注：实拍为现网版本，信息架构与提案不同；V9 与 V10 是同一份 DOM 渲染，逐像素对位。V10 另修了一处素材问题：食材雪碧图原为 4×4 的 1.5:1 横格，被 400% 400% 塞进方形卡槽后纵向拉长 1.5 倍（V9 列可见）；本版把每格重制为 1:1 方格，盘子恢复横椭圆、菜品不再变形。三屏字号整体上抬一档：9→10、9.5→10.5、11→12、13→14、15→16、26→27，小字多给、大字少给；信息条"所需…"长句改紧凑写法，避免折行。</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">同一画幅<br>金进材质</div>
+  </div>
+
+  <!-- 首页 -->
+  <div style="margin-top:30px;padding-top:22px;border-top:1px solid rgba(243,203,146,.2);">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI02</span><h3 style="flex:1;margin:0;">首页 · 主菜推到 304px，三层光同时打</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">版式沿用 V7：圆盘 304×304、位置不动、菜图饱和度不动；本版只把盘沿金属分到 9px、外辉加到 46px，菜提到 brightness 1.09 且高光偏暖白</p>
+    <div class="pair">
+      <div>
+        <div class="cap"><span><b>实拍</b></span><span>现有版本</span></div>
+        <div class="shotbox"><img src="assets/UI02_home.png" alt="首页实拍"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>上一版 V9</b></span><span>纵深</span></div>
+        <div class="shotbox"><img src="assets_cmp/home_v9.png" alt="首页 V9 鎏金纵深"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>最新版 V10</b></span><span>金沙</span></div>
+        <div class="shotbox"><img src="assets_cmp/home_v10.png" alt="首页 V10 鎏金星沙"></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">01</span><div><b>底图亮一档、顶部压一层</b>：中间调抬 18%，顶部渐隐让标题与数值压得住，也不会整片发白。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">02</span><div><b>主菜背后双层光晕</b>：近层亮、远层散，边界化开——盘像浮在雾里，而不是贴了张发光贴纸。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">03</span><div><b>盘沿五段金属 + 双弧反光</b>：金环加宽、带镜面断点，外圈再加一层 46px 金辉——金是磨出来的，不是描出来的。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">04</span><div><b>金砂成簇 + 失焦金尘</b>：亮处有砂、暗处收住；数值走抛光金并加深投影——先读得清，再谈好看。</div></div>
+    </div>
+  </div>
+
+  <!-- 局内 -->
+  <div style="margin-top:34px;padding-top:22px;border-top:1px solid rgba(243,203,146,.2);">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI07</span><h3 style="flex:1;margin:0;">局内 · 操作沉底，牌面放大一圈</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">沿用 V7 的错落节奏：左侧 58px 竖栏撤掉、全数还给案台（317→375 满宽），牌面随之 82×104→94×103（+15%，图区 90×74）；5 个操作按钮沉到屏底，图标在上、文字在下；菜图取格 1.5:1→1:1</p>
+    <div class="pair">
+      <div>
+        <div class="cap"><span><b>实拍</b></span><span>现有版本</span></div>
+        <div class="shotbox"><img src="assets/UI07_game.png" alt="局内实拍"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>上一版 V9</b></span><span>纵深</span></div>
+        <div class="shotbox"><img src="assets_cmp/game_v9.png" alt="局内 V9 鎏金纵深"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>最新版 V10</b></span><span>金沙</span></div>
+        <div class="shotbox"><img src="assets_cmp/game_v10.png" alt="局内 V10 鎏金星沙"></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">01</span><div><b>顶栏与托盘提亮</b>：金边加宽、面更透；光并进背景层，"收 集 槽 0/7" 不再被暗罩压灰。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">02</span><div><b>食材牌借光 + 菜图归正</b>：1px 金线 + 暗漆槽 + 上沿暖金；牌面 82×104→94×103、图区 90×74，菜图取格从 1.5:1 重制为 1:1——盘子在横口里是完整的横椭圆，横向不压、纵向不拉，再借一层顶光。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">03</span><div><b>案台嵌金砂</b>：木纹提亮一档，混一层浮尘与斜掠金光——桌面像被擦过、又落了金粉。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">04</span><div><b>收集槽的瓷碟</b>：提亮 + 内凹 + 金沿，七个碟子有"能装菜"的凹陷，不是七颗白药丸。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">05</span><div><b>操作沉底 + 牌面放大</b>：撤销 / 翻牌 / 加料 / 收集槽 / 图鉴五个按钮横排屏底（63×56，与收集槽左右对齐，图标在上、文字在下），左侧 58px 竖栏整条撤掉还给案台；牌面 82×104→94×103（+15%），图区 90×74 仍按素材原比例 cover，盘子不扁不长。</div></div>
+    </div>
+  </div>
+
+  <!-- 图鉴 -->
+  <div style="margin-top:34px;padding-top:22px;border-top:1px solid rgba(243,203,146,.2);">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI18</span><h3 style="flex:1;margin:0;">图鉴 · 九只盘子都要"冒油"</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">版式沿用 V7：3 列 104×104 圆盘、间距不动；本版把每盘金环加宽到 5.5px，未做的格子提亮成鎏金空盘而不是黑洞</p>
+    <div class="pair">
+      <div>
+        <div class="cap"><span><b>实拍</b></span><span>现有版本</span></div>
+        <div class="shotbox"><img src="assets/UI18_book.png" alt="图鉴实拍"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>上一版 V9</b></span><span>纵深</span></div>
+        <div class="shotbox"><img src="assets_cmp/book_v9.png" alt="图鉴 V9 鎏金纵深"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>最新版 V10</b></span><span>金沙</span></div>
+        <div class="shotbox"><img src="assets_cmp/book_v10.png" alt="图鉴 V10 鎏金星沙"></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">01</span><div><b>标题走抛光金</b>：亮面—薄暗带—下部回亮；底色压一层，金才跳得出来（亮底上的金字最容易糊）。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">02</span><div><b>未选页签加暗玻璃底</b>：亮背景下不再"消失"，但仍比选中弱一档——层级靠亮度，不靠大红块。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">03</span><div><b>九只盘同光</b>：盘沿金环加宽 + 内高光，盘与盘亮度差 ≤6%，才像"一桌菜"，不是九张图。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#EBD3B4;"><span style="color:#FFE3B4;font-weight:700;">04</span><div><b>空盘也提亮</b>：未做的格子不是黑洞，是一只还没盛菜的鎏金盘；金砂在它周围照常发亮。</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 肆 · 落地 -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:22px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">肆</div>
+    <div style="flex:1"><h2>怎么把这十层做进引擎</h2><p class="mono">前六层是叠加与材质参数；后四层是鎏金材质：换底图、分光场、换器物框、铺砂与颗粒</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">能开关<br>能单屏调</div>
+  </div>
+
+  <table>
+    <tr><th style="width:120px;">层</th><th style="width:210px;">实现</th><th>参数 / 注意</th></tr>
+    <tr><td><b>轮廓光</b></td><td>圆盘节点加一圈内描边 Sprite（8px），或 shader 里 rim</td><td>只在左上/右下两段；透明度 ≤12%；随盘径缩放</td></tr>
+    <tr><td><b>油膜高光</b></td><td>菜图上叠一张椭圆高光 PNG，混合模式 screen/ADD</td><td>2–3 枚，单枚 ≤55%，总面积 ≤8%；不随牌缩放变形</td></tr>
+    <tr><td><b>汤汁反光</b></td><td>盘底叠琥珀渐变，overlay/soft-light</td><td>覆盖下方 30–35%，只到盘沿内；不进入菜品中心</td></tr>
+    <tr><td><b>景深光斑</b></td><td>背景 4 张虚化光斑 Sprite，缓慢漂移</td><td>blur 14px，单枚 ≤55%，只在盘外；<b>低配机可整体关闭</b></td></tr>
+    <tr><td><b>热气</b></td><td>2–3 层半透明噪波图向上滚动 + 淡出</td><td>暖白 #FFF4E2，峰值 ≤55%；只给主菜，不给小碟</td></tr>
+    <tr><td><b>色阶</b></td><td>材质 saturate/contrast 或一张 LUT</td><td>1.34 / 1.10，只作用菜品；底与文字不跟着调</td></tr>
+    <tr><td><b>底图材质</b><br><span class="mono">base plate</span></td><td>一张 1125×2436 PNG：漆面起伏 + 竖向漆丝 + 成簇金砂 + 碎箔 + 顶部渐隐。逐像素生成，不是渐变叠图</td><td>金砂只出现在受光区；暗处必须收住；缩到 313px 仍要有颗粒（单颗 ≥3px @1125）</td></tr>
+    <tr><td><b>光场分层</b><br><span class="mono">light stack</span></td><td>三层 screen 叠加：主光晕（近）/ 天光薄雾（远）/ 掠光（面）；再乘一层暗角把四角压下去</td><td>单层 ≤34%；<b>光用金色不用白色</b>；光晕半径 ≥40% 屏宽，边界必须化开；暗角只动四角</td></tr>
+    <tr><td><b>器物鎏金</b><br><span class="mono">gild frames</span></td><td>按钮 / 托盘 / 页签＝九宫格只画边框（不留 fill），面用自定漆面渐变；食材牌＝1px 金线 + 暗漆槽</td><td>边框向内画，不吃内容、不改任何坐标；金带 3px、暗铜收口 1px</td></tr>
+    <tr><td><b>颗粒统一</b><br><span class="mono">grain</span></td><td>150px 可平铺噪声（soft-light 38%）+ 300/600px 双尺度浮尘（screen 52%）+ 失焦金尘（screen）</td><td>只加光不加暗；砂不能撒满，暗处收住；低端机可关浮尘，只留颗粒，画面只会更平，不会坏</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div>
+      <h4 style="font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:#F2C87F;margin:0 0 8px;">性能与降级</h4>
+      <ul>
+        <li><b>三层光 = 三张叠加图</b>：一张图集里的 3 个 Sprite，几乎不吃 drawcall（同材质可合批）</li>
+        <li><b>蒸汽用滚动 UV</b>，不用粒子：省 CPU，也不会在低端机上掉帧</li>
+        <li><b>降级顺序</b>：先关光斑 → 再关蒸汽 → 最后降饱和（保留轮廓光与高光，因为它们最"出效果"）</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:#F2C87F;margin:0 0 8px;">防廉价的五条硬线</h4>
+      <ul>
+        <li>高光<b>不描边</b>、不发光、不做彩色；只有暖白</li>
+        <li>一屏<b>只有一个主菜</b>带蒸汽；其他菜最多轮廓光</li>
+        <li>亮部不过曝：菜品最亮点 ≤ 245，保留肉的纹理</li>
+        <li>金色只用于<b>面、边、光</b>；不做大面积渐变填充（金一铺满就俗）</li>
+        <li>一屏只有一处"最亮"，其余都退一档；金屑不许均匀撒满</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:30px;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(243,203,146,.2);padding-top:22px;">
+    <div class="seal" style="width:66px;height:78px;font-size:14px;">金沙</div>
+    <div style="flex:1;">
+      <p style="margin:0;font-size:15px;color:#FBE6C8;">V10 在 V9 的材质上不再加装饰，只把"亮"重新分配：底图抬一档、顶部压一层、光做成会散的雾、金砂撒进雾里。亮度更高，但高光不刺；金更明显，但只落在该亮的地方。</p>
+      <p style="margin:8px 0 0;font-size:13px;color:#C9A67C;">下一步：<b>A 出可交付资源包</b>（底图 / 九宫格 / 颗粒 / 金尘，含切图与混合模式参数）；<b>B 补关卡选择与设置两屏</b>，用同一条管线出三版对照。</p>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

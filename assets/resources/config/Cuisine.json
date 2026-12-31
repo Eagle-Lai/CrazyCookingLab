@@ -1,0 +1,10 @@
+[
+  {"id":"XIANG","name":"湘菜","sortIndex":1,"sealArtId":"ART_1F4C027F8F","sealCount":20,"folioCount":3},
+  {"id":"LU","name":"鲁菜","sortIndex":2,"sealArtId":"ART_1F4C027F8F","sealCount":20,"folioCount":3},
+  {"id":"YUE","name":"粤菜","sortIndex":3,"sealArtId":"ART_1F4C027F8F","sealCount":20,"folioCount":3},
+  {"id":"ZHE","name":"浙菜","sortIndex":4,"sealArtId":"ART_1F4C027F8F","sealCount":20,"folioCount":3},
+  {"id":"CHUAN","name":"川菜","sortIndex":5,"sealArtId":"ART_1F4C027F8F","sealCount":20,"folioCount":3},
+  {"id":"SU","name":"苏菜","sortIndex":6,"sealArtId":"ART_1F4C027F8F","sealCount":20,"folioCount":3},
+  {"id":"HUI","name":"徽菜","sortIndex":7,"sealArtId":"ART_1F4C027F8F","sealCount":20,"folioCount":3},
+  {"id":"MIN","name":"闽菜","sortIndex":8,"sealArtId":"ART_1F4C027F8F","sealCount":20,"folioCount":3}
+]

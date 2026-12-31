@@ -1,0 +1,16 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "02aa95f6-b2ed-46e2-a967-731feebd5053",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "compressionType": {},
+    "bundleConfigID": "wechat-local",
+    "bundleName": "food-art",
+    "isRemoteBundle": false,
+    "priority": 1
+  }
+}

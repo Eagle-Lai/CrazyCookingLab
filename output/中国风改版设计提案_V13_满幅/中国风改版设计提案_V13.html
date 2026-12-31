@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻翻就开席 · V13 满幅：把整只菜端上桌</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --lac0:#6B2A1A; --lac1:#4E1C12; --lac2:#462016;
+  --zhu:#B23A23; --zhuhi:#D9543C;
+  --gold:#F4CE8A; --gold2:#FFE9C2; --gold3:#FFF7E4;
+  --ink:#2B120B;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;
+  --sans:"Microsoft YaHei","PingFang SC",sans-serif;
+  /* 鎏金：暗→亮→暗的金属渐变，用于线与边 */
+  --gild-line:linear-gradient(90deg,rgba(196,140,78,0) 0%,rgba(226,174,108,.55) 12%,rgba(255,238,198,.95) 38%,rgba(255,250,236,1) 50%,rgba(255,238,198,.95) 62%,rgba(226,174,108,.55) 88%,rgba(196,140,78,0) 100%);
+}
+body{margin:0;
+  background:
+    radial-gradient(1500px 760px at 50% -220px,rgba(136,62,36,.95) 0%,rgba(70,28,18,.60) 46%,rgba(0,0,0,0) 74%),
+    radial-gradient(900px 520px at 50% 100%,rgba(168,82,44,.26),rgba(0,0,0,0) 70%),
+    #2E1810;
+  font-family:var(--serif);color:#FDF0D9;-webkit-font-smoothing:antialiased}
+.doc{max-width:1240px;margin:0 auto;padding:44px 24px 96px}
+/* 漆面：提亮一档 + 斜向鎏金反光 + 细腻打磨纹 */
+.sheet{
+  background:
+    linear-gradient(172deg,#6B2C1D 0%,#5A2418 48%,#4A1C12 100%);
+  background-image:
+    linear-gradient(172deg,rgba(107,44,29,.0) 0%,rgba(90,36,24,.0) 100%),
+    url(assets_gild/grain.png),
+    linear-gradient(172deg,#6B2C1D 0%,#5A2418 48%,#4A1C12 100%);
+  background-size:100% 100%,132px 132px,100% 100%;
+  background-blend-mode:normal,soft-light,normal;
+  border:1px solid rgba(238,192,132,.36);
+  box-shadow:
+    0 32px 80px rgba(0,0,0,.58),
+    0 0 0 1px rgba(255,236,198,.12),
+    inset 0 1px 0 rgba(255,247,224,.34),
+    inset 0 -1px 0 rgba(110,52,26,.60),
+    inset 0 0 90px rgba(255,178,104,.06),
+    inset 0 -90px 120px rgba(40,14,8,.30);
+  padding:44px 46px 52px;margin-bottom:28px;position:relative;overflow:hidden}
+.sheet::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,240,210,0) 0%,rgba(255,236,198,.06) 17%,rgba(255,250,236,.12) 27%,rgba(255,226,168,.05) 37%,rgba(255,240,210,0) 50%),
+    linear-gradient(64deg,rgba(255,246,224,0) 58%,rgba(255,246,224,.05) 68%,rgba(255,246,224,0) 78%),
+    radial-gradient(120% 70% at 50% -12%,rgba(255,198,132,.18),rgba(255,198,132,0) 62%);}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--gild-line);opacity:.75;pointer-events:none}
+h1{font-size:40px;letter-spacing:.1em;margin:6px 0 4px;
+  background:linear-gradient(176deg,#FFFDF6 0%,#FFF0CE 30%,#F2CC92 43%,#D9A263 50%,#F7D8A6 58%,#FFF7E2 74%,#FFFCF3 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 16px rgba(255,168,108,.30))}
+h2{font-size:26px;letter-spacing:.12em;margin:0 0 6px;
+  background:linear-gradient(180deg,#FFFCF0 0%,#FFECC6 40%,#E8BC82 72%,#FBE2B8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-size:19px;letter-spacing:.08em;margin:0 0 4px;color:#FFE2B0}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:#FFE6BC;font-weight:500;text-shadow:0 1px 6px rgba(255,178,110,.25)}
+p{font-size:14.5px;line-height:1.9;color:#EDD6B9;margin:7px 0}
+.lead{font-size:16.5px;color:#FDE6C8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#CDAA80}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:#DDB98D;padding:8px 9px;
+  border-bottom:1px solid rgba(238,192,132,.42);background:linear-gradient(180deg,rgba(255,226,178,.05),rgba(255,226,178,0))}
+td{padding:9px;border-bottom:1px solid rgba(238,192,132,.16);color:#EDD6B9;vertical-align:top;line-height:1.6}
+td b{color:#FFF6E2}
+ul{margin:6px 0 0;padding-left:16px}
+li{font-size:13px;line-height:1.8;color:#EDD6B9;margin-bottom:3px}
+li b{color:#FFF6E2}
+.tag{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;padding:2px 8px;
+  border:1px solid rgba(238,192,132,.55);color:#FBE2B4;
+  background:linear-gradient(180deg,rgba(255,232,190,.10),rgba(255,206,150,.02));
+  box-shadow:inset 0 1px 0 rgba(255,248,228,.18)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card-p{position:relative;padding:16px 18px;
+  background:
+    linear-gradient(158deg,rgba(255,232,190,.12) 0%,rgba(255,206,150,.045) 42%,rgba(255,190,126,.02) 100%),
+    linear-gradient(180deg,rgba(255,178,110,.06),rgba(120,48,22,.10));
+  border:1px solid rgba(238,192,132,.30);
+  box-shadow:inset 0 1px 0 rgba(255,248,226,.22),0 8px 20px rgba(0,0,0,.20)}
+.card-p::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--gild-line);opacity:.55;pointer-events:none}
+.seal{display:inline-grid;place-items:center;
+  background:linear-gradient(158deg,#D0503A 0%,#B03423 46%,#8E2517 100%);
+  color:#FFF6E2;font-family:"Kaiti SC","KaiTi",serif;
+  writing-mode:vertical-rl;letter-spacing:.16em;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,236,196,.70),
+    inset 0 1px 0 rgba(255,250,236,.55),
+    inset 0 -6px 12px rgba(90,20,10,.45),
+    0 6px 18px rgba(0,0,0,.45),
+    0 0 0 1px rgba(190,132,72,.35)}
+/* ==== 手机画布：整体提亮，顶部加一层暖光反射 ==== */
+.page{position:relative;width:375px;height:812px;transform:scale(.84);transform-origin:top left;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% -8%,#8A4229 0%,#5E2719 52%,#471C13 100%);color:#FDF0D9;
+  box-shadow:inset 0 1px 0 rgba(255,240,206,.28)}
+.page::after{content://;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;/n  background:/n    radial-gradient(62% 42% at 28% 4%,rgba(255,200,146,.10),rgba(255,200,146,0) 62%),
+    radial-gradient(70% 46% at 82% 102%,rgba(255,164,104,.08),rgba(255,164,104,0) 70%)}
+.vp{width:315px;height:682px;overflow:hidden;border:1px solid rgba(238,192,132,.46);
+  box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,232,186,.14),inset 0 1px 0 rgba(255,246,224,.28)}
+.shotbox{position:relative;width:315px;border:1px solid rgba(238,192,132,.26);overflow:hidden;background:#000;
+  box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.shotbox img{width:100%;display:block}
+.pair{display:grid;grid-template-columns:repeat(3,315px);gap:20px;justify-content:center}
+.cap{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;color:#CDAA80;margin:0 0 7px}
+.cap b{letter-spacing:.1em;color:#F6D5A0}
+/* ==== 质感层 ==== */
+.bokeh{position:absolute;inset:0;pointer-events:none;filter:blur(14px);opacity:.55;
+  background:
+   radial-gradient(38px 38px at 12% 18%,rgba(255,214,166,.55),rgba(255,214,166,0) 70%),
+   radial-gradient(26px 26px at 86% 12%,rgba(255,196,140,.45),rgba(255,196,140,0) 70%),
+   radial-gradient(44px 44px at 92% 46%,rgba(255,226,180,.35),rgba(255,226,180,0) 70%),
+   radial-gradient(20px 20px at 20% 62%,rgba(255,204,152,.30),rgba(255,204,152,0) 70%)}
+/* 盘子：金沿更亮一档，加一圈柔和反光 */
+.dish{position:absolute;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,244,214,.92),
+             0 0 0 6px rgba(168,58,38,.95),
+             0 0 0 7px rgba(255,224,168,.78),
+             0 0 0 8px rgba(255,236,196,.14),
+             0 26px 52px rgba(0,0,0,.55),
+             0 2px 12px rgba(255,186,118,.22),
+             0 0 22px rgba(255,196,130,.14),
+             inset 0 -22px 38px rgba(78,22,12,.60),
+             inset 0 10px 22px rgba(255,214,166,.14),
+             inset 0 1px 0 rgba(255,248,228,.45)}
+.dish::after{content://;position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;/n  background:radial-gradient(78% 26% at 50% 101%,rgba(255,206,142,.26),rgba(255,206,142,0) 72%),
+             radial-gradient(40% 20% at 84% 84%,rgba(255,224,172,.18),rgba(255,224,172,0) 72%)}
+.dish .food{position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:saturate(1.34) contrast(1.10) brightness(1.08)}
+.dish .rimlight{position:absolute;inset:0;background:
+  radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 58%,rgba(255,240,206,.22) 74%,rgba(255,240,206,.0) 88%),
+  radial-gradient(60% 40% at 50% 2%,rgba(255,244,214,.30),rgba(255,244,214,0) 70%)}
+.dish .gloss{position:absolute;inset:0;mix-blend-mode:screen;background:
+  radial-gradient(26% 14% at 34% 24%,rgba(255,250,235,.58),rgba(255,250,235,0) 70%),
+  radial-gradient(16% 9% at 52% 18%,rgba(255,245,225,.45),rgba(255,245,225,0) 70%),
+  radial-gradient(20% 10% at 70% 40%,rgba(255,246,230,.32),rgba(255,246,230,0) 70%)}
+.dish .juice{position:absolute;inset:0;mix-blend-mode:overlay;background:
+  linear-gradient(180deg,rgba(255,214,166,0) 55%,rgba(214,116,50,.30) 82%,rgba(152,60,24,.36) 100%)}
+.dish .shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(0,0,0,0) 55%,rgba(72,22,12,.42) 100%)}
+.steam2{position:absolute;pointer-events:none;filter:blur(3px);
+  background:
+   radial-gradient(26% 14% at 40% 40%,rgba(255,252,244,.55),rgba(255,252,244,0) 72%),
+   radial-gradient(20% 10% at 58% 24%,rgba(255,252,244,.42),rgba(255,252,244,0) 72%),
+   radial-gradient(16% 8% at 48% 10%,rgba(255,252,244,.32),rgba(255,252,244,0) 72%),
+   radial-gradient(30% 12% at 66% 56%,rgba(255,250,240,.22),rgba(255,250,240,0) 72%)}
+/* 朱漆牌 / 主按钮：漆面提亮 + 上沿鎏金 */
+.plaque{position:absolute;
+  background:
+    linear-gradient(180deg,rgba(255,226,178,.14) 0%,rgba(255,226,178,0) 26%),
+    linear-gradient(180deg,#B93B26 0%,#962A19 100%);
+  border:1px solid rgba(244,206,138,.58);
+  box-shadow:0 8px 20px rgba(0,0,0,.42),
+             inset 0 1px 0 rgba(255,236,196,.48),
+             inset 0 -8px 14px rgba(0,0,0,.28),
+             0 0 0 1px rgba(255,236,196,.10)}
+.plaque.gold{border-color:rgba(255,238,200,.88);
+  box-shadow:0 10px 24px rgba(0,0,0,.48),
+             0 0 22px rgba(255,196,132,.26),
+             inset 0 1px 0 rgba(255,244,212,.55),
+             inset 0 -9px 16px rgba(0,0,0,.26)}
+.hair{position:absolute;height:1px;background:linear-gradient(90deg,rgba(244,206,138,0),rgba(244,206,138,.55) 18%,rgba(255,246,222,.95) 50%,rgba(244,206,138,.55) 82%,rgba(244,206,138,0))}
+.chipDark{position:absolute;background:rgba(56,24,16,.52);border:1px solid rgba(238,192,132,.38);display:grid;place-items:center;color:#EDD6B9;font-size:11.5px;letter-spacing:.1em;
+  box-shadow:inset 0 1px 0 rgba(255,240,206,.14),0 4px 12px rgba(0,0,0,.22)}
+.vtext{writing-mode:vertical-rl;letter-spacing:.24em}
+/* 解剖用的四联 */
+.study{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.study figure{margin:0}
+.study .disc{position:relative;width:100%;padding-top:100%;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(244,206,138,.65),0 0 0 6px rgba(168,58,38,.35),0 14px 30px rgba(0,0,0,.45)}
+.study .disc .inner{position:absolute;inset:0}
+
+.doc{max-width:1280px;padding:36px 20px 80px}
+.sheet{padding:38px 40px 46px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.num{font-family:var(--sans);font-weight:700;font-size:40px;line-height:1;
+  background:linear-gradient(180deg,#FFFCF2 0%,#FFE3B2 46%,#E0AE6E 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.num small{font-size:15px;font-weight:500;letter-spacing:.04em;-webkit-text-fill-color:#C9A67C}
+.kv{width:100%;border-collapse:collapse;font-size:13px}
+.kv td,.kv th{vertical-align:middle}
+.kv .r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.kv tr:hover td{background:rgba(255,226,178,.04)}
+.bad{color:#FF9C7A}
+.good{color:#9FE0A8}
+.pill{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.12em;
+  padding:3px 9px;border-radius:2px;background:rgba(255,232,190,.10);border:1px solid rgba(238,192,132,.45);color:#FBE2B4}
+.p0{background:rgba(196,60,34,.30);border-color:rgba(255,160,120,.55);color:#FFD9C4}
+figure{margin:0}
+figcaption{margin-top:9px;font-size:12px;color:#E3C9A8;line-height:1.7}
+.hl{color:#FFE7BE;font-weight:600}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ================= 封面 ================= -->
+<div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:34px;position:relative;z-index:2;">
+    <div style="flex:1">
+      <div class="kicker">翻翻就开席 · V13 · 满幅</div>
+      <h1>把整只菜<br><span style="font-size:31px;letter-spacing:.15em;color:#F5CD95;">端上桌</span></h1>
+      <p class="lead" style="max-width:780px;margin-top:16px;">
+        V12 把牌放大了，可首页那只菜还关在一个 <b>304 的圆窗</b>里：圆内只占屏 23.8%，圆外四角加上下 146 / 40px 全是同色棕场。
+        "雅致"就是这么来的——不是颜色出了问题，是<b>照片被装进了一个相框</b>。
+        实机版首页反过来：一张照片压住整屏，100% 宽 × 54.5% 高。这一版只做一件事——把首屏交给菜：
+        <b>主图 23.8% → 53.7%，纯底色 46.5% → 7.8%，主体肉块明度 0.337 → 0.477（实机 0.493）</b>。
+      </p>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+        <span class="tag">满幅 54%</span><span class="tag">题头咬边</span><span class="tag">朱漆信息区</span><span class="tag">米色菜单卡</span><span class="tag">鎏金主钮</span>
+      </div>
+    </div>
+    <div style="text-align:center;padding-top:2px;">
+      <div class="seal" style="width:84px;height:84px;font-size:25px;">满幅</div>
+      <div class="mono" style="margin-top:12px;writing-mode:vertical-rl;letter-spacing:.3em;">一屏一桌</div>
+    </div>
+  </div>
+
+  <div class="grid4" style="margin-top:30px;">
+    <div class="card-p"><div class="num">24<small>% → 54%</small></div><p style="font-size:12.5px;margin:8px 0 0;">主图占屏比（圆内 → 满幅）。<br><span class="mono">实机 54.5%｜V12 23.8%｜V13 53.7%</span></p></div>
+    <div class="card-p"><div class="num">47<small>% → 8%</small></div><p style="font-size:12.5px;margin:8px 0 0;">纯底色面积：不属于任何图、字、控件的像素。<br><span class="mono">V12 46.5%｜V13 7.8%</span></p></div>
+    <div class="card-p"><div class="num">.337<small> → .477</small></div><p style="font-size:12.5px;margin:8px 0 0;">主体肉块明度 V。<br><span class="mono">实机 0.493｜V12 0.337｜V13 0.477</span></p></div>
+    <div class="card-p"><div class="num">22<small>% → 40%</small></div><p style="font-size:12.5px;margin:8px 0 0;">肉块亮部占比（V&gt;0.5）。<br><span class="mono">实机 48.7%｜V12 21.9%｜V13 40.3%</span></p></div>
+  </div>
+</div>
+
+<!-- ================= 壹 · 诊断 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">壹</div>
+    <div style="flex:1"><h2>圆窗不是"小一号的大图"，它是负空间</h2><p class="mono">750×1624 同画幅逐像素取样；实机取同一张截图的对应区域</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">八个指标<br>一条结论</div>
+  </div>
+
+  <table class="kv">
+    <tr><th style="width:190px;">指标</th><th class="r">实机版</th><th class="r">V12</th><th class="r">V13</th><th>读法</th></tr>
+    <tr><td>主图占屏面积</td><td class="r">54.5%</td><td class="r bad">23.8%</td><td class="r good">53.7%</td><td>圆内只有 23.8%，外框 30.4%，其余是底色</td></tr>
+    <tr><td>主图宽度</td><td class="r">100%</td><td class="r bad">81.1%</td><td class="r good">100%</td><td>304 / 375；右边还压着竖排标题 60px</td></tr>
+    <tr><td>左右边距合计</td><td class="r">0</td><td class="r bad">71px（18.9%）</td><td class="r good">0</td><td>左 14 + 右 57（标题占位）</td></tr>
+    <tr><td>纯底色面积</td><td class="r">≈0</td><td class="r bad">46.5%</td><td class="r good">7.8%</td><td>不属于任何图 / 字 / 控件的像素</td></tr>
+    <tr><td>主体肉块明度 V</td><td class="r">0.493</td><td class="r bad">0.337</td><td class="r good">0.477</td><td>V13 已进实机区间（±3%）</td></tr>
+    <tr><td>肉块亮部占比 V&gt;0.5</td><td class="r">48.7%</td><td class="r bad">21.9%</td><td class="r good">40.3%</td><td>亮的不该是白瓷与雾光，该是肉</td></tr>
+    <tr><td>肉块最暗 P5</td><td class="r">0.172</td><td class="r bad">0.036</td><td class="r good">0.192</td><td>V12 的阴影压到死黑，肉的断面没了</td></tr>
+    <tr><td>版面占位（元素外框）</td><td class="r">—</td><td class="r">53.5%</td><td class="r good">92.2%</td><td>100% − 占位 = 纯底色</td></tr>
+  </table>
+
+  <div class="grid3" style="margin-top:20px;">
+    <div class="card-p">
+      <div class="cap" style="margin-bottom:8px;"><b>① 面积律</b><span>AREA</span></div>
+      <p style="font-size:12.5px;margin:0;line-height:1.85;">人眼读"满"读的是<b>矩形覆盖</b>，不是直径。一个 304 的圆即使直径占了 81%，圆内面积只有 23.8%——剩下 76.2% 是圆外四角与上下空档，而且全是同一种棕。它不像"上菜"，像"挂画"。</p>
+    </div>
+    <div class="card-p">
+      <div class="cap" style="margin-bottom:8px;"><b>② 峰值律</b><span>PEAK</span></div>
+      <p style="font-size:12.5px;margin:0;line-height:1.85;">V12 圆窗整幅亮部 31.5%，可落在肉上的只有 21.9%——亮的部分多是白瓷边与盖菜雾光。V13 撤掉雾光换成曝光：肉块亮部 <b>40.3%</b>，P5 从 0.036 抬到 <b>0.192</b>，阴影里重新有纹理。</p>
+    </div>
+    <div class="card-p">
+      <div class="cap" style="margin-bottom:8px;"><b>③ 版面律</b><span>DENSITY</span></div>
+      <p style="font-size:12.5px;margin:0;line-height:1.85;">V12 有 46.5% 的像素不属于任何元素。那不该叫留白，该叫<b>没排内容</b>。V13 让照片、进度、主钮、三卡、页签一路排到屏底，中间只留 6–10px 的呼吸缝。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 贰 · 五个动作 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">贰</div>
+    <div style="flex:1"><h2>五个动作，五个都是"分配"不是"装饰"</h2><p class="mono">风格一寸未改：朱漆、鎏金、金砂、雾光全部保留</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#C9A67C;text-align:right;line-height:1.7;">改的是<br>谁大、谁亮、谁让位</div>
+  </div>
+
+  <div class="grid5">
+    <div class="card-p">
+      <span class="pill">01</span>
+      <h3 style="margin:10px 0 6px;font-size:15px;">满幅取代圆窗</h3>
+      <p style="font-size:12.2px;margin:0;line-height:1.8;">375×436，左右贴边，圆角与金环全部撤掉。主菜不再"挂在墙上"，而是"端到面前"。这是唯一一条贡献了 30 个百分点的改动。</p>
+    </div>
+    <div class="card-p">
+      <span class="pill">02</span>
+      <h3 style="margin:10px 0 6px;font-size:15px;">题头咬边</h3>
+      <p style="font-size:12.2px;margin:0;line-height:1.8;">朱漆匾额压到 104px，图直接咬住下沿，只用一条金线收口。竖排标题改横排 29px，把右侧那条 60px 竖带还给了照片。</p>
+    </div>
+    <div class="card-p">
+      <span class="pill">03</span>
+      <h3 style="margin:10px 0 6px;font-size:15px;">曝光接管雾光</h3>
+      <p style="font-size:12.2px;margin:0;line-height:1.8;">brightness 1.30 → 1.50，加一层 screen 提亮 0.25，撤掉盖菜的 10% 白雾。肉块明度 0.337 → 0.477，冷白瓷不再抢峰值。</p>
+    </div>
+    <div class="card-p">
+      <span class="pill">04</span>
+      <h3 style="margin:10px 0 6px;font-size:15px;">朱漆信息区</h3>
+      <p style="font-size:12.2px;margin:0;line-height:1.8;">照片下方不再是同色棕场，改成一段朱漆渐变 + 极细竖纹。进度、主钮、卡片全部落在这块"席面"上，界面从此有上（照片）、下（桌面）两层。</p>
+    </div>
+    <div class="card-p">
+      <span class="pill">05</span>
+      <h3 style="margin:10px 0 6px;font-size:15px;">鎏金主钮 + 米色卡</h3>
+      <p style="font-size:12.2px;margin:0;line-height:1.8;">全屏除照片外只留一处高亮："继续第 1 关"用鎏金。三张入口卡改米色，与深底拉开，也把"菜单"这层意思立起来。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 叁 · 三屏对照 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">叁</div>
+    <div style="flex:1"><h2>对同一张实机截屏：实机 / V12 / V13</h2><p class="mono">三张同画幅并排，不缩放对齐</p></div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <div class="cap"><b>实机版</b><span>主图 54.5%</span></div>
+      <div class="shotbox"><img src="assets/实机_首页_裁齐.jpg" alt="实机版首页"></div>
+    </div>
+    <div>
+      <div class="cap"><b>V12 · 圆窗</b><span>主图 23.8%</span></div>
+      <div class="shotbox"><img src="assets_cmp/home_v12.png" alt="V12 首页"></div>
+    </div>
+    <div>
+      <div class="cap"><b>V13 · 满幅</b><span>主图 53.7%</span></div>
+      <div class="shotbox" style="border-color:rgba(255,214,150,.62);box-shadow:0 0 0 1px rgba(255,200,120,.22),0 12px 30px rgba(0,0,0,.45);"><img src="assets_cmp/home_v13.png" alt="V13 首页"></div>
+    </div>
+  </div>
+
+  <p style="font-size:12.5px;margin:18px 0 0;line-height:1.9;color:#E7CFAE;">
+    V13 与实机版的主图面积只差 <b>0.8 个百分点</b>（54.5% vs 53.7%）。剩下的差距在照片本身：实机是一整桌——背景还有三碟凉菜、筷子夹起、酱汁拉丝；
+    我们的素材是一只碗的正面产品图。<b>裁切与曝光能补面积，补不了动势</b>，这条已列入遗留。
+  </p>
+  <div class="grid3" style="margin-top:18px;">
+    <div>
+      <div class="cap"><b>局内 · 满案（同 V12）</b><span>食物图区 33.8%</span></div>
+      <div class="shotbox" style="width:100%;"><img src="assets_cmp/game_v13.png" alt="局内"></div>
+    </div>
+    <div>
+      <div class="cap"><b>图鉴 · 圆盘 104 → 112</b><span>行距 12 → 24</span></div>
+      <div class="shotbox" style="width:100%;"><img src="assets_cmp/book_v13.png" alt="图鉴"></div>
+    </div>
+    <div class="card-p" style="align-self:start;">
+      <h3 style="margin:0 0 8px;font-size:15px;">这一版动到的三处</h3>
+      <p style="font-size:12.2px;margin:0;line-height:1.9;">
+        <b>首页</b>：整块重建，圆窗 → 满幅，竖排标题 → 横排，下半区改朱漆面。<br>
+        <b>局内</b>：沿用 V12 的 116×120 满案，底栏动作键不动。<br>
+        <b>图鉴</b>：圆盘 104→112，行距 12→24，底栏换成首页同款匾额页签。
+      </p>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(243,203,146,.20);">
+        <div class="cap" style="margin-bottom:8px;"><b>三屏食物占屏</b><span>AREA</span></div>
+        <table class="kv" style="font-size:12.2px;">
+          <tr><td>首页 · 满幅主图</td><td class="r">53.7%</td></tr>
+          <tr><td>局内 · 十张牌图区</td><td class="r">33.8%</td></tr>
+          <tr><td>图鉴 · 九盘合计</td><td class="r">29.2%</td></tr>
+        </table>
+        <p style="font-size:11.2px;margin:8px 0 0;color:#C9A67C;line-height:1.7;">图鉴单盘 112 直径 = 3.24%，九盘 ×3.24 = 29.2%；盘子之外的边距仍然是图鉴最该收的地方。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 肆 · 参数与遗留 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(243,203,146,.3);padding-bottom:14px;margin-bottom:20px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#FFE3B4;border:1px solid rgba(243,203,146,.5);padding:6px 12px 2px;background:linear-gradient(158deg,rgba(255,232,190,.16) 0%,rgba(255,200,140,.05) 45%,rgba(255,186,120,.02) 100%);box-shadow:inset 0 1px 0 rgba(255,248,226,.28),inset 0 -1px 0 rgba(120,58,28,.35),0 6px 16px rgba(0,0,0,.18);">肆</div>
+    <div style="flex:1"><h2>可直接抄进引擎的坐标</h2><p class="mono">375×812 基准，数值为 CSS px</p></div>
+  </div>
+
+  <table class="kv">
+    <tr><th style="width:132px;">区块</th><th style="width:246px;">坐标 / 尺寸</th><th>要点</th></tr>
+    <tr><td>题头</td><td class="mono" style="font-size:12.5px;">0 → 104</td><td>朱漆 #A5371F→#731D11，下沿 1px 金线；标题 29px 横排，印章 40×46</td></tr>
+    <tr><td><b>主图</b></td><td class="mono" style="font-size:12.5px;">104 → 540（436）</td><td><b>左右贴边</b>；图 200% 200% 取右下格，缩放 1.10、上移 4.5%；brightness 1.50 + screen 0.25</td></tr>
+    <tr><td>进度带</td><td class="mono" style="font-size:12.5px;">550（44）</td><td>两栏各 flex:1，条 2px，填充 3% / 2%</td></tr>
+    <tr><td>主钮 + 次钮</td><td class="mono" style="font-size:12.5px;">602（52）</td><td>鎏金 222 宽；玩法 / 设置各 56，缝 6</td></tr>
+    <tr><td>三张菜单卡</td><td class="mono" style="font-size:12.5px;">662（90）</td><td>109×90，缝 8；缩略图 109×58，取格 0 0 / 100% 0 / 0 100%</td></tr>
+    <tr><td>底栏</td><td class="mono" style="font-size:12.5px;">758 → 806</td><td>米色选中 + 朱漆未选，整条圆角 6</td></tr>
+    <tr><td>纵向呼吸</td><td class="mono" style="font-size:12.5px;">6 / 8 / 6 / 6</td><td>除照片与进度之间 10，其余 ≤8——这是"不空"的关键</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div class="card-p" style="border-color:rgba(255,160,120,.42);">
+      <div class="cap" style="margin-bottom:10px;"><b>仍未解决 · 素材</b><span>BLOCKER</span></div>
+      <p style="font-size:12.5px;margin:0;line-height:1.9;">
+        照片是单碗正面产品图：没有筷子、没有断面、没有拉丝、没有蒸汽起于汤面。实机版之所以"馋"，一半靠的就是<b>动势</b>——筷子夹起时那一下拉扯。
+        版面能做的到此为止：面积对齐了、曝光对齐了，<b>动势补不出来</b>。建议先换红烧大虾、剁椒鱼头、东坡肉三张有断面/有夹取的素材做 A/B。
+      </p>
+    </div>
+    <div class="card-p">
+      <div class="cap" style="margin-bottom:10px;"><b>下一步可做</b><span>NEXT</span></div>
+      <p style="font-size:12.5px;margin:0;line-height:1.9;">
+        ① 关卡选择（UI04）与设置（UI21）尚未做三版对照；<br>
+        ② 「骨头汤」格实为宽面皮，与标签不符；<br>
+        ③ 图鉴底部仍剩约 50px 空档，行距可再从 24 加到 30，或补一行未做菜品；<br>
+        ④ V12 / V13 两版目录并存，可回退。
+      </p>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:14px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(243,203,146,.22);">
+    <div class="seal" style="width:66px;height:78px;font-size:14px;">满幅</div>
+    <div style="font-size:12px;color:#C9A67C;line-height:1.9;">
+      产出目录：<span class="mono">output/中国风改版设计提案_V13_满幅/</span><br>
+      管线：<span class="mono">temp/gild13/render13.cjs · v13.css · spritefix13.js · accept13.py</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "tutorial-build-version",
+  "title": "教程构建版本",
+  "version": "1.0.0",
+  "package_version": 2,
+  "contributions": {
+    "builder": "./builder.js"
+  }
+}

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻翻就开席 · V7 垂涎：质感与食欲的二次加压</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --lac0:#3B130D; --lac1:#240B08; --lac2:#140605;
+  --zhu:#9C2A18; --zhuhi:#C2402A;
+  --gold:#E7B160; --gold2:#F7D89B;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;
+  --sans:"Microsoft YaHei","PingFang SC",sans-serif;
+}
+body{margin:0;background:#0B0504;font-family:var(--serif);color:#F6E7C9;-webkit-font-smoothing:antialiased}
+.doc{max-width:1240px;margin:0 auto;padding:44px 24px 96px}
+.sheet{background:linear-gradient(180deg,#2A0D0A,#180706 60%,#110504);border:1px solid rgba(231,177,96,.32);
+  box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 0 1px rgba(231,177,96,.12);padding:44px 46px 52px;margin-bottom:28px;position:relative;overflow:hidden}
+.sheet::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% -10%,rgba(255,170,90,.10),rgba(255,170,90,0) 60%);pointer-events:none}
+h1{font-size:40px;letter-spacing:.1em;margin:6px 0 4px;color:#FBEACB;text-shadow:0 2px 18px rgba(255,140,60,.32)}
+h2{font-size:26px;letter-spacing:.12em;margin:0 0 6px;color:#F7DFB4}
+h3{font-size:19px;letter-spacing:.08em;margin:0 0 4px;color:#F4D49B}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:var(--gold)}
+p{font-size:14.5px;line-height:1.9;color:#D9BD9A;margin:7px 0}
+.lead{font-size:16.5px;color:#F2DAB8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#B08A62}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:#C39A6C;padding:8px 9px;border-bottom:1px solid rgba(231,177,96,.35)}
+td{padding:9px;border-bottom:1px solid rgba(231,177,96,.14);color:#D9BD9A;vertical-align:top;line-height:1.6}
+td b{color:#FBEACB}
+ul{margin:6px 0 0;padding-left:16px}
+li{font-size:13px;line-height:1.8;color:#D9BD9A;margin-bottom:3px}
+li b{color:#FBEACB}
+.tag{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;padding:2px 8px;border:1px solid rgba(231,177,96,.5);color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card-p{background:rgba(255,180,110,.05);border:1px solid rgba(231,177,96,.22);padding:16px 18px}
+.seal{display:inline-grid;place-items:center;background:linear-gradient(180deg,#B0331E,#7E1E10);color:#FFEBC8;font-family:"Kaiti SC","KaiTi",serif;
+  writing-mode:vertical-rl;letter-spacing:.16em;box-shadow:inset 0 0 0 1.5px rgba(255,214,150,.55),0 6px 18px rgba(0,0,0,.5)}
+/* ==== 手机画布 ==== */
+.page{position:relative;width:375px;height:812px;transform:scale(.84);transform-origin:top left;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% -8%,#42150E 0%,#240B08 52%,#100504 100%);color:#F6E7C9}
+.vp{width:315px;height:682px;overflow:hidden;border:1px solid rgba(231,177,96,.4);box-shadow:0 16px 40px rgba(0,0,0,.65)}
+.shotbox{position:relative;width:315px;border:1px solid rgba(231,177,96,.22);overflow:hidden;background:#000}
+.shotbox img{width:100%;display:block}
+.pair{display:grid;grid-template-columns:315px 315px;gap:26px;justify-content:center}
+.cap{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;color:#B08A62;margin:0 0 7px}
+.cap b{letter-spacing:.1em;color:#E7B160}
+/* ==== 质感层 ==== */
+.bokeh{position:absolute;inset:0;pointer-events:none;filter:blur(14px);opacity:.55;
+  background:
+   radial-gradient(38px 38px at 12% 18%,rgba(255,190,120,.55),rgba(255,190,120,0) 70%),
+   radial-gradient(26px 26px at 86% 12%,rgba(255,160,90,.45),rgba(255,160,90,0) 70%),
+   radial-gradient(44px 44px at 92% 46%,rgba(255,200,140,.35),rgba(255,200,140,0) 70%),
+   radial-gradient(20px 20px at 20% 62%,rgba(255,170,100,.30),rgba(255,170,100,0) 70%)}
+.dish{position:absolute;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,225,170,.85),
+             0 0 0 6px rgba(126,30,17,.95),
+             0 0 0 7px rgba(231,177,96,.45),
+             0 28px 54px rgba(0,0,0,.7),
+             inset 0 -24px 40px rgba(40,6,2,.7),
+             inset 0 10px 22px rgba(255,190,120,.10)}
+.dish .food{position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:saturate(1.34) contrast(1.1) brightness(1.04)}
+.dish .rimlight{position:absolute;inset:0;background:
+  radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 58%,rgba(255,220,160,.18) 74%,rgba(255,220,160,.0) 88%),
+  radial-gradient(60% 40% at 50% 2%,rgba(255,230,180,.28),rgba(255,230,180,0) 70%)}
+.dish .gloss{position:absolute;inset:0;mix-blend-mode:screen;background:
+  radial-gradient(26% 14% at 34% 24%,rgba(255,250,235,.55),rgba(255,250,235,0) 70%),
+  radial-gradient(16% 9% at 52% 18%,rgba(255,245,225,.42),rgba(255,245,225,0) 70%),
+  radial-gradient(20% 10% at 70% 40%,rgba(255,240,215,.30),rgba(255,240,215,0) 70%)}
+.dish .juice{position:absolute;inset:0;mix-blend-mode:overlay;background:
+  linear-gradient(180deg,rgba(255,190,120,0) 55%,rgba(190,90,30,.30) 82%,rgba(120,40,12,.45) 100%)}
+.dish .shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(0,0,0,0) 55%,rgba(30,4,2,.55) 100%)}
+.steam2{position:absolute;pointer-events:none;filter:blur(3px);
+  background:
+   radial-gradient(26% 14% at 40% 40%,rgba(255,244,226,.55),rgba(255,244,226,0) 72%),
+   radial-gradient(20% 10% at 58% 24%,rgba(255,244,226,.42),rgba(255,244,226,0) 72%),
+   radial-gradient(16% 8% at 48% 10%,rgba(255,244,226,.32),rgba(255,244,226,0) 72%),
+   radial-gradient(30% 12% at 66% 56%,rgba(255,240,220,.22),rgba(255,240,220,0) 72%)}
+.plaque{position:absolute;background:linear-gradient(180deg,#8E2415 0%,#6E1B10 100%);
+  border:1px solid rgba(231,177,96,.55);box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,215,150,.35),inset 0 -8px 14px rgba(0,0,0,.35)}
+.plaque.gold{border-color:rgba(247,216,155,.85);box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 18px rgba(255,170,80,.22)}
+.hair{position:absolute;height:1px;background:linear-gradient(90deg,rgba(231,177,96,0),rgba(231,177,96,.85),rgba(231,177,96,0))}
+.chipDark{position:absolute;background:rgba(20,8,6,.6);border:1px solid rgba(231,177,96,.35);display:grid;place-items:center;color:#D9BD9A;font-size:11.5px;letter-spacing:.1em}
+.vtext{writing-mode:vertical-rl;letter-spacing:.24em}
+/* 解剖用的四联 */
+.study{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.study figure{margin:0}
+.study .disc{position:relative;width:100%;padding-top:100%;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(231,177,96,.6),0 14px 30px rgba(0,0,0,.6)}
+.study .disc .inner{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- 封面 -->
+<div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:30px;position:relative;z-index:2;">
+    <div style="flex:1">
+      <div class="kicker">翻翻就开席 · V7 · 垂涎</div>
+      <h1>给菜加三束光<br><span style="font-size:30px;letter-spacing:.16em;color:#E9C089;">轮廓光 · 油膜光 · 汤汁光</span></h1>
+      <p class="lead" style="max-width:720px;margin-top:16px;">
+        V6 把底压暗、把菜放大，但菜本身还是"照片贴上去"。这一版<b>不动版面</b>，只在菜上加三层物理光、
+        一层景深、一层热气 —— 让肉像刚收汁、盘像刚离火。质感不降，冲击力往上。
+      </p>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+        <span class="tag">版式沿用 V6</span><span class="tag">只加压质感</span><span class="tag">不增装饰</span><span class="tag">维持精致</span>
+      </div>
+    </div>
+    <div style="text-align:center;padding-top:2px;">
+      <div class="seal" style="width:84px;height:84px;font-size:25px;">垂涎</div>
+      <div class="mono" style="margin-top:12px;writing-mode:vertical-rl;letter-spacing:.3em;">二次加压</div>
+    </div>
+  </div>
+</div>
+
+<!-- 壹 · 六项升级 -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(231,177,96,.3);padding-bottom:14px;margin-bottom:22px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#F7D89B;border:1px solid rgba(231,177,96,.5);padding:6px 12px 2px;">壹</div>
+    <div style="flex:1"><h2>六项升级：全部作用在"菜"上</h2><p class="mono">不新增色板、不新增装饰；只加光、加汁、加空气感</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#B08A62;text-align:right;line-height:1.7;">"廉价"来自乱加光<br>所以每层都有上限</div>
+  </div>
+
+  <div class="grid3">
+    <div class="card-p">
+      <h3>① 轮廓光（rim light）</h3>
+      <p style="font-size:13px;">沿盘沿内侧 8px 一道暖白窄光，只在左上与右下各一段 —— 让盘"立"起来，也让菜有了边界。</p>
+      <p class="mono" style="margin-top:6px;">max 12% 透明度 · 只走 80° 弧段 · 不加满圈</p>
+    </div>
+    <div class="card-p">
+      <h3>② 油膜高光（specular）</h3>
+      <p style="font-size:13px;">在菜品左上方打 2–3 枚<b>椭圆形高光</b>（不是圆形亮点），模拟油/酱的镜面反射。这是"垂涎"最直接的一层。</p>
+      <p class="mono" style="margin-top:6px;">screen 混合 · 单枚 ≤55% · 总面积 ≤8%</p>
+    </div>
+    <div class="card-p">
+      <h3>③ 汤汁反光（juice）</h3>
+      <p style="font-size:13px;">盘底 1/3 处压一层琥珀渐变（overlay 混合），让汤汁"积"在低处，肉块下缘带出湿润感。</p>
+      <p class="mono" style="margin-top:6px;">overlay 22–30% · 只在盘底 · 不上移到菜心</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:18px;">
+    <div class="card-p">
+      <h3>④ 景深（bokeh）</h3>
+      <p style="font-size:13px;">背景加 3–4 个虚化暖光斑（14px 模糊），像桌面上的烛光/邻桌灯；前景菜清晰、背景化开，高级感就是这层"空气"。</p>
+      <p class="mono" style="margin-top:6px;">单斑 ≤55% · 总量 ≤4 枚 · 不落在菜上</p>
+    </div>
+    <div class="card-p">
+      <h3>⑤ 热气（steam）</h3>
+      <p style="font-size:13px;">从菜心向上 3–4 缕柔光，越往上越淡、越宽；边缘 3px 模糊，不用硬白，用<b>暖白</b>（#FFF4E2）。</p>
+      <p class="mono" style="margin-top:6px;">峰值 ≤55% · 向上衰减到 0 · 只在热菜</p>
+    </div>
+    <div class="card-p">
+      <h3>⑥ 色阶收紧（grade）</h3>
+      <p style="font-size:13px;">菜图饱和度 1.28→<b>1.34</b>、对比 1.07→<b>1.10</b>、亮度 +4%；同时把暗部压到 #120605 以下，红不再"平"。 </p>
+      <p class="mono" style="margin-top:6px;">宁深勿艳：饱和度只在菜品上提，底不跟着艳</p>
+    </div>
+  </div>
+
+  <div class="card-p" style="margin-top:18px;">
+    <p style="margin:0;font-size:13.5px;color:#F0D8B6;">
+      <b>克制条款（防止变廉价）</b>：一屏最多 1 个主菜带全套光效，其余菜只带轮廓光；高光不加描边、不加外发光；
+      金线宽度全案只有 1px；不出现彩虹色、不出现霓虹蓝紫。任何一层光如果"看得见形状"，就再降 10%。
+    </p>
+  </div>
+</div>
+
+<!-- 贰 · 解剖 -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(231,177,96,.3);padding-bottom:14px;margin-bottom:22px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#F7D89B;border:1px solid rgba(231,177,96,.5);padding:6px 12px 2px;">贰</div>
+    <div style="flex:1"><h2>一道菜的四个状态：光是一层层加上去的</h2><p class="mono">同一张菜图，四步递进；每一步都可单独开关</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#B08A62;text-align:right;line-height:1.7;">左→右<br>原图 / 上盘 / 加光 / 加汁汽</div>
+  </div>
+
+  <div class="study">
+    <figure>
+      <div class="disc"><div class="inner" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1) brightness(1.04);"></div></div>
+      <figcaption style="margin-top:10px;font-size:12.5px;color:#D9BD9A;">① 原图<br><span class="mono">saturate 1.34 / contrast 1.10</span></figcaption>
+    </figure>
+    <figure>
+      <div class="disc"><div class="inner" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1) brightness(1.04);"></div>
+        <div class="inner" style="background:radial-gradient(90% 80% at 50% 30%,rgba(0,0,0,0) 55%,rgba(18,2,1,.62) 100%);"></div></div>
+      <figcaption style="margin-top:10px;font-size:12.5px;color:#D9BD9A;">② 上盘<br><span class="mono">三层边 + 盘底暗角</span></figcaption>
+    </figure>
+    <figure>
+      <div class="disc"><div class="inner" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1) brightness(1.04);"></div>
+        <div class="inner" style="background:radial-gradient(90% 80% at 50% 30%,rgba(0,0,0,0) 55%,rgba(18,2,1,.62) 100%);"></div>
+        <div class="inner" style="mix-blend-mode:screen;background:
+          radial-gradient(26% 14% at 34% 26%,rgba(255,252,240,.8),rgba(255,250,235,0) 70%),
+          radial-gradient(16% 9% at 54% 20%,rgba(255,248,232,.62),rgba(255,245,225,0) 70%),
+          radial-gradient(20% 10% at 70% 42%,rgba(255,244,222,.48),rgba(255,240,215,0) 70%);"></div>
+        <div class="inner" style="background:radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 60%,rgba(255,222,165,.34) 78%,rgba(255,220,160,0) 92%);"></div></div>
+      <figcaption style="margin-top:10px;font-size:12.5px;color:#D9BD9A;">③ 加光<br><span class="mono">油膜高光 + 轮廓光</span></figcaption>
+    </figure>
+    <figure>
+      <div class="disc"><div class="inner" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1) brightness(1.04);"></div>
+        <div class="inner" style="background:radial-gradient(90% 80% at 50% 30%,rgba(0,0,0,0) 55%,rgba(18,2,1,.62) 100%);"></div>
+        <div class="inner" style="mix-blend-mode:screen;background:
+          radial-gradient(26% 14% at 34% 26%,rgba(255,252,240,.8),rgba(255,250,235,0) 70%),
+          radial-gradient(16% 9% at 54% 20%,rgba(255,248,232,.62),rgba(255,245,225,0) 70%),
+          radial-gradient(20% 10% at 70% 42%,rgba(255,244,222,.48),rgba(255,240,215,0) 70%);"></div>
+        <div class="inner" style="mix-blend-mode:overlay;background:linear-gradient(180deg,rgba(255,190,120,0) 55%,rgba(196,92,28,.46) 82%,rgba(110,34,10,.66) 100%);"></div>
+        <div class="inner" style="background:radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 60%,rgba(255,222,165,.34) 78%,rgba(255,220,160,0) 92%);"></div></div>
+      <figcaption style="margin-top:10px;font-size:12.5px;color:#D9BD9A;">④ 加汁汽<br><span class="mono">汤汁 overlay + 热气</span></figcaption>
+    </figure>
+  </div>
+  <p class="mono" style="margin-top:12px;">看第 4 张与第 1 张的差别：亮度没变多少，但"湿"了、"厚"了、"热"了 —— 这就是垂涎感的来源，不是把颜色调艳。</p>
+</div>
+<!-- ================= 叁 · 三屏 ================= -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(231,177,96,.3);padding-bottom:14px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#F7D89B;border:1px solid rgba(231,177,96,.5);padding:6px 12px 2px;">叁</div>
+    <div style="flex:1"><h2>三屏升级：版面不动，菜更近、更亮、更湿</h2><p class="mono">左：现在的游戏（运行实拍）　右：V7 效果图（沿用 V6 版式 + 六层质感）</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#B08A62;text-align:right;line-height:1.7;">主菜更大 12%<br>高光可控</div>
+  </div>
+
+  <!-- 首页 -->
+  <div style="margin-top:30px;padding-top:22px;border-top:1px solid rgba(231,177,96,.2);">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI02</span><h3 style="flex:1;margin:0;">首页 · 主菜推到 304px，三层光同时打</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">V6 的圆盘保留；盘径 +4%、菜图饱和 +6%、油膜高光 3 枚、盘底汤汁、背景 4 枚光斑</p>
+    <div class="pair">
+      <div>
+        <div class="cap"><span><b>现在（实拍）</b></span><span>375×812</span></div>
+        <div class="shotbox"><img src="assets/UI02_home.png" alt="首页实拍"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>V7 效果图</b></span><span>垂涎版</span></div>
+        <div class="vp"><div class="page">
+          <div class="bokeh"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 6%,rgba(255,180,110,.18),rgba(255,180,110,0) 62%);"></div>
+          <div style="position:absolute;left:24px;top:26px;font-size:10px;letter-spacing:.34em;color:#DDB07A;">八 大 菜 系 · 料 理 实 验</div>
+          <div class="hair" style="left:24px;right:120px;top:46px;"></div>
+          <div class="vtext" style="position:absolute;right:22px;top:64px;font-size:26px;color:#F7D89B;text-shadow:0 0 20px rgba(255,150,70,.5);">翻翻就开席</div>
+          <div class="seal" style="position:absolute;right:20px;top:246px;width:38px;height:42px;font-size:12px;">开<br>席</div>
+          <!-- 主菜 -->
+          <div style="position:absolute;left:14px;top:146px;width:304px;height:304px;" class="dish">
+            <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;"></div>
+            <div class="rimlight"></div>
+            <div class="gloss"></div>
+            <div class="juice"></div>
+            <div class="shade"></div>
+          </div>
+          <div class="steam2" style="left:58px;top:96px;width:232px;height:120px;"></div>
+          <div style="position:absolute;left:0;right:0;top:462px;text-align:center;font-size:15px;letter-spacing:.22em;color:#F7D89B;">东 坡 肉 · 宴 席 头 道</div>
+          <div style="position:absolute;left:50%;transform:translateX(-50%);top:484px;width:72px;height:1px;background:linear-gradient(90deg,rgba(231,177,96,0),rgba(231,177,96,.95),rgba(231,177,96,0));"></div>
+          <div style="position:absolute;left:24px;top:496px;width:130px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-size:9.5px;letter-spacing:.12em;color:#C39A6C;">正篇</span><span style="font-size:13px;color:#FBEACB;font-variant-numeric:tabular-nums;">0 / 36</span></div>
+            <div style="margin-top:5px;height:3px;background:rgba(231,177,96,.18);"><div style="height:3px;width:3%;background:linear-gradient(90deg,#F7D89B,#C2402A);"></div></div>
+          </div>
+          <div style="position:absolute;left:170px;top:496px;width:130px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-size:9.5px;letter-spacing:.12em;color:#C39A6C;">图鉴</span><span style="font-size:13px;color:#FBEACB;font-variant-numeric:tabular-nums;">0 / 160</span></div>
+            <div style="margin-top:5px;height:3px;background:rgba(231,177,96,.18);"><div style="height:3px;width:3%;background:linear-gradient(90deg,#F7D89B,#C2402A);"></div></div>
+          </div>
+          <div class="plaque gold" style="left:24px;right:24px;top:532px;height:58px;display:flex;align-items:center;padding:0 16px;">
+            <span style="font-size:10px;letter-spacing:.24em;color:#F0C68C;">正 篇 料 理 闯 关</span>
+            <span style="margin-left:auto;font-size:17px;letter-spacing:.08em;color:#FFEFD2;">开始第 1 关</span>
+            <span style="margin-left:10px;font-size:18px;color:#F7D89B;">›</span>
+          </div>
+          <!-- 三碟：小菜也带轮廓光 -->
+          <div style="position:absolute;left:24px;top:606px;width:100px;height:110px;">
+            <div style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:60px;height:60px;border-radius:50%;overflow:hidden;
+              box-shadow:0 0 0 1px rgba(255,225,170,.7),0 0 0 5px rgba(110,27,16,.95),0 10px 20px rgba(0,0,0,.6),inset 0 -8px 14px rgba(30,4,2,.6);">
+              <div style="position:absolute;inset:0;background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:0 0;filter:saturate(1.3);"></div>
+              <div style="position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(22% 14% at 36% 28%,rgba(255,250,235,.45),rgba(255,250,235,0) 70%);"></div>
+            </div>
+            <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:15px;letter-spacing:.08em;color:#FBEACB;">正篇食单</div>
+            <div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:9px;letter-spacing:.1em;color:#B08A62;">36 关任选</div>
+          </div>
+          <div style="position:absolute;left:138px;top:606px;width:100px;height:110px;">
+            <div style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:60px;height:60px;border-radius:50%;overflow:hidden;
+              box-shadow:0 0 0 1px rgba(255,225,170,.7),0 0 0 5px rgba(110,27,16,.95),0 10px 20px rgba(0,0,0,.6),inset 0 -8px 14px rgba(30,4,2,.6);">
+              <div style="position:absolute;inset:0;background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 0;filter:saturate(1.3);"></div>
+              <div style="position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(22% 14% at 36% 28%,rgba(255,250,235,.45),rgba(255,250,235,0) 70%);"></div>
+            </div>
+            <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:15px;letter-spacing:.08em;color:#FBEACB;">风味寻访</div>
+            <div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:9px;letter-spacing:.1em;color:#B08A62;">八系 64 桌</div>
+          </div>
+          <div style="position:absolute;left:252px;top:606px;width:100px;height:110px;">
+            <div style="position:absolute;left:50%;transform:translateX(-50%);top:0;width:60px;height:60px;border-radius:50%;overflow:hidden;
+              box-shadow:0 0 0 1px rgba(255,225,170,.6),0 0 0 5px rgba(110,27,16,.95),0 10px 20px rgba(0,0,0,.6),inset 0 -8px 14px rgba(30,4,2,.6);">
+              <div style="position:absolute;inset:0;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:100% 33.33%;filter:saturate(.8) brightness(.9);"></div>
+            </div>
+            <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:15px;letter-spacing:.08em;color:#FBEACB;">黑暗挑战</div>
+            <div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:9px;letter-spacing:.1em;color:#B08A62;">87 桌怪单</div>
+          </div>
+          <div class="hair" style="left:24px;right:24px;top:736px;"></div>
+          <div style="position:absolute;left:0;right:0;top:748px;display:flex;">
+            <div style="flex:1;text-align:center;font-size:16px;letter-spacing:.2em;color:#F7D89B;">首页
+              <div style="margin:6px auto 0;width:24px;height:2px;background:#C2402A;box-shadow:0 0 10px rgba(255,140,60,.8);"></div></div>
+            <div style="flex:1;text-align:center;font-size:16px;letter-spacing:.2em;color:#8E6A48;">图鉴</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">01</span><div><b>盘径 292→304</b>，菜更近；<b>饱和度 1.28→1.34</b>、对比 1.07→1.10，肉色从"深红"变"枣红透亮"。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">02</span><div><b>三枚椭圆油膜高光</b>打在肉块上缘与褶皱处——这是"刚收汁"的信息，圆点高光会假，椭圆才像油。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">03</span><div><b>盘底琥珀汤汁</b>（overlay 30%）压在下方 1/3，让肉"坐在汁里"；盘沿内侧 8px 轮廓光让盘子立起来。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">04</span><div><b>背景 4 枚虚化暖光斑</b>（14px 模糊）+ 热气 4 缕：画面有了"餐厅空气"，不再像贴图。</div></div>
+    </div>
+  </div>
+
+  <!-- 局内 -->
+  <div style="margin-top:34px;padding-top:22px;border-top:1px solid rgba(231,177,96,.2);">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI07</span><h3 style="flex:1;margin:0;">局内 · 牌面加大，每张牌都"上油"</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">V6 的版式保留；牌从 78×98 → 82×104，菜品区加高光与湿感，托盘换成"深凹白瓷碟"</p>
+    <div class="pair">
+      <div>
+        <div class="cap"><span><b>现在（实拍）</b></span><span>375×812</span></div>
+        <div class="shotbox"><img src="assets/UI07_game.png" alt="局内实拍"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>V7 效果图</b></span><span>垂涎版</span></div>
+        <div class="vp"><div class="page">
+          <div style="position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,#42150E 0%,#220A07 55%,#100504 100%);"></div>
+          <div style="position:absolute;left:0;right:0;top:0;height:74px;background:linear-gradient(180deg,#8E2415,#5E170D);border-bottom:1px solid rgba(231,177,96,.55);">
+            <div style="position:absolute;left:16px;top:22px;width:30px;height:30px;border:1px solid rgba(247,216,155,.5);display:grid;place-items:center;color:#F7D89B;font-size:14px;">‹</div>
+            <div style="position:absolute;left:0;right:0;top:12px;text-align:center;font-size:20px;letter-spacing:.16em;color:#FFEBC8;">第 2 关</div>
+            <div style="position:absolute;left:0;right:0;top:42px;text-align:center;font-size:10px;letter-spacing:.26em;color:#F0C68C;">鱼 头 上 桌</div>
+            <div style="position:absolute;right:16px;top:22px;width:30px;height:30px;border:1px solid rgba(247,216,155,.5);display:grid;place-items:center;color:#F7D89B;font-size:11px;">Ⅱ</div>
+          </div>
+          <div style="position:absolute;left:16px;right:16px;top:86px;height:56px;background:rgba(20,8,6,.55);border:1px solid rgba(231,177,96,.35);display:flex;align-items:center;padding:0 10px;">
+            <div style="width:2px;height:34px;background:linear-gradient(180deg,#F7D89B,rgba(247,216,155,0));margin-right:10px;"></div>
+            <div style="flex:1;">
+              <div style="font-size:11px;letter-spacing:.12em;color:#F7D89B;">制作剁椒鱼头 <span style="color:#FFE9C4;">0/1</span>　清空 <span style="color:#FFE9C4;">0/1</span>　三同 <span style="color:#FFE9C4;">0/2</span></div>
+              <div style="font-size:9.5px;color:#B08A62;margin-top:3px;">所需　鳙鱼头 ×1 · 剁椒 ×1 · 姜片 ×1　｜　不限步 · 不限时</div>
+            </div>
+            <div style="position:relative;width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(255,225,170,.7),0 0 0 4px rgba(110,27,16,.95);">
+              <div style="position:absolute;inset:0;background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 0;filter:saturate(1.34) contrast(1.08);"></div>
+              <div style="position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(20% 14% at 36% 28%,rgba(255,250,235,.45),rgba(255,250,235,0) 70%);"></div>
+            </div>
+          </div>
+          <!-- 左器物栏 -->
+          <div style="position:absolute;left:0;top:152px;height:460px;width:44px;background:linear-gradient(180deg,#3A130D,#1A0807);border-right:1px solid rgba(231,177,96,.35);">
+            <div style="position:absolute;left:0;right:0;top:6px;text-align:center;font-size:9px;letter-spacing:.1em;color:#B08A62;">器</div>
+            <div style="position:absolute;left:0;right:0;top:26px;text-align:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7B160" stroke-width="1.5" stroke-linecap="round"><path d="M5 12a7 7 0 1 0 2-4.9"/><path d="M4 5v3.5h3.5"/></svg></div>
+            <div style="position:absolute;left:0;right:0;top:70px;text-align:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7B160" stroke-width="1.5" stroke-linecap="round"><path d="M8 4l7 8-7 8"/><path d="M13 8h7"/></svg></div>
+            <div style="position:absolute;left:0;right:0;top:114px;text-align:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7B160" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" stroke-opacity=".4"/></svg></div>
+            <div style="position:absolute;left:0;right:0;top:158px;text-align:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7B160" stroke-width="1.5" stroke-linecap="round"><path d="M4 10h16a8 8 0 0 1-16 0z"/><path d="M9 10V6M15 10V6"/></svg></div>
+            <div style="position:absolute;left:0;right:0;top:202px;text-align:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7B160" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="5" width="16" height="14"/><path d="M7 9h10M7 12h10M7 15h6"/></svg></div>
+          </div>
+          <!-- 案台 -->
+          <div style="position:absolute;left:52px;right:0;top:152px;height:460px;background:
+            radial-gradient(90% 55% at 50% 100%,rgba(255,150,60,.22),rgba(255,150,60,0) 62%),
+            repeating-linear-gradient(92deg,#2E130C 0 18px,#2A110A 18px 19px,#33160E 19px 36px,#260F09 36px 38px);
+            box-shadow:inset 0 0 0 1px rgba(231,177,96,.3),inset 0 0 44px rgba(0,0,0,.65);">
+            <div style="position:absolute;inset:6px;background:
+              repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 1px,transparent 1px 32px),
+              repeating-linear-gradient(90deg,rgba(0,0,0,.24) 0 1px,transparent 1px 32px);"></div>
+          </div>
+          <!-- 牌 -->
+          <div style="position:absolute;left:66px;top:164px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,215,150,.2);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:66.66% 33.33%;filter:saturate(1.34) contrast(1.1);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:screen;background:
+              radial-gradient(30% 16% at 34% 26%,rgba(255,250,235,.5),rgba(255,250,235,0) 70%),
+              radial-gradient(18% 10% at 62% 20%,rgba(255,245,225,.34),rgba(255,245,225,0) 70%);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:overlay;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(150,70,20,.34) 100%);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">鲜青椒</div>
+          </div>
+          <div style="position:absolute;left:156px;top:156px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:100% 0;filter:saturate(1.34) contrast(1.1);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:screen;background:
+              radial-gradient(30% 16% at 34% 26%,rgba(255,250,235,.5),rgba(255,250,235,0) 70%),
+              radial-gradient(18% 10% at 62% 20%,rgba(255,245,225,.34),rgba(255,245,225,0) 70%);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:overlay;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(150,70,20,.34) 100%);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">五花肉片</div>
+          </div>
+          <div style="position:absolute;left:246px;top:168px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 0;filter:saturate(1.32) contrast(1.08);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:screen;background:
+              radial-gradient(30% 16% at 34% 26%,rgba(255,250,235,.55),rgba(255,250,235,0) 70%),
+              radial-gradient(18% 10% at 62% 20%,rgba(255,245,225,.38),rgba(255,245,225,0) 70%);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:overlay;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(150,70,20,.36) 100%);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">红烧大虾</div>
+            <div style="position:absolute;right:-1px;top:-1px;background:linear-gradient(180deg,#C2402A,#8E2415);color:#FFEBC8;font-size:8px;padding:1px 5px;border:1px solid rgba(247,216,155,.6);">熟制</div>
+          </div>
+          <div style="position:absolute;left:90px;top:284px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:100% 100%;filter:saturate(1.34) contrast(1.1);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:screen;background:
+              radial-gradient(30% 16% at 34% 26%,rgba(255,250,235,.5),rgba(255,250,235,0) 70%),
+              radial-gradient(18% 10% at 62% 20%,rgba(255,245,225,.34),rgba(255,245,225,0) 70%);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">剁椒</div>
+          </div>
+          <div style="position:absolute;left:182px;top:276px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:66.66% 0;filter:saturate(1.34) contrast(1.1);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:screen;background:
+              radial-gradient(30% 16% at 34% 26%,rgba(255,250,235,.5),rgba(255,250,235,0) 70%);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">姜片</div>
+          </div>
+          <div style="position:absolute;left:268px;top:290px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.4);box-shadow:0 10px 22px rgba(0,0,0,.65);opacity:.7;">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:0 66.66%;filter:brightness(.62) saturate(.85);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(8,3,2,.88);border-top:1px solid rgba(231,177,96,.35);display:grid;place-items:center;font-size:11px;color:#C39A6C;">紫苏</div>
+            <div style="position:absolute;right:-1px;top:-1px;background:rgba(10,4,3,.9);border:1px solid rgba(231,177,96,.4);color:#E7B160;font-size:8px;padding:1px 5px;">×2 层</div>
+          </div>
+          <div style="position:absolute;left:136px;top:402px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:33.33% 33.33%;filter:saturate(1.34) contrast(1.1);"></div>
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;mix-blend-mode:screen;background:
+              radial-gradient(30% 16% at 34% 26%,rgba(255,250,235,.5),rgba(255,250,235,0) 70%);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">黄牛肉片</div>
+          </div>
+          <div style="position:absolute;left:64px;top:514px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:0 66.66%;filter:saturate(1.34) contrast(1.1);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">骨头汤</div>
+          </div>
+          <div style="position:absolute;left:152px;top:522px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:33.33% 0;filter:saturate(1.34) contrast(1.1);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">红椒碎</div>
+            <div style="position:absolute;right:-1px;top:-1px;background:linear-gradient(180deg,#C2402A,#8E2415);color:#FFEBC8;font-size:8px;padding:1px 5px;border:1px solid rgba(247,216,155,.6);">加做</div>
+          </div>
+          <div style="position:absolute;left:240px;top:516px;width:82px;height:104px;background:#1C0A07;border:1px solid rgba(231,177,96,.6);box-shadow:0 10px 22px rgba(0,0,0,.65);">
+            <div style="position:absolute;left:2px;right:2px;top:2px;bottom:23px;background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:66.66% 100%;filter:saturate(1.34) contrast(1.1);"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:23px;background:rgba(10,4,3,.8);border-top:1px solid rgba(231,177,96,.45);display:grid;place-items:center;font-size:11px;color:#F7D89B;">米粉</div>
+          </div>
+          <!-- 托盘 -->
+          <div style="position:absolute;left:16px;right:16px;top:636px;height:102px;background:linear-gradient(180deg,#8E2415,#5E170D);border:1px solid rgba(231,177,96,.6);box-shadow:0 12px 28px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,215,150,.3),inset 0 -10px 18px rgba(0,0,0,.45);">
+            <div style="position:absolute;left:12px;top:7px;font-size:9.5px;letter-spacing:.24em;color:#F0C68C;">收 集 槽</div>
+            <div style="position:absolute;right:12px;top:6px;font-size:11px;color:#FFEBC8;font-variant-numeric:tabular-nums;">0 / 7</div>
+            <div style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;">
+              <div style="flex:1;height:37px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#FFF8E8,#E6CFA6);box-shadow:inset 0 2px 4px rgba(255,255,255,.7),inset 0 -3px 6px rgba(120,60,20,.35),0 2px 4px rgba(0,0,0,.5);"></div>
+              <div style="flex:1;height:37px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#FFF8E8,#E6CFA6);box-shadow:inset 0 2px 4px rgba(255,255,255,.7),inset 0 -3px 6px rgba(120,60,20,.35),0 2px 4px rgba(0,0,0,.5);"></div>
+              <div style="flex:1;height:37px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#FFF8E8,#E6CFA6);box-shadow:inset 0 2px 4px rgba(255,255,255,.7),inset 0 -3px 6px rgba(120,60,20,.35),0 2px 4px rgba(0,0,0,.5);"></div>
+              <div style="flex:1;height:37px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#FFF8E8,#E6CFA6);box-shadow:inset 0 2px 4px rgba(255,255,255,.7),inset 0 -3px 6px rgba(120,60,20,.35),0 2px 4px rgba(0,0,0,.5);"></div>
+              <div style="flex:1;height:37px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#FFF8E8,#E6CFA6);box-shadow:inset 0 2px 4px rgba(255,255,255,.7),inset 0 -3px 6px rgba(120,60,20,.35),0 2px 4px rgba(0,0,0,.5);"></div>
+              <div style="flex:1;height:37px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#FFF8E8,#E6CFA6);box-shadow:inset 0 2px 4px rgba(255,255,255,.7),inset 0 -3px 6px rgba(120,60,20,.35),0 2px 4px rgba(0,0,0,.5);"></div>
+              <div style="flex:1;height:37px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#FFF8E8,#E6CFA6);box-shadow:inset 0 2px 4px rgba(255,255,255,.7),inset 0 -3px 6px rgba(120,60,20,.35),0 2px 4px rgba(0,0,0,.5);"></div>
+            </div>
+          </div>
+          <div style="position:absolute;left:16px;top:756px;font-size:9.5px;letter-spacing:.1em;color:#8E6A48;">道具 · 本桌未配备</div>
+        </div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">01</span><div><b>牌 78×98 → 82×104</b>：菜品区高度 +9px，肉/椒的纹理更完整；牌间距同步缩 2px，密度更高。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">02</span><div><b>每张牌加两枚高光 + 底部琥珀 overlay</b>：牌不再"贴张照片"，而像一小碟刚盛出来的料。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">03</span><div><b>收集槽换成"白瓷碟 + 内凹阴影"</b>：7 个空碟在朱漆托盘上反光，比深色凹槽更"能装菜"，也更贵气。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">04</span><div><b>未满/被压的牌只降饱和、不降亮度</b>：压暗会让人以为"坏了"，降饱和才像"还盖着"。</div></div>
+    </div>
+  </div>
+
+  <!-- 图鉴 -->
+  <div style="margin-top:34px;padding-top:22px;border-top:1px solid rgba(231,177,96,.2);">
+    <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:4px;">
+      <span class="tag">UI18</span><h3 style="flex:1;margin:0;">图鉴 · 九只盘子都要"冒油"</h3>
+    </div>
+    <p class="mono" style="margin:0 0 12px;">V6 的 3 列圆盘保留；盘径 +2%、每盘加高光与盘沿光，背景加光斑与桌布暗纹</p>
+    <div class="pair">
+      <div>
+        <div class="cap"><span><b>现在（实拍）</b></span><span>375×812</span></div>
+        <div class="shotbox"><img src="assets/UI18_book.png" alt="图鉴实拍"></div>
+      </div>
+      <div>
+        <div class="cap"><span><b>V7 效果图</b></span><span>垂涎版</span></div>
+        <div class="vp"><div class="page">
+          <div class="bokeh" style="opacity:.4"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#42150E 0%,#220A07 55%,#100504 100%);"></div>
+          <div style="position:absolute;left:22px;top:22px;font-size:10px;letter-spacing:.3em;color:#DDB07A;">八 大 菜 系 · 料 理 档 案</div>
+          <div style="position:absolute;left:20px;top:36px;font-size:30px;letter-spacing:.16em;color:#F7D89B;text-shadow:0 0 18px rgba(255,150,70,.45);">料理图鉴</div>
+          <div style="position:absolute;right:20px;top:38px;width:28px;height:28px;border:1px solid rgba(247,216,155,.45);display:grid;place-items:center;color:#F7D89B;font-size:12px;">？</div>
+          <div style="position:absolute;left:22px;top:84px;display:flex;align-items:baseline;gap:6px;">
+            <span style="font-size:9.5px;letter-spacing:.14em;color:#B08A62;">已做</span>
+            <span style="font-size:14px;color:#FFE9C4;font-variant-numeric:tabular-nums;">12 / 160</span>
+            <span style="font-size:9.5px;letter-spacing:.14em;color:#B08A62;margin-left:8px;">寻艺</span>
+            <span style="font-size:12px;color:#F7D89B;font-variant-numeric:tabular-nums;">1 / 24</span>
+          </div>
+          <div style="position:absolute;left:22px;right:22px;top:106px;height:3px;background:rgba(231,177,96,.18);">
+            <div style="height:3px;width:8%;background:linear-gradient(90deg,#F7D89B,#C2402A);"></div></div>
+          <div style="position:absolute;left:20px;top:122px;display:flex;gap:10px;">
+            <div style="width:64px;height:26px;background:linear-gradient(180deg,#B0331E,#7E1E10);border:1px solid rgba(247,216,155,.7);display:grid;place-items:center;font-size:10.5px;color:#FFE9C4;">正式册</div>
+            <div style="width:56px;height:26px;border:1px solid rgba(231,177,96,.35);display:grid;place-items:center;font-size:10.5px;color:#C39A6C;">备料</div>
+            <div style="width:56px;height:26px;border:1px solid rgba(231,177,96,.35);display:grid;place-items:center;font-size:10.5px;color:#C39A6C;">趣作</div>
+            <div style="width:76px;height:26px;border:1px solid rgba(231,177,96,.35);display:grid;place-items:center;font-size:10.5px;color:#C39A6C;">风味挑战</div>
+          </div>
+          <div style="position:absolute;left:20px;top:156px;display:flex;gap:8px;">
+            <div style="width:70px;height:24px;background:linear-gradient(180deg,#B0331E,#7E1E10);border:1px solid rgba(247,216,155,.6);display:grid;place-items:center;font-size:10px;color:#FFE9C4;">八大菜系</div>
+            <div style="width:50px;height:24px;border:1px solid rgba(231,177,96,.3);display:grid;place-items:center;font-size:10px;color:#C39A6C;">湘</div>
+            <div style="width:50px;height:24px;border:1px solid rgba(231,177,96,.3);display:grid;place-items:center;font-size:10px;color:#C39A6C;">鲁</div>
+            <div style="width:50px;height:24px;border:1px solid rgba(231,177,96,.3);display:grid;place-items:center;font-size:10px;color:#C39A6C;">粤</div>
+          </div>
+          <div style="position:absolute;left:12px;top:194px;width:351px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4px;">
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:0 0;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#FBEACB;">辣椒炒肉</div>
+              <div style="font-size:9px;color:#B08A62;">湘 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 0;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#FBEACB;">油焖大虾</div>
+              <div style="font-size:9px;color:#B08A62;">鲁 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:0 100%;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#FBEACB;">虾饺</div>
+              <div style="font-size:9px;color:#B08A62;">粤 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#FBEACB;">东坡肉</div>
+              <div style="font-size:9px;color:#B08A62;">浙 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:100% 100%;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#FBEACB;">剁椒鱼头</div>
+              <div style="font-size:9px;color:#B08A62;">湘 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:0 0;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#FBEACB;">腊味合蒸</div>
+              <div style="font-size:9px;color:#B08A62;">湘 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;overflow:hidden;
+                box-shadow:0 0 0 1px rgba(231,177,96,.4),0 0 0 5px rgba(80,20,14,.95),0 10px 22px rgba(0,0,0,.6),inset 0 -16px 26px rgba(0,0,0,.7);">
+                <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#3A130D,#160605);"></div>
+                <div style="position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:rgba(231,177,96,.45);">？</div></div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#8E6A48;">腊八豆蒸腊肉</div>
+              <div style="font-size:9px;color:#7A5A3E;">未做</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;overflow:hidden;
+                box-shadow:0 0 0 1px rgba(231,177,96,.4),0 0 0 5px rgba(80,20,14,.95),0 10px 22px rgba(0,0,0,.6),inset 0 -16px 26px rgba(0,0,0,.7);">
+                <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#3A130D,#160605);"></div>
+                <div style="position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:rgba(231,177,96,.45);">？</div></div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#8E6A48;">酸豆角炒肉</div>
+              <div style="font-size:9px;color:#7A5A3E;">未做</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;overflow:hidden;
+                box-shadow:0 0 0 1px rgba(231,177,96,.4),0 0 0 5px rgba(80,20,14,.95),0 10px 22px rgba(0,0,0,.6),inset 0 -16px 26px rgba(0,0,0,.7);">
+                <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#3A130D,#160605);"></div>
+                <div style="position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:rgba(231,177,96,.45);">？</div></div>
+              <div style="margin-top:8px;font-size:13px;letter-spacing:.06em;color:#8E6A48;">寻艺盖碗</div>
+              <div style="font-size:9px;color:#7A5A3E;">未做</div>
+            </div>
+          </div>
+          <div class="hair" style="left:20px;right:20px;top:734px;"></div>
+          <div style="position:absolute;left:0;right:0;top:746px;display:flex;">
+            <div style="flex:1;text-align:center;font-size:15px;letter-spacing:.2em;color:#8E6A48;">首页</div>
+            <div style="flex:1;text-align:center;font-size:15px;letter-spacing:.2em;color:#F7D89B;">图鉴
+              <div style="margin:6px auto 0;width:22px;height:2px;background:#C2402A;box-shadow:0 0 10px rgba(255,140,60,.8);"></div></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:14px;">
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">01</span><div><b>每只盘子都上全套光</b>：图鉴是"厨房出品陈列"，九只盘同时反光才有"满桌"的冲击；单盘亮度差异控制在 ±6%。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">02</span><div><b>盘径 100→104</b>，三列间距压到 4px：盘沿几乎相切，视觉上"挤满一桌"。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">03</span><div><b>未做的盘改成"空盘 + 暗内凹"</b>：不是灰卡，是一只还没盛菜的盘子 —— 留白也有了物质感。</div></div>
+      <div style="display:flex;gap:9px;font-size:13px;line-height:1.7;color:#D9BD9A;"><span style="color:#F7D89B;font-weight:700;">04</span><div><b>背景加 4 枚虚化光斑</b>（比首页更弱，40%）：九只盘之间有了空气，不会变成"九宫格贴纸"。</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 肆 · 落地 -->
+<div class="sheet">
+  <div style="display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid rgba(231,177,96,.3);padding-bottom:14px;margin-bottom:22px;">
+    <div style="font-family:var(--sans);font-size:44px;line-height:1;color:#F7D89B;border:1px solid rgba(231,177,96,.5);padding:6px 12px 2px;">肆</div>
+    <div style="flex:1"><h2>怎么在引擎里做出这六层</h2><p class="mono">全部是叠加层与材质参数，不需要重拍素材</p></div>
+    <div style="font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:#B08A62;text-align:right;line-height:1.7;">能开关<br>能单屏调</div>
+  </div>
+
+  <table>
+    <tr><th style="width:120px;">层</th><th style="width:210px;">实现</th><th>参数 / 注意</th></tr>
+    <tr><td><b>轮廓光</b></td><td>圆盘节点加一圈内描边 Sprite（8px），或 shader 里 rim</td><td>只在左上/右下两段；透明度 ≤12%；随盘径缩放</td></tr>
+    <tr><td><b>油膜高光</b></td><td>菜图上叠一张椭圆高光 PNG，混合模式 screen/ADD</td><td>2–3 枚，单枚 ≤55%，总面积 ≤8%；不随牌缩放变形</td></tr>
+    <tr><td><b>汤汁反光</b></td><td>盘底叠琥珀渐变，overlay/soft-light</td><td>覆盖下方 30–35%，只到盘沿内；不进入菜品中心</td></tr>
+    <tr><td><b>景深光斑</b></td><td>背景 4 张虚化光斑 Sprite，缓慢漂移</td><td>blur 14px，单枚 ≤55%，只在盘外；<b>低配机可整体关闭</b></td></tr>
+    <tr><td><b>热气</b></td><td>2–3 层半透明噪波图向上滚动 + 淡出</td><td>暖白 #FFF4E2，峰值 ≤55%；只给主菜，不给小碟</td></tr>
+    <tr><td><b>色阶</b></td><td>材质 saturate/contrast 或一张 LUT</td><td>1.34 / 1.10，只作用菜品；底与文字不跟着调</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div>
+      <h4 style="font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:#E7B160;margin:0 0 8px;">性能与降级</h4>
+      <ul>
+        <li><b>三层光 = 三张叠加图</b>：一张图集里的 3 个 Sprite，几乎不吃 drawcall（同材质可合批）</li>
+        <li><b>蒸汽用滚动 UV</b>，不用粒子：省 CPU，也不会在低端机上掉帧</li>
+        <li><b>降级顺序</b>：先关光斑 → 再关蒸汽 → 最后降饱和（保留轮廓光与高光，因为它们最"出效果"）</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:#E7B160;margin:0 0 8px;">防廉价的四条硬线</h4>
+      <ul>
+        <li>高光<b>不描边</b>、不发光、不做彩色；只有暖白</li>
+        <li>一屏<b>只有一个主菜</b>带蒸汽；其他菜最多轮廓光</li>
+        <li>亮部不过曝：菜品最亮点 ≤ 245，保留肉的纹理</li>
+        <li>金色只用于线与钮，<b>不做渐变填充</b>（金一铺满就俗）</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:30px;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(231,177,96,.2);padding-top:22px;">
+    <div class="seal" style="width:66px;height:78px;font-size:14px;">垂涎</div>
+    <div style="flex:1;">
+      <p style="margin:0;font-size:15px;color:#F0D8B6;">V7 在 V6 的版式上只做"菜"的加压：三层光、一层景深、一层热气、一层色阶。质感不降，冲击力上去了。</p>
+      <p style="margin:8px 0 0;font-size:13px;color:#B08A62;">下一步：<b>A 用你的真实菜图跑一张"四态解剖"</b>（验证这套光在真实素材上是否成立）；<b>B 直接做首页 + 局内的高保真稿</b>，含可交付的叠加图规格（尺寸/混合模式/透明度）。</p>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

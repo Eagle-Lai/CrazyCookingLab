@@ -1,0 +1,16 @@
+[
+  {"transitionId":"STATE_RULE_001","fromState":"RAW","toState":"COOKED","trigger":"ON_LEVEL_EVENT","effectId":"E_COOK","targetScope":"BOARD_OR_TRAY","guard":"加热生食材","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_002","fromState":"NORMAL","toState":"COOKED","trigger":"ON_LEVEL_EVENT","effectId":"E_COOK","targetScope":"BOARD_OR_TRAY","guard":"加工常态食材","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_003","fromState":"*","toState":"CHILLED","trigger":"ON_PAIR_CONFIRM","effectId":"E_CHILL","targetScope":"PAIR_TARGET","guard":"冷却目标；不得处理冰封或变质目标","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_004","fromState":"CHILLED","toState":"FROZEN","trigger":"ON_CRAFT","effectId":"E_FREEZE","targetScope":"BOARD","guard":"冻结可选目标，替换冷却状态","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_005","fromState":"*","toState":"FROZEN","trigger":"ON_CRAFT","effectId":"E_FREEZE","targetScope":"BOARD","guard":"增加冰封，替换冷却状态","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_006","fromState":"FROZEN","toState":"CHILLED","trigger":"ON_LEVEL_EVENT","effectId":"E_THAW","targetScope":"BOARD_OR_TRAY","guard":"解冻后转冷却，保留原准备状态","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_007","fromState":"FROZEN","toState":"CHILLED","trigger":"ON_TOOL_USE","effectId":"E_THAW","targetScope":"BOARD_OR_TRAY","guard":"解冻道具操作","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_008","fromState":"*","toState":"SPOILED","trigger":"ON_LEVEL_EVENT","effectId":"E_SPOIL","targetScope":"BOARD","guard":"变质计时为0，替换变异状态","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_009","fromState":"*","toState":"MUTATED","trigger":"ON_PAIR_CONFIRM","effectId":"E_MUTATE","targetScope":"PAIR_TARGET","guard":"辣味或蜜渍变异；替换质量组，禁止变质/冰封目标","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_010","fromState":"SPOILED","toState":"MUTATED","trigger":"ON_LEVEL_EVENT","effectId":"E_RESTORE","targetScope":"BOARD","guard":"研究关恢复变质食材，保留加工与温度状态","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_011","fromState":"MUTATED","toState":"SPOILED","trigger":"ON_LEVEL_EVENT","effectId":"E_SPOIL","targetScope":"BOARD","guard":"变异品变质时替换质量组","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_012","fromState":"CHILLED","toState":"REMOVE","trigger":"ON_LEVEL_EVENT","effectId":"E_WARM","targetScope":"BOARD_OR_TRAY","guard":"回温后移除冷却标签","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_013","fromState":"MUTATED","toState":"REMOVE","trigger":"ON_LEVEL_EVENT","effectId":"E_RESET","targetScope":"BOARD_OR_TRAY","guard":"重置实验变异标签","designBasis":"设计建议"},
+  {"transitionId":"STATE_RULE_014","fromState":"RAW","toState":"COOKED","trigger":"ON_TOOL_USE","effectId":"E_COOK","targetScope":"BOARD_OR_TRAY","guard":"烹调道具改变准备状态","designBasis":"设计建议"}
+]

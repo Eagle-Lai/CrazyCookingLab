@@ -1,0 +1,714 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+:root{
+  --lac0:#3B130D; --lac1:#240B08; --lac2:#140605;
+  --zhu:#9C2A18; --zhuhi:#C2402A;
+  --gold:#E7B160; --gold2:#F7D89B;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;
+  --sans:"Microsoft YaHei","PingFang SC",sans-serif;
+}
+body{margin:0;background:#0B0504;font-family:var(--serif);color:#F6E7C9;-webkit-font-smoothing:antialiased}
+.doc{max-width:1240px;margin:0 auto;padding:44px 24px 96px}
+.sheet{background:linear-gradient(180deg,#2A0D0A,#180706 60%,#110504);border:1px solid rgba(231,177,96,.32);
+  box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 0 1px rgba(231,177,96,.12);padding:44px 46px 52px;margin-bottom:28px;position:relative;overflow:hidden}
+.sheet::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% -10%,rgba(255,170,90,.10),rgba(255,170,90,0) 60%);pointer-events:none}
+h1{font-size:40px;letter-spacing:.1em;margin:6px 0 4px;color:#FBEACB;text-shadow:0 2px 18px rgba(255,140,60,.32)}
+h2{font-size:26px;letter-spacing:.12em;margin:0 0 6px;color:#F7DFB4}
+h3{font-size:19px;letter-spacing:.08em;margin:0 0 4px;color:#F4D49B}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:var(--gold)}
+p{font-size:14.5px;line-height:1.9;color:#D9BD9A;margin:7px 0}
+.lead{font-size:16.5px;color:#F2DAB8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#B08A62}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:#C39A6C;padding:8px 9px;border-bottom:1px solid rgba(231,177,96,.35)}
+td{padding:9px;border-bottom:1px solid rgba(231,177,96,.14);color:#D9BD9A;vertical-align:top;line-height:1.6}
+td b{color:#FBEACB}
+ul{margin:6px 0 0;padding-left:16px}
+li{font-size:13px;line-height:1.8;color:#D9BD9A;margin-bottom:3px}
+li b{color:#FBEACB}
+.tag{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;padding:2px 8px;border:1px solid rgba(231,177,96,.5);color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card-p{background:rgba(255,180,110,.05);border:1px solid rgba(231,177,96,.22);padding:16px 18px}
+.seal{display:inline-grid;place-items:center;background:linear-gradient(180deg,#B0331E,#7E1E10);color:#FFEBC8;font-family:"Kaiti SC","KaiTi",serif;
+  writing-mode:vertical-rl;letter-spacing:.16em;box-shadow:inset 0 0 0 1.5px rgba(255,214,150,.55),0 6px 18px rgba(0,0,0,.5)}
+/* ==== 手机画布 ==== */
+.page{position:relative;width:375px;height:812px;transform:scale(.84);transform-origin:top left;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% -8%,#42150E 0%,#240B08 52%,#100504 100%);color:#F6E7C9}
+.vp{width:315px;height:682px;overflow:hidden;border:1px solid rgba(231,177,96,.4);box-shadow:0 16px 40px rgba(0,0,0,.65)}
+.shotbox{position:relative;width:315px;border:1px solid rgba(231,177,96,.22);overflow:hidden;background:#000}
+.shotbox img{width:100%;display:block}
+.pair{display:grid;grid-template-columns:315px 315px;gap:26px;justify-content:center}
+.cap{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10.5px;letter-spacing:.14em;color:#B08A62;margin:0 0 7px}
+.cap b{letter-spacing:.1em;color:#E7B160}
+/* ==== 质感层 ==== */
+.bokeh{position:absolute;inset:0;pointer-events:none;filter:blur(14px);opacity:.55;
+  background:
+   radial-gradient(38px 38px at 12% 18%,rgba(255,190,120,.55),rgba(255,190,120,0) 70%),
+   radial-gradient(26px 26px at 86% 12%,rgba(255,160,90,.45),rgba(255,160,90,0) 70%),
+   radial-gradient(44px 44px at 92% 46%,rgba(255,200,140,.35),rgba(255,200,140,0) 70%),
+   radial-gradient(20px 20px at 20% 62%,rgba(255,170,100,.30),rgba(255,170,100,0) 70%)}
+.dish{position:absolute;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,225,170,.85),
+             0 0 0 6px rgba(126,30,17,.95),
+             0 0 0 7px rgba(231,177,96,.45),
+             0 28px 54px rgba(0,0,0,.7),
+             inset 0 -24px 40px rgba(40,6,2,.7),
+             inset 0 10px 22px rgba(255,190,120,.10)}
+.dish .food{position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:saturate(1.34) contrast(1.1) brightness(1.04)}
+.dish .rimlight{position:absolute;inset:0;background:
+  radial-gradient(120% 120% at 50% 50%,rgba(0,0,0,0) 58%,rgba(255,220,160,.18) 74%,rgba(255,220,160,.0) 88%),
+  radial-gradient(60% 40% at 50% 2%,rgba(255,230,180,.28),rgba(255,230,180,0) 70%)}
+.dish .gloss{position:absolute;inset:0;mix-blend-mode:screen;background:
+  radial-gradient(26% 14% at 34% 24%,rgba(255,250,235,.55),rgba(255,250,235,0) 70%),
+  radial-gradient(16% 9% at 52% 18%,rgba(255,245,225,.42),rgba(255,245,225,0) 70%),
+  radial-gradient(20% 10% at 70% 40%,rgba(255,240,215,.30),rgba(255,240,215,0) 70%)}
+.dish .juice{position:absolute;inset:0;mix-blend-mode:overlay;background:
+  linear-gradient(180deg,rgba(255,190,120,0) 55%,rgba(190,90,30,.30) 82%,rgba(120,40,12,.45) 100%)}
+.dish .shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(0,0,0,0) 55%,rgba(30,4,2,.55) 100%)}
+.steam2{position:absolute;pointer-events:none;filter:blur(3px);
+  background:
+   radial-gradient(26% 14% at 40% 40%,rgba(255,244,226,.55),rgba(255,244,226,0) 72%),
+   radial-gradient(20% 10% at 58% 24%,rgba(255,244,226,.42),rgba(255,244,226,0) 72%),
+   radial-gradient(16% 8% at 48% 10%,rgba(255,244,226,.32),rgba(255,244,226,0) 72%),
+   radial-gradient(30% 12% at 66% 56%,rgba(255,240,220,.22),rgba(255,240,220,0) 72%)}
+.plaque{position:absolute;background:linear-gradient(180deg,#8E2415 0%,#6E1B10 100%);
+  border:1px solid rgba(231,177,96,.55);box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,215,150,.35),inset 0 -8px 14px rgba(0,0,0,.35)}
+.plaque.gold{border-color:rgba(247,216,155,.85);box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 18px rgba(255,170,80,.22)}
+.hair{position:absolute;height:1px;background:linear-gradient(90deg,rgba(231,177,96,0),rgba(231,177,96,.85),rgba(231,177,96,0))}
+.chipDark{position:absolute;background:rgba(20,8,6,.6);border:1px solid rgba(231,177,96,.35);display:grid;place-items:center;color:#D9BD9A;font-size:11.5px;letter-spacing:.1em}
+.vtext{writing-mode:vertical-rl;letter-spacing:.24em}
+/* 解剖用的四联 */
+.study{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.study figure{margin:0}
+.study .disc{position:relative;width:100%;padding-top:100%;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(231,177,96,.6),0 14px 30px rgba(0,0,0,.6)}
+.study .disc .inner{position:absolute;inset:0}
+
+/* ============ V10 鎏金星沙：更亮、更柔、金沙在光晕里微微发亮 ============ */
+/* 约束：不改任何尺寸 / 坐标 / 层级结构，只动材质、光与色 */
+
+/* --- 0 底：亮调琥珀鎏金漆面 --- */
+.page{background:#4A2014 url(assets_gild/bg_lacquer_gold.png) center/100% 100% no-repeat!important}
+/* 校色层（原本很重，压掉了底图；现在只做轻微校色，让底图透出来） */
+.killbg{background:radial-gradient(120% 76% at 50% 2%,rgba(58,24,15,.14) 0%,rgba(38,14,9,.22) 52%,rgba(18,7,4,.32) 100%)!important}
+
+/* --- 1 光：远（天光/薄雾）→ 中（主光晕）→ 近（掠光），层层 screen --- */
+.page::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;mix-blend-mode:screen;
+  background:
+    /* 主光晕：一大一小两层，做出"雾里发亮"的柔边 */
+    radial-gradient(40% 20% at 50% 25%,rgba(255,208,146,.34),rgba(255,208,146,0) 72%),
+    radial-gradient(74% 38% at 50% 28%,rgba(255,196,130,.20),rgba(255,196,130,0) 78%),
+    radial-gradient(96% 56% at 50% 30%,rgba(255,188,118,.14),rgba(255,188,118,0) 78%),
+    /* 天光薄雾：顶部整体抬亮一档，柔和不刺 */
+    radial-gradient(130% 92% at 50% 4%,rgba(255,206,140,.10),rgba(255,206,140,0) 66%),
+    /* 桌面余晖 */
+    radial-gradient(50% 20% at 50% 62%,rgba(255,186,116,.12),rgba(255,194,134,0) 76%),
+    radial-gradient(58% 34% at 84% 94%,rgba(255,184,126,.16),rgba(255,184,126,0) 74%),
+    radial-gradient(42% 22% at 18% 2%,rgba(255,226,168,.18),rgba(255,226,168,0) 70%),
+    /* 掠光：一道宽而软的镜面扫过漆面 */
+    linear-gradient(112deg,rgba(255,236,196,0) 18%,rgba(255,232,186,.11) 29%,rgba(255,246,214,.19) 35%,rgba(255,232,186,.08) 42%,rgba(255,236,196,0) 52%,rgba(255,232,186,.06) 63%,rgba(255,236,196,0) 74%)}
+
+/* --- 2 纵深暗角：只压四角，中心保持通透 --- */
+.bokeh{position:absolute;inset:0;pointer-events:none;z-index:70;filter:none!important;opacity:1!important;
+  mix-blend-mode:multiply;
+  background:radial-gradient(104% 70% at 50% 26%,#FFFFFF 0%,#FFFFFF 48%,rgba(238,190,142,.97) 70%,rgba(176,130,94,.96) 100%)!important}
+
+/* --- 3 颗粒：覆在照片与 UI 之上，把两种材质统一成"一张画" --- */
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:90;
+  mix-blend-mode:soft-light;background-image:url(assets_gild/grain.png);
+  background-size:150px 150px;opacity:.38}
+
+/* --- 3a 失焦金尘：大而柔的光点，营造"金沙在朦胧光晕里" --- */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:98;mix-blend-mode:screen;
+  background-image:url(assets_gild/motes.png),url(assets_gild/motes.png);
+  background-size:620px 620px,420px 420px;
+  background-position:30px -40px,260px 420px;
+  background-repeat:repeat,repeat;
+  opacity:.52}
+
+/* --- 3b 悬浮金沙：盖在最上层，screen 只加水不加水印（空气感） --- */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;mix-blend-mode:screen;
+  background-image:url(assets_gild/dust.png),url(assets_gild/dust.png);
+  background-size:300px 300px,600px 600px;
+  background-position:0 0,150px 210px;
+  background-repeat:repeat,repeat;
+  opacity:.58}
+
+/* --- 4 盘子：四段金属沿（亮线 / 暗槽 / 金环 / 内高光 / 收口） --- */
+.dish{
+  box-shadow:
+    0 0 0 1px rgba(255,253,244,.98),
+    0 0 0 2.2px rgba(214,168,108,.50),
+    0 0 0 4px rgba(96,38,22,.90),
+    0 0 0 9px rgba(252,222,162,.96),
+    0 0 0 10.4px rgba(255,248,218,.80),
+    0 0 0 11.8px rgba(132,86,44,.55),
+    0 26px 54px rgba(0,0,0,.50),
+    0 0 46px rgba(255,196,136,.28),
+    0 0 84px rgba(255,178,116,.14),
+    0 10px 30px rgba(255,150,80,.12),
+    inset 0 -28px 46px rgba(56,16,9,.52),
+    inset 0 12px 26px rgba(255,214,168,.18),
+    inset 0 1px 0 rgba(255,251,242,.55)!important}
+
+/* --- 5 盘沿内侧：金环 + 两段相对的镜面弧（金属各向异性） --- */
+.dish .rimlight{background:
+  conic-gradient(from 214deg at 50% 50%,rgba(255,250,236,0) 0deg,rgba(255,250,236,.34) 26deg,rgba(255,238,210,.10) 58deg,rgba(255,250,236,0) 92deg,
+    rgba(255,250,236,0) 176deg,rgba(255,232,196,.20) 208deg,rgba(255,246,224,0) 244deg),
+  radial-gradient(closest-side,rgba(0,0,0,0) 76%,rgba(255,250,232,.58) 84%,rgba(255,222,170,.22) 91%,rgba(0,0,0,0) 97%),
+  radial-gradient(56% 32% at 24% 1%,rgba(255,255,250,.46),rgba(255,255,250,0) 62%),
+  radial-gradient(48% 26% at 78% 99%,rgba(255,214,164,.26),rgba(255,214,164,0) 66%)!important}
+
+/* 盘面上沿：暖金反光扫过（金落在菜与瓷上） */
+.dish::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  mix-blend-mode:screen;
+  background:
+    linear-gradient(176deg,rgba(255,244,220,.20) 0%,rgba(255,230,190,.07) 26%,rgba(0,0,0,0) 44%),
+    radial-gradient(72% 32% at 50% 102%,rgba(255,206,146,.18),rgba(255,206,146,0) 72%)}
+
+/* 菜本身：提饱和 + 一点亮度（不过曝） */
+.dish .food{filter:saturate(1.32) contrast(1.11) brightness(1.09)!important}
+
+/* --- 6 主按钮：金边 + 亮漆面 + 顶光（光与暗并入 background，绝不压字） --- */
+.plaque{background:
+    linear-gradient(180deg,rgba(255,250,232,.26) 0%,rgba(255,246,224,.07) 32%,rgba(0,0,0,0) 50%),
+    linear-gradient(0deg,rgba(24,7,3,.30) 0%,rgba(0,0,0,0) 42%),
+    linear-gradient(180deg,rgba(255,226,182,.32) 0%,rgba(255,218,170,.08) 30%,rgba(255,206,150,0) 54%),
+    linear-gradient(180deg,#AE4028 0%,#94301C 44%,#7A2414 74%,#681D10 100%)!important;
+  border:3px solid transparent!important;
+  border-image:url(assets_gild/btn_gold9.png) 12 stretch!important;
+  box-shadow:0 16px 32px rgba(0,0,0,.42),0 0 38px rgba(255,198,138,.22),
+             0 2px 12px rgba(255,160,88,.14),
+             inset 0 1px 0 rgba(255,252,240,.50),
+             inset 0 0 0 1px rgba(255,238,198,.34),
+             inset 0 2px 0 rgba(255,250,236,.20)!important}
+
+/* --- 7 食材牌：金线 + 上沿借光 --- */
+.card9{border:1px solid rgba(252,228,186,.88)!important;
+  box-shadow:
+    inset 0 0 0 1px rgba(34,12,7,.55),
+    inset 0 1px 0 rgba(255,253,244,.42),
+    0 0 0 1.5px rgba(36,13,8,.85),
+    0 12px 24px rgba(0,0,0,.52),
+    0 0 18px rgba(255,186,120,.09)!important}
+.card9::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(180deg,rgba(255,226,182,.18) 0%,rgba(255,220,172,.05) 26%,rgba(0,0,0,0) 42%)}
+.card9::before{content:none!important;position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(158deg,rgba(255,244,218,.20) 0%,rgba(255,200,148,.04) 42%,rgba(18,6,3,.18) 100%),
+    radial-gradient(60% 30% at 20% 4%,rgba(255,250,232,.18),rgba(255,250,232,0) 68%);
+  mix-blend-mode:soft-light}
+
+/* --- 8 托盘 / 顶栏：鎏金包框 + 亮漆面（光并入 background，不压字） --- */
+.lac9{background:
+    linear-gradient(180deg,rgba(255,246,224,.20) 0%,rgba(255,244,218,.04) 30%,rgba(0,0,0,0) 48%),
+    linear-gradient(0deg,rgba(16,5,3,.28) 0%,rgba(0,0,0,0) 46%),
+    linear-gradient(180deg,rgba(255,224,180,.26) 0%,rgba(255,216,170,.06) 26%,rgba(255,210,158,0) 48%),
+    linear-gradient(180deg,#9A3B25 0%,#81291A 48%,#6B2113 100%)!important;
+  border:3px solid transparent!important;
+  border-image:url(assets_gild/panel_gold9.png) 16 stretch!important;
+  box-shadow:0 20px 38px rgba(0,0,0,.46),0 0 34px rgba(255,190,124,.18),
+              inset 0 0 0 1px rgba(255,238,198,.26),
+              inset 0 1px 0 rgba(255,250,236,.22)!important}
+
+/* --- 9 案台：木纹提亮 + 金屑 + 斜掠光 --- */
+.board9{
+  background-image:
+    linear-gradient(118deg,rgba(255,242,216,0) 20%,rgba(255,236,204,.14) 33%,rgba(255,242,216,0) 48%),
+    url(assets_gild/dust.png),
+    url(assets_gild/grain.png),
+    radial-gradient(88% 52% at 50% 100%,rgba(255,180,104,.26),rgba(255,180,104,0) 62%),
+    repeating-linear-gradient(92deg,#4A2417 0 18px,#441F15 18px 19px,#4F2818 19px 36px,#3F1D14 36px 38px)!important;
+  background-blend-mode:screen,screen,soft-light,normal,normal!important;
+  background-size:100% 100%,260px 260px,150px 150px,100% 100%,100% 100%!important;
+  box-shadow:inset 0 0 0 1px rgba(255,232,184,.50),
+             inset 0 1px 0 rgba(255,244,220,.22),
+             inset 0 0 56px rgba(0,0,0,.60),
+             inset 0 20px 34px rgba(255,184,126,.08)!important}
+
+/* --- 10 左器物栏 --- */
+.rail9{background:
+    linear-gradient(120deg,rgba(255,236,204,.14),rgba(255,236,204,0) 46%),
+    linear-gradient(180deg,#6E3522 0%,#56281C 55%,#452016 100%)!important;
+  border-right:1px solid rgba(255,232,188,.55)!important;
+  box-shadow:inset -1px 0 0 rgba(255,246,220,.24),inset 12px 0 24px rgba(255,196,136,.07)!important}
+
+/* --- 11 信息条：暗玻璃 + 金发丝 + 顶光 --- */
+.info9{border:1px solid rgba(255,232,188,.50)!important;
+  background:linear-gradient(180deg,rgba(64,27,17,.58),rgba(34,14,9,.62))!important;
+  box-shadow:inset 0 1px 0 rgba(255,250,232,.20),0 10px 22px rgba(0,0,0,.32)!important}
+
+/* --- 12 收集槽里的白瓷碟 --- */
+.saucer9{border-radius:50%!important;
+  background:radial-gradient(circle at 50% 28%,#FFF6E4 0%,#EFDBB8 50%,#D0B185 100%)!important;
+  box-shadow:
+    inset 0 3px 6px rgba(74,38,16,.45),
+    inset 0 -3px 6px rgba(255,250,236,.55),
+    0 0 0 1px rgba(255,242,210,.60),
+    0 2px 6px rgba(0,0,0,.45)!important}
+
+/* --- 13 首页三只小碟 --- */
+.mini9{box-shadow:
+    0 0 0 1px rgba(255,252,244,.92),
+    0 0 0 2px rgba(120,44,26,.85),
+    0 0 0 5.5px rgba(250,220,164,.90),
+    0 0 0 6.6px rgba(255,244,212,.55),
+    0 12px 24px rgba(0,0,0,.52),
+    0 0 24px rgba(255,190,124,.22),
+    inset 0 -10px 16px rgba(28,4,2,.55)!important}
+
+/* --- 14b 未选页签：暗玻璃底 + 亮金字（原样式在亮背景下几乎不可读） --- */
+div[style*="place-items:center"][style*="height:26px"]:not(.tab9),
+div[style*="place-items:center"][style*="height:24px"]:not(.tab9){
+  background:linear-gradient(180deg,rgba(56,22,14,.46),rgba(32,12,8,.54))!important;
+  border:1px solid rgba(247,214,160,.50)!important;
+  color:#EDC48E!important;
+  box-shadow:inset 0 1px 0 rgba(255,246,224,.14),0 4px 10px rgba(0,0,0,.16)!important;
+  text-shadow:0 1px 0 rgba(36,12,6,.40)}
+
+/* --- 14 图鉴页签：鎏金小九宫格 --- */
+.tab9{background:
+    radial-gradient(120% 150% at 50% -40%,rgba(255,220,176,.30),rgba(255,220,176,0) 66%),
+    linear-gradient(180deg,#BE482F 0%,#9C3320 50%,#7C2415 100%)!important;
+  border:2px solid transparent!important;
+  border-image:url(assets_gild/btn_gold9.png) 12 stretch!important;
+  box-shadow:0 8px 16px rgba(0,0,0,.34),0 0 18px rgba(255,190,124,.14)!important}
+
+/* --- 15 图鉴未做盘：鎏金空盘（略提亮，别发黑） --- */
+div[style*="width:104px;height:104px"][style*="border-radius:50%"][style*="overflow:hidden"]{
+  background:radial-gradient(108% 108% at 50% 36%,#7E4030 0%,#5A2A1C 56%,#371810 100%)!important;
+  box-shadow:
+    0 0 0 1px rgba(255,246,216,.62),
+    0 0 0 3px rgba(120,48,30,.85),
+    0 0 0 5.5px rgba(252,224,168,.55),
+    0 0 0 6.6px rgba(255,244,212,.30),
+    0 14px 26px rgba(0,0,0,.52),
+    inset 0 -20px 32px rgba(0,0,0,.60),
+    inset 0 10px 20px rgba(255,206,158,.10)!important}
+
+/* --- 16 关键文字：抛光金（高光—暗带—回亮，才有金属感） --- */
+.vtext{background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF2 22%,#FFEBC3 34%,#F9CE8E 42%,#DB9A50 46%,#F2C383 50%,#FFE4B0 58%,#FFF7DE 72%,#FFFFFF 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent!important;
+  filter:drop-shadow(0 1px 1px rgba(56,18,8,.48)) drop-shadow(0 3px 12px rgba(255,150,76,.34))}
+div[style*="font-size:30px"][style*="letter-spacing:.16em"]{
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF2 22%,#FFEBC3 34%,#F9CE8E 42%,#DB9A50 46%,#F2C383 50%,#FFE4B0 58%,#FFF7DE 72%,#FFFFFF 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent!important;
+  filter:drop-shadow(0 1px 1px rgba(52,16,7,.52)) drop-shadow(0 4px 14px rgba(255,158,86,.32))}
+
+/* --- 16b 数值：抛光金 --- */
+span[style*="tabular-nums"]{
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF2 22%,#FFEBC3 34%,#F9CE8E 42%,#DB9A50 46%,#F2C383 50%,#FFE4B0 58%,#FFF7DE 72%,#FFFFFF 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent!important;
+  filter:drop-shadow(0 1px 1px rgba(44,14,6,.72)) drop-shadow(0 0 2px rgba(60,22,10,.35))}
+
+/* --- 16c 顶部小字与副标：给一层暖金光 --- */
+div[style*="letter-spacing:.34em"],div[style*="letter-spacing:.3em"]{
+  text-shadow:0 1px 0 rgba(70,26,12,.50),0 0 16px rgba(255,190,130,.26)}
+
+/* --- 16d 首页顶部那层内联暖光：抬亮（只改强度，不改尺寸） --- */
+div[style*="radial-gradient(90% 60% at 50% 6%"]{
+  background:radial-gradient(96% 64% at 50% 4%,rgba(255,206,152,.30),rgba(255,206,152,0) 66%)!important;
+  mix-blend-mode:screen}
+
+/* --- 16e 小标签：亮底上给一道暗投影，保证可读 --- */
+span[style*="letter-spacing:.14em"],span[style*="letter-spacing:.12em"]{
+  color:#FFDDAE!important;
+  text-shadow:0 1px 1px rgba(52,18,8,.62),0 0 10px rgba(255,196,140,.16)}
+div[style*="letter-spacing:.34em"],div[style*="letter-spacing:.3em"]{
+  color:#FFE3BE!important;
+  text-shadow:0 1px 1px rgba(48,16,8,.58),0 0 14px rgba(255,190,132,.20)}
+
+/* --- 17 发丝分隔线：暗→亮→暗的金属线 --- */
+.hair{background:linear-gradient(90deg,rgba(200,146,84,0),rgba(232,188,128,.60) 14%,rgba(255,252,240,1) 46%,rgba(255,250,236,1) 52%,rgba(232,188,128,.60) 86%,rgba(200,146,84,0))!important;
+  height:1px!important;
+  box-shadow:0 0 8px rgba(255,214,158,.40)!important}
+
+/* ================= V11 · 食欲回归层 ================= */
+/* 基准：实机画面的"油、亮、浓"。手段：去掉盖在菜上的雾、把绿底压成暖褐、给菜加饱和与油光。 */
+
+/* --- A 食物本体：更红更亮更浓 --- */
+.dish .food{filter:sepia(.08) saturate(1.54) contrast(1.22) brightness(1.12)!important}
+
+.card9 > div[style*="background-image"]{
+  filter:sepia(.08) saturate(1.52) contrast(1.22) brightness(1.24)!important;
+  box-shadow:inset 0 -12px 16px -8px rgba(16,5,2,.62), inset 0 10px 14px -10px rgba(255,214,160,.10)}
+
+div[style*="width:104px;height:104px"][style*="border-radius:50%"]:has(>div[style*="background-image"])>div[style*="background-image"],
+div[style*="width:60px;height:60px"][style*="border-radius:50%"]:has(>div[style*="background-image"])>div[style*="background-image"]{
+  filter:sepia(.08) saturate(1.46) contrast(1.22) brightness(1.18)!important}
+
+/* --- B 压掉盖在菜上的白雾（原来 screen 高光层把菜冲成灰白） --- */
+.card9 > div[style*="mix-blend-mode:screen"]{opacity:.34!important}
+div[style*="width:104px;height:104px"][style*="border-radius:50%"]>div[style*="mix-blend-mode:screen"]{opacity:.50!important}
+div[style*="width:60px;height:60px"][style*="border-radius:50%"]>div[style*="mix-blend-mode:screen"]{opacity:.55!important}
+
+/* --- C 暖帘：绿底压成暖褐、酱色更浓（乘算），亮度由 A 提回来 --- */
+.card9::before{content:""!important;position:absolute;inset:1px 1px 26px 1px;pointer-events:none;border-radius:2px;
+  background:
+    linear-gradient(180deg,rgba(30,9,4,.36) 0%,rgba(0,0,0,0) 24%,rgba(0,0,0,0) 66%,rgba(24,7,3,.46) 100%),
+    linear-gradient(90deg,rgba(32,10,4,.30) 0%,rgba(0,0,0,0) 16%,rgba(0,0,0,0) 84%,rgba(24,7,3,.34) 100%),
+    radial-gradient(42% 26% at 32% 16%,rgba(255,240,200,.20),rgba(255,240,200,0) 76%),
+    linear-gradient(180deg,rgba(168,86,44,.20) 0%,rgba(132,58,28,.26) 58%,rgba(82,28,14,.32) 100%);
+  mix-blend-mode:multiply}
+
+.dish::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:
+    radial-gradient(100% 92% at 50% 42%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 54%,rgba(60,18,9,.26) 80%,rgba(36,10,5,.48) 100%),
+    radial-gradient(46% 28% at 36% 18%,rgba(255,242,206,.16),rgba(255,242,206,0) 78%),
+    linear-gradient(180deg,rgba(172,88,44,.12) 0%,rgba(126,56,26,.18) 60%,rgba(74,26,12,.24) 100%);
+  mix-blend-mode:multiply}
+
+div[style*="width:104px;height:104px"][style*="border-radius:50%"]:has(>div[style*="background-image"])::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(100% 94% at 50% 42%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 54%,rgba(70,24,12,.30) 82%,rgba(42,13,6,.52) 100%),
+    radial-gradient(44% 28% at 34% 18%,rgba(255,242,206,.16),rgba(255,242,206,0) 78%),
+    linear-gradient(180deg,rgba(168,86,44,.10) 0%,rgba(126,56,26,.15) 100%);
+  mix-blend-mode:multiply}
+
+/* --- D 油光：菜上的针尖高光（油亮才馋） --- */
+.dish::after{background:
+    radial-gradient(7% 5% at 40% 28%,rgba(255,255,250,.85),rgba(255,255,250,0) 72%),
+    radial-gradient(5% 4% at 58% 44%,rgba(255,252,236,.62),rgba(255,252,236,0) 76%),
+    radial-gradient(10% 6% at 34% 52%,rgba(255,244,214,.42),rgba(255,244,214,0) 78%),
+    linear-gradient(176deg,rgba(255,246,226,.18) 0%,rgba(255,232,194,.06) 28%,rgba(0,0,0,0) 46%),
+    radial-gradient(72% 32% at 50% 102%,rgba(255,206,146,.20),rgba(255,206,146,0) 72%)!important;
+  mix-blend-mode:screen!important}
+
+.card9 > div[style*="background-image"]::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:
+    radial-gradient(8% 6% at 38% 24%,rgba(255,255,250,.70),rgba(255,255,250,0) 72%),
+    radial-gradient(6% 5% at 62% 38%,rgba(255,250,232,.50),rgba(255,250,232,0) 76%)}
+
+/* --- E 环境压暗：食物亮、四周暗，才有"聚光在菜上" --- */
+.killbg{background:radial-gradient(118% 74% at 50% 4%,rgba(56,22,13,.20) 0%,rgba(34,12,7,.30) 54%,rgba(14,5,3,.44) 100%)!important}
+
+.board9{background-image:
+    linear-gradient(118deg,rgba(255,242,216,0) 20%,rgba(255,236,204,.13) 33%,rgba(255,242,216,0) 48%),
+    url(assets_gild/dust.png),
+    url(assets_gild/grain.png),
+    radial-gradient(92% 56% at 50% 96%,rgba(255,176,98,.22),rgba(255,176,98,0) 64%),
+    repeating-linear-gradient(92deg,#47261D 0 18px,#401F18 18px 19px,#4C291F 19px 36px,#3C1C14 36px 38px)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,232,184,.42),
+             inset 0 1px 0 rgba(255,244,220,.18),
+             inset 0 0 64px rgba(0,0,0,.72),
+             inset 0 22px 36px rgba(255,184,126,.06)!important}
+
+/* --- F 雾收一档：金砂还在，但别糊住画面 --- */
+body::before{opacity:.28!important}
+body::after{opacity:.34!important}
+.page::after{opacity:.34!important}
+
+/* --- G 金更琥珀（少一点白、多一点糖色） --- */
+.dish{box-shadow:
+    0 0 0 1px rgba(255,250,236,.96),
+    0 0 0 2.2px rgba(206,152,92,.55),
+    0 0 0 4px rgba(88,32,18,.92),
+    0 0 0 9px rgba(248,204,132,.98),
+    0 0 0 10.4px rgba(255,240,200,.78),
+    0 0 0 11.8px rgba(122,74,36,.58),
+    0 28px 58px rgba(0,0,0,.56),
+    0 0 52px rgba(255,186,116,.30),
+    0 0 96px rgba(255,166,98,.14),
+    0 10px 30px rgba(255,150,80,.12),
+    inset 0 -30px 48px rgba(48,12,6,.58),
+    inset 0 12px 26px rgba(255,208,156,.20),
+    inset 0 1px 0 rgba(255,251,242,.55)!important}
+
+/* --- H 标题与数值：再亮一档，从背景里浮出来 --- */
+.vtext{filter:drop-shadow(0 1px 1px rgba(48,14,6,.55)) drop-shadow(0 4px 14px rgba(255,146,72,.40))}
+span[style*="tabular-nums"]{filter:drop-shadow(0 1px 1px rgba(40,12,5,.78)) drop-shadow(0 0 4px rgba(255,196,132,.22))}
+
+/* --- I 盘沿雾光减半：要"亮"不要"糊"，金属边要锐 --- */
+.dish .rimlight{background:
+  conic-gradient(from 214deg at 50% 50%,rgba(255,250,236,0) 0deg,rgba(255,250,236,.24) 26deg,rgba(255,238,210,.06) 58deg,rgba(255,250,236,0) 92deg,
+    rgba(255,250,236,0) 176deg,rgba(255,232,196,.14) 208deg,rgba(255,246,224,0) 244deg),
+  radial-gradient(closest-side,rgba(0,0,0,0) 78%,rgba(255,250,232,.34) 85%,rgba(255,222,170,.14) 91%,rgba(0,0,0,0) 97%),
+  radial-gradient(56% 32% at 24% 1%,rgba(255,255,250,.26),rgba(255,255,250,0) 62%),
+  radial-gradient(48% 26% at 78% 99%,rgba(255,214,164,.18),rgba(255,214,164,0) 66%)!important}
+
+/* --- J 主光晕减一成，别把菜泡在雾里 --- */
+.page::before{background:
+    radial-gradient(40% 20% at 50% 25%,rgba(255,208,146,.24),rgba(255,208,146,0) 72%),
+    radial-gradient(74% 38% at 50% 28%,rgba(255,196,130,.14),rgba(255,196,130,0) 78%),
+    radial-gradient(96% 56% at 50% 30%,rgba(255,188,118,.10),rgba(255,188,118,0) 78%),
+    radial-gradient(130% 92% at 50% 4%,rgba(255,206,140,.09),rgba(255,206,140,0) 66%),
+    radial-gradient(50% 20% at 50% 62%,rgba(255,186,116,.10),rgba(255,194,134,0) 76%),
+    radial-gradient(58% 34% at 84% 94%,rgba(255,184,126,.14),rgba(255,184,126,0) 74%),
+    radial-gradient(42% 22% at 18% 2%,rgba(255,226,168,.16),rgba(255,226,168,0) 70%),
+    linear-gradient(112deg,rgba(255,236,196,0) 18%,rgba(255,232,186,.09) 29%,rgba(255,246,214,.15) 35%,rgba(255,232,186,.06) 42%,rgba(255,236,196,0) 52%,rgba(255,232,186,.05) 63%,rgba(255,236,196,0) 74%)}
+
+/* --- K 环境回提：背景压暗但不能闷，金属与漆面提半档 --- */
+.lac9{background:
+    linear-gradient(180deg,rgba(255,248,228,.24) 0%,rgba(255,244,218,.06) 30%,rgba(0,0,0,0) 48%),
+    linear-gradient(0deg,rgba(20,6,3,.24) 0%,rgba(0,0,0,0) 46%),
+    linear-gradient(180deg,rgba(255,226,184,.30) 0%,rgba(255,218,172,.08) 26%,rgba(255,210,158,0) 48%),
+    linear-gradient(180deg,#A4432A 0%,#8B2E1D 48%,#762416 100%)!important}
+
+.saucer9{background:radial-gradient(circle at 50% 26%,#FFFDF4 0%,#F7E8CC 48%,#DDC49B 100%)!important}
+
+.railbtn{box-shadow:inset 0 1px 0 rgba(255,246,220,.28),inset 0 -7px 11px rgba(0,0,0,.24),0 4px 10px rgba(0,0,0,.30)!important}
+
+/* --- L 排版层级：标题压得住场、数值更醒目 --- */
+.vtext{font-weight:500!important;letter-spacing:.20em!important;
+  filter:drop-shadow(0 1px 1px rgba(44,12,5,.62)) drop-shadow(0 5px 16px rgba(255,140,66,.46))!important}
+div[style*="font-size:31px"][style*="letter-spacing:.16em"]{font-weight:600!important;
+  filter:drop-shadow(0 1px 1px rgba(44,12,5,.62)) drop-shadow(0 4px 14px rgba(255,146,72,.34))}
+div[style*="font-size:21px"][style*="letter-spacing:.16em"]{font-weight:600!important;
+  text-shadow:0 1px 0 rgba(40,10,4,.55),0 0 18px rgba(255,196,132,.24)}
+span[style*="tabular-nums"]{font-weight:600!important}
+
+/* --- M 油光收敛：针尖高光别做得像塑料 --- */
+.dish::after{background:
+    radial-gradient(7% 5% at 40% 28%,rgba(255,255,248,.58),rgba(255,255,250,0) 74%),
+    radial-gradient(5% 4% at 58% 44%,rgba(255,250,232,.40),rgba(255,252,236,0) 78%),
+    radial-gradient(10% 6% at 34% 52%,rgba(255,244,214,.26),rgba(255,244,214,0) 80%),
+    linear-gradient(176deg,rgba(255,246,226,.16) 0%,rgba(255,232,194,.05) 28%,rgba(0,0,0,0) 46%),
+    radial-gradient(72% 32% at 50% 102%,rgba(255,206,146,.18),rgba(255,206,146,0) 72%)!important}
+
+/* --- N 局内上下层次：上排受光、下排沉一点（焦点在案台上半部） --- */
+body[data-tag="game"] .board9{background-image:
+    linear-gradient(118deg,rgba(255,242,216,0) 20%,rgba(255,236,204,.15) 33%,rgba(255,242,216,0) 48%),
+    url(assets_gild/dust.png),
+    url(assets_gild/grain.png),
+    radial-gradient(96% 62% at 50% 18%,rgba(255,186,120,.20),rgba(255,186,120,0) 66%),
+    repeating-linear-gradient(92deg,#4B2A20 0 18px,#44211A 18px 19px,#512C22 19px 36px,#3E1E16 36px 38px)!important}
+
+/* --- O 深盘亮菜：盘压深一档，肉才跳出来（环境仍亮） --- */
+.dish{box-shadow:
+    0 0 0 1px rgba(255,250,236,.96),
+    0 0 0 2.2px rgba(206,152,92,.55),
+    0 0 0 4px rgba(84,28,14,.94),
+    0 0 0 9px rgba(248,204,132,.98),
+    0 0 0 10.4px rgba(255,240,200,.78),
+    0 0 0 11.8px rgba(118,70,32,.58),
+    0 14px 26px rgba(30,8,3,.62),
+    0 34px 68px rgba(0,0,0,.62),
+    0 0 52px rgba(255,186,116,.26),
+    0 0 96px rgba(255,166,98,.12),
+    inset 0 -34px 54px rgba(38,8,4,.70),
+    inset 0 14px 28px rgba(255,208,156,.18),
+    inset 0 -1px 0 rgba(0,0,0,.55),
+    inset 0 1px 0 rgba(255,251,242,.50)!important}
+.dish .food{filter:sepia(.08) saturate(1.58) contrast(1.30) brightness(1.10)!important}
+
+/* --- P 卡槽底色：与素材暖褐桌面对齐，白瓷不再"悬在黑框里" --- */
+.card9{background:#3D2418!important;background-image:none!important}
+
+/* --- Q 图鉴单独回亮：目录页要"亮堂"，菜才显得香 --- */
+body[data-tag="book"] .killbg{background:radial-gradient(124% 78% at 50% 2%,rgba(72,32,19,.10) 0%,rgba(46,18,11,.18) 52%,rgba(22,8,4,.30) 100%)!important}
+body[data-tag="book"] div[style*="width:104px;height:104px"][style*="border-radius:50%"]>div[style*="background-image"]{
+  filter:sepia(.06) saturate(1.44) contrast(1.18) brightness(1.30)!important}
+
+/* --- R 首页回亮：封面要"亮得起来"，肉才香 --- */
+body[data-tag="home"] .killbg{background:radial-gradient(120% 76% at 50% 2%,rgba(56,22,13,.14) 0%,rgba(34,12,7,.22) 54%,rgba(14,5,3,.34) 100%)!important}
+
+/* --- S 环境回提半档：浓可以，闷不行 --- */
+body[data-tag="game"] .board9{
+  background-image:
+    linear-gradient(118deg,rgba(255,242,216,0) 20%,rgba(255,240,212,.16) 33%,rgba(255,242,216,0) 48%),
+    url(assets_gild/dust.png),
+    url(assets_gild/grain.png),
+    radial-gradient(96% 64% at 50% 16%,rgba(255,196,132,.26),rgba(255,190,124,0) 68%),
+    repeating-linear-gradient(92deg,#57332A 0 18px,#4E2A22 18px 19px,#5C362A 19px 36px,#492620 36px 38px)!important}
+.card9{background:#46301F!important}
+body::before{opacity:.32!important}
+body::after{opacity:.38!important}
+
+/* --- T 首页再补一档：盘底压深只到边缘，肉上不能闷 --- */
+body[data-tag="home"] .dish::before{background:
+    radial-gradient(104% 96% at 50% 42%,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 58%,rgba(60,18,9,.20) 82%,rgba(36,10,5,.40) 100%),
+    radial-gradient(46% 28% at 36% 18%,rgba(255,242,206,.20),rgba(255,242,206,0) 78%),
+    linear-gradient(180deg,rgba(172,88,44,.10) 0%,rgba(126,56,26,.14) 60%,rgba(74,26,12,.20) 100%)!important}
+body[data-tag="home"] .dish{box-shadow:
+    0 0 0 1px rgba(255,250,236,.96),
+    0 0 0 2.2px rgba(206,152,92,.55),
+    0 0 0 4px rgba(84,28,14,.94),
+    0 0 0 9px rgba(248,204,132,.98),
+    0 0 0 10.4px rgba(255,240,200,.78),
+    0 0 0 11.8px rgba(118,70,32,.58),
+    0 14px 26px rgba(30,8,3,.52),
+    0 34px 68px rgba(0,0,0,.56),
+    0 0 56px rgba(255,190,124,.30),
+    0 0 100px rgba(255,166,98,.14),
+    inset 0 -28px 46px rgba(44,10,5,.56),
+    inset 0 14px 28px rgba(255,212,164,.22),
+    inset 0 1px 0 rgba(255,251,242,.55)!important}
+
+html,body{margin:0;padding:0;background:#3B1710;width:375px;height:812px;overflow:hidden}
+.page{transform:none!important;box-shadow:none!important}
+</style></head><body data-tag="book">
+<div class="page">
+          <div class="bokeh" style="opacity:.4"></div>
+          <div class="killbg" style="position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#6A2B1A 0%,#421810 55%,#33130D 100%);"></div>
+          <div style="position:absolute;left:22px;top:22px;font-size:11px;letter-spacing:.3em;color:#EFC593;">八 大 菜 系 · 料 理 档 案</div>
+          <div style="position:absolute;left:20px;top:36px;font-size:31px;letter-spacing:.16em;color:#FFE3B4;text-shadow:0 0 18px rgba(255,176,110,.45);">料理图鉴</div>
+          <div style="position:absolute;right:20px;top:38px;width:28px;height:28px;border:1px solid rgba(255,234,186,.45);display:grid;place-items:center;color:#FFE3B4;font-size:13px;">？</div>
+          <div style="position:absolute;left:22px;top:84px;display:flex;align-items:baseline;gap:6px;">
+            <span style="font-size:10.5px;letter-spacing:.14em;color:#C9A67C;">已做</span>
+            <span style="font-size:15px;color:#FFF3D8;font-variant-numeric:tabular-nums;">12 / 160</span>
+            <span style="font-size:10.5px;letter-spacing:.14em;color:#C9A67C;margin-left:8px;">寻艺</span>
+            <span style="font-size:13px;color:#FFE3B4;font-variant-numeric:tabular-nums;">1 / 24</span>
+          </div>
+          <div style="position:absolute;left:22px;right:22px;top:106px;height:3px;background:rgba(243,203,146,.18);">
+            <div style="height:3px;width:8%;background:linear-gradient(90deg,#FFE3B4,#D9543C);"></div></div>
+          <div style="position:absolute;left:20px;top:122px;display:flex;gap:10px;">
+            <div class="tab9" style="width:64px;height:26px;background:linear-gradient(180deg,#C23E27,#9A2A19);border:1px solid rgba(255,234,186,.7);display:grid;place-items:center;font-size:11.5px;color:#FFF3D8;">正式册</div>
+            <div style="width:56px;height:26px;border:1px solid rgba(243,203,146,.35);display:grid;place-items:center;font-size:11.5px;color:#D3AE82;">备料</div>
+            <div style="width:56px;height:26px;border:1px solid rgba(243,203,146,.35);display:grid;place-items:center;font-size:11.5px;color:#D3AE82;">趣作</div>
+            <div style="width:76px;height:26px;border:1px solid rgba(243,203,146,.35);display:grid;place-items:center;font-size:11.5px;color:#D3AE82;">风味挑战</div>
+          </div>
+          <div style="position:absolute;left:20px;top:156px;display:flex;gap:8px;">
+            <div class="tab9" style="width:70px;height:24px;background:linear-gradient(180deg,#C23E27,#9A2A19);border:1px solid rgba(255,234,186,.6);display:grid;place-items:center;font-size:11px;color:#FFF3D8;">八大菜系</div>
+            <div style="width:50px;height:24px;border:1px solid rgba(243,203,146,.3);display:grid;place-items:center;font-size:11px;color:#D3AE82;">湘</div>
+            <div style="width:50px;height:24px;border:1px solid rgba(243,203,146,.3);display:grid;place-items:center;font-size:11px;color:#D3AE82;">鲁</div>
+            <div style="width:50px;height:24px;border:1px solid rgba(243,203,146,.3);display:grid;place-items:center;font-size:11px;color:#D3AE82;">粤</div>
+          </div>
+          <div style="position:absolute;left:12px;top:194px;width:351px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4px;">
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:0 0;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#FFF4DE;">辣椒炒肉</div>
+              <div style="font-size:10px;color:#C9A67C;">湘 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 0;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#FFF4DE;">油焖大虾</div>
+              <div style="font-size:10px;color:#C9A67C;">鲁 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:0 100%;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#FFF4DE;">虾饺</div>
+              <div style="font-size:10px;color:#C9A67C;">粤 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/dishA.jpg);background-size:200% 200%;background-position:100% 100%;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#FFF4DE;">东坡肉</div>
+              <div style="font-size:10px;color:#C9A67C;">浙 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:100% 100%;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#FFF4DE;">剁椒鱼头</div>
+              <div style="font-size:10px;color:#C9A67C;">湘 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="dish" style="position:relative;width:104px;height:104px;margin:0 auto;">
+                <div class="food" style="background-image:url(assets/food01.jpg);background-size:400% 400%;background-position:0 0;"></div>
+                <div class="rimlight"></div><div class="gloss"></div><div class="juice"></div><div class="shade"></div>
+              </div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#FFF4DE;">腊味合蒸</div>
+              <div style="font-size:10px;color:#C9A67C;">湘 · 已做</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;overflow:hidden;
+                box-shadow:0 0 0 1px rgba(243,203,146,.4),0 0 0 5px rgba(122,40,28,.95),0 10px 22px rgba(0,0,0,.6),inset 0 -16px 26px rgba(0,0,0,.7);">
+                <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#4C1D12,#34140E);"></div>
+                <div style="position:absolute;inset:0;display:grid;place-items:center;font-size:27px;color:rgba(243,203,146,.45);">？</div></div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#B3895E;">腊八豆蒸腊肉</div>
+              <div style="font-size:10px;color:#A07E5C;">未做</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;overflow:hidden;
+                box-shadow:0 0 0 1px rgba(243,203,146,.4),0 0 0 5px rgba(122,40,28,.95),0 10px 22px rgba(0,0,0,.6),inset 0 -16px 26px rgba(0,0,0,.7);">
+                <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#4C1D12,#34140E);"></div>
+                <div style="position:absolute;inset:0;display:grid;place-items:center;font-size:27px;color:rgba(243,203,146,.45);">？</div></div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#B3895E;">酸豆角炒肉</div>
+              <div style="font-size:10px;color:#A07E5C;">未做</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="position:relative;width:104px;height:104px;margin:0 auto;border-radius:50%;overflow:hidden;
+                box-shadow:0 0 0 1px rgba(243,203,146,.4),0 0 0 5px rgba(122,40,28,.95),0 10px 22px rgba(0,0,0,.6),inset 0 -16px 26px rgba(0,0,0,.7);">
+                <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#4C1D12,#34140E);"></div>
+                <div style="position:absolute;inset:0;display:grid;place-items:center;font-size:27px;color:rgba(243,203,146,.45);">？</div></div>
+              <div style="margin-top:8px;font-size:14px;letter-spacing:.06em;color:#B3895E;">寻艺盖碗</div>
+              <div style="font-size:10px;color:#A07E5C;">未做</div>
+            </div>
+          </div>
+          <div class="hair" style="left:20px;right:20px;top:734px;"></div>
+          <div style="position:absolute;left:0;right:0;top:746px;display:flex;">
+            <div style="flex:1;text-align:center;font-size:16px;letter-spacing:.2em;color:#B3895E;">首页</div>
+            <div style="flex:1;text-align:center;font-size:16px;letter-spacing:.2em;color:#FFE3B4;">图鉴
+              <div style="margin:6px auto 0;width:22px;height:2px;background:#D9543C;box-shadow:0 0 10px rgba(255,172,112,.8);"></div></div>
+          </div>
+        </div>
+<script>// 修正雪碧图取格被纵向拉伸：素材每格 1.5:1（横向），容器近方形，400%/200% 会把格子拉长
+// 做法：每格按原始比例、以高度填满（不足则改为宽度填满），再按列/行居中裁切
+(function () {
+  var SRC = { 'food01.jpg': 4, 'dishA.jpg': 2 };
+  function ready(img) {
+    return (img.complete && img.naturalWidth) ? Promise.resolve(img)
+      : new Promise(function (r) { img.onload = function () { r(img); }; img.onerror = function () { r(null); }; });
+  }
+  function run() {
+    var list = [];
+    Array.prototype.forEach.call(document.querySelectorAll('div[style]'), function (el) {
+      var st = el.getAttribute('style') || '';
+      var m = st.match(/background-size:\s*([\d.]+)%\s*([\d.]+)%/);
+      if (!m) return;
+      var um = st.match(/url\(([^)]+\.jpg)\)/);
+      if (!um) return;
+      var name = um[1].split('/').pop();
+      var n = SRC[name];
+      if (!n) return;
+      var sx = parseFloat(m[1]), sy = parseFloat(m[2]);
+      if (Math.abs(sx - n * 100) > 1 || Math.abs(sy - n * 100) > 1) return;
+      list.push({ el: el, st: st, n: n, url: um[1], name: name });
+    });
+    if (!list.length) return;
+    var cache = {};
+    list.forEach(function (o) { if (!cache[o.name]) { var i = new Image(); i.src = o.url; cache[o.name] = i; } });
+    Promise.all(Object.keys(cache).map(function (k) {
+      return ready(cache[k]).then(function (im) { cache[k] = im; });
+    })).then(function () {
+      list.forEach(function (o) {
+        var im = cache[o.name];
+        if (!im || !im.naturalWidth) return;
+        var n = o.n, aspect = im.naturalWidth / im.naturalHeight;
+        var el = o.el, W = el.offsetWidth, H = el.offsetHeight;
+        if (!W || !H) return;
+        var p = (o.st.match(/background-position:\s*([^;]+)/) || [, '0 0'])[1].trim().split(/\s+/);
+        function idx(v, size) {
+          v = (v || '0').trim();
+          if (/%$/.test(v)) return Math.round(parseFloat(v) / (100 / (n - 1)));
+          return Math.round(-parseFloat(v) / size);
+        }
+        var k = Math.min(n - 1, Math.max(0, idx(p[0], W)));
+        var j = Math.min(n - 1, Math.max(0, idx(p[1] || '0', H)));
+        var cw = H * aspect, ch = H;
+        if (cw < W) { cw = W; ch = W / aspect; }   // 容器比格子还扁时，改按宽度填满
+        // 留 3% 边：菜品不顶到卡框，像"桌上的菜"而非贴纸
+        var S = 0.94;
+        cw *= S; ch *= S;
+        var offX = (W - cw) / 2, offY = (H - ch) / 2;
+        el.style.backgroundSize = (n * cw) + 'px ' + (n * ch) + 'px';
+        el.style.backgroundPosition = (offX - k * cw) + 'px ' + (offY - j * ch) + 'px';
+        el.style.backgroundRepeat = 'no-repeat';
+      });
+      window.__spriteFixed = true;
+    });
+  }
+  if (document.readyState === 'complete') run();
+  else window.addEventListener('load', run);
+})();
+</script>
+</body></html>

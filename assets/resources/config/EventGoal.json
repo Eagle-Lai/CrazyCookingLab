@@ -1,0 +1,4 @@
+[
+  {"levelId":"LEVEL_001","event":"MatchResolved","groups":2,"handler":"PENDING"},
+  {"levelId":"DARK_01","event":"MatchResolved","groups":2,"handler":"PENDING"}
+]
