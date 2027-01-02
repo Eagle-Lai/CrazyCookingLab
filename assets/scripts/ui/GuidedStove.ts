@@ -1,6 +1,7 @@
+import { phrase, t } from './Language';
 import { BlockInputEvents, Color, EditBox, Graphics, Label, Node, ScrollView, UITransform, Vec2, Vec3, Widget } from 'cc';
 import type { LabApp, Route } from './LabApp';
-import { palette } from './Kit';
+import { palette, sourceTitle } from './Kit';
 import { renderSheet } from './Sheets';
 import { bindPrepGesture } from './PrepGesture';
 import { showGesture } from './TutorialGesture';
@@ -33,7 +34,7 @@ function courseControls(app: LabApp, visit: Visit): void {
             visit.other = visit.current;
             visit.current = next;
             app.render();
-        }, caption + ' · ' + courses[mode].length + ' 步', selected ? palette.cinnabar : palette.honey);
+        }, phrase('{0} · {1} 步', caption, courses[mode].length), selected ? palette.cinnabar : palette.honey);
     }
 }
 
@@ -60,7 +61,7 @@ function label(parent: Node, name: string, text: string, x: number, y: number, w
     value.horizontalAlign = Label.HorizontalAlign.LEFT;
     value.verticalAlign = Label.VerticalAlign.CENTER;
     value.color = new Color().fromHEX(palette.text);
-    value.string = text;
+    value.string = t(text);
     return value;
 }
 
@@ -75,7 +76,7 @@ function paper(parent: Node, name: string, x: number, y: number, w: number, h: n
 
 
 function rowText(node: Node, field: string): string {
-    return node.getChildByName(field)?.getComponent(Label)?.string ?? '';
+    return sourceTitle(node.getChildByName(field));
 }
 function targets(root: Node, run: PracticeCourse): Node[] {
     const focus = run.step.focus, at = focus.indexOf(':');
@@ -182,11 +183,11 @@ export function renderCourse(app: LabApp, renderPracticePage: (demo: LabApp) => 
     const cardH = step.observe ? 146 : 109;
     const cardY = top + h + 10 + cardH < 665 ? top + h + 10 : Math.max(2, top - cardH - 10);
     const card = paper(coach, 'Tip', Math.max(6, Math.min(69, x + w / 2 - 150)), cardY, 300, cardH);
-    label(card, 'Step', '第 ' + (index + 1) + ' / ' + run.length + ' 步', 12, 4, 270, 18, 12, true);
+    label(card, 'Step', phrase('第 {0} / {1} 步', index + 1, run.length), 12, 4, 270, 18, 12, true);
     label(card, 'Instruction', step.title, 12, 23, 276, 25, 17, true);
     const description = label(card, 'Description', step.text, 12, 50, 276, 56, 14);
-    const retry = () => { description.string = step.gesture === 'hold' ? '请按住高亮食材，保持到详情自动打开。' :
-        '从高亮路线的一端按下，连续经过中间和另一端再松开；漏掉或重复经过时，请重新划。'; };
+    const retry = () => { description.string = t(step.gesture === 'hold' ? '请按住高亮食材，保持到详情自动打开。' :
+        '从高亮路线的一端按下，连续经过中间和另一端再松开；漏掉或重复经过时，请重新划。'); };
     if (step.observe) {
         const button = app.kit.mount('LabButton', card, 12, 102);
         button.root.name = 'Continue';

@@ -1,3 +1,4 @@
+import { t } from './Language';
 import {
     AssetManager,
     assetManager,
@@ -39,6 +40,12 @@ export const palette = {
 };
 const color = (value: string) => new Color().fromHEX(value);
 
+// 教程通过原始行标题定位操作目标，显示语言不参与判断。
+const rowTitles = new WeakMap<Node, string>();
+export function sourceTitle(node: Node): string {
+    return rowTitles.get(node) ?? '';
+}
+
 export class View {
     constructor(
         readonly kit: Kit,
@@ -53,7 +60,9 @@ export class View {
         this.at(path).active = visible;
     }
     text(path: string, value: string): void {
-        this.at(path).getComponent(Label).string = value;
+        const node = this.at(path);
+        if (path === 'Name' || path === 'Title' || path === 'Index') rowTitles.set(node, value);
+        node.getComponent(Label).string = t(value);
     }
     tint(path: string, value: string): void {
         this.at(path).getComponent(Sprite).color = color(value);
@@ -100,7 +109,7 @@ export class View {
     button(path: string, action?: () => void, caption?: string, tone?: string): void {
         const node = this.at(path),
             label = node.getChildByName('Caption').getComponent(Label);
-        if (caption !== undefined) label.string = caption;
+        if (caption !== undefined) label.string = t(caption);
         if (!action) {
             node.getComponent(Sprite).color = color(palette.tan);
             label.color = color(palette.muted);
@@ -114,6 +123,7 @@ export class View {
     search(value: string, apply: (query: string) => void): void {
         const node = this.at('Search'),
             input = node.getComponent(EditBox);
+        input.placeholder = t(input.placeholder);
         input.string = value;
         node.on('editing-did-ended', () => {
             if (node.isChildOf(this.kit.root) && value !== input.string.trim()) apply(input.string.trim());
@@ -205,6 +215,12 @@ export class Kit {
         const tile = name === 'FoodTile';
         const node = (tile && this.itemPool.get()) || instantiate(asset);
         if (tile) this.pooled.add(node);
+        if (!tile) {
+            for (const label of node.getComponentsInChildren(Label)) {
+                if (label.overflow === Label.Overflow.CLAMP) label.overflow = Label.Overflow.SHRINK;
+                if (label.string) label.string = t(label.string);
+            }
+        }
         node.setParent(parent);
         if (x !== undefined) node.setPosition(x, -(y ?? 0));
         return new View(this, node);
