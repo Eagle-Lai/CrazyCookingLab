@@ -1,3 +1,4 @@
+import { phrase } from './Language';
 import type { Config, Recipe } from '../domain/Config';
 
 export interface IngredientLine { itemId?: string; text: string; depth: number; alternatives: string; }
@@ -14,8 +15,8 @@ export function ingredients(config: Config, recipe: Recipe): { lines: Ingredient
                 config.itemTags.get(item.id)?.has(slot.selector) && item.canBeRecipeInput &&
                 !current.forbiddenTags.some(tag => config.itemTags.get(item.id)?.has(tag))).map(item => item.id) : [];
             const states = [
-                ...slot.requiredStates.map(id => '需' + config.states.get(id).name),
-                ...slot.forbiddenStates.map(id => '禁' + config.states.get(id).name),
+                ...slot.requiredStates.map(id => phrase('需{0}', config.states.get(id).name)),
+                ...slot.forbiddenStates.map(id => phrase('禁{0}', config.states.get(id).name)),
             ];
             const options = Array.from(new Set([...slot.alternativeIds, ...alternatives]));
             const prep = exact && config.recipesByDish.get(exact.id);

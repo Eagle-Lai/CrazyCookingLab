@@ -453,8 +453,9 @@ function book(app: LabApp): void {
     const total = sideCollection ? Array.from(config.items.values()).filter(item => item.collection === sideCollection).length :
         counted ? counted.total : config.menu.size;
     const rare = counted ? counted.rare + '/3' : progress.rareCount + '/' + config.journals.size;
-    v.text('Collection/Count', '已做 ' + found + '/' + total + (sideCollection ? ' · ' + collectionNames[sideCollection] :
-        ' · 寻艺 ' + rare + (counted && counted.seal ? ' · 席印已得' : '')));
+    v.text('Collection/Count', phrase('已做 {0}/{1} · {2}', found, total,
+        sideCollection ? collectionNames[sideCollection] : phrase('寻艺 {0}', rare) +
+        (counted && counted.seal ? ' · 席印已得' : '')));
     v.bar('Collection/Progress', found / total);
     if (!sideCollection && counted && counted.seal)
         imageNode(v, 'Seal', config.artKey(config.cuisines.get(activeCuisine).sealArtId), 309, 89, 31, 31);
@@ -540,7 +541,7 @@ function book(app: LabApp): void {
             (!app.bookRare || card.discovery === '寻艺'))).map(card => config.recipesByDish.get(card.dishId)) :
         Array.from(config.recipes.values()).filter(recipe => config.item(recipe.outputDishId).collection === app.bookCategory &&
             (!darkBook || !app.bookDarkTab || recipe.darkGroup === darkGroups[app.bookDarkTab - 1]));
-    const filtered = rows.filter(recipe => !app.bookSearch || (!app.hidden(recipe) && recipe.name.includes(app.bookSearch)))
+    const filtered = rows.filter(recipe => !app.bookSearch || (!app.hidden(recipe) && matchesDish(recipe.name, app.bookSearch)))
         .map(recipe => ({ recipe, known: progress.discoveredDish(recipe.outputDishId) }))
         .sort((a, b) => darkBook && darkGroups[app.bookDarkTab - 1] === '南北差异' ?
             pairOrder(app, a.recipe) - pairOrder(app, b.recipe) : Number(b.known) - Number(a.known));
@@ -551,7 +552,7 @@ function book(app: LabApp): void {
         const panel = app.kit.mount('SlotRow', scroll.content, 0, 0);
         panel.root.name = 'EmptyResult';
         const clearSearch = !!app.bookSearch;
-        panel.text('Title', clearSearch ? '没有找到「' + app.bookSearch + '」' : '当前筛选下没有料理');
+        panel.text('Title', clearSearch ? t('没有找到「{0}」').replace('{0}', () => app.bookSearch) : '当前筛选下没有料理');
         panel.text('Body', clearSearch ? '可以缩短菜名，或清除搜索，查看这一栏的料理。' : '可以清除筛选，回到正式册查看全部菜系。');
         const button = app.kit.mount('FilterTab', panel.root);
         button.button('', () => {
@@ -668,7 +669,7 @@ function book(app: LabApp): void {
 }
 
 function challengeCaption(level: Level): string {
-    if (level.mode === 'MAIN') return '挑战正篇第 ' + level.position + ' 关';
+    if (level.mode === 'MAIN') return phrase('挑战正篇第 {0} 关', level.position);
     return level.mode === 'LOCAL' ? '前往风味寻访' : '开始风味挑战';
 }
 
@@ -702,15 +703,16 @@ function writeRows(app: LabApp, path: string, rows: BookRow[]): number {
         if (row.thumbnail) imageNode(card, 'Thumbnail', row.thumbnail, 5, 4, 65, size.height - 8);
         if (row.samples?.length) {
             const w = (size.width - 12) / row.samples.length;
+            const captionHeight = language === 'en' ? 45 : 28;
             row.samples.forEach((sample, i) => {
                 const x = 6 + i * w;
                 imageNode(card, 'Ingredient' + i, sample.art, x, size.height, w - 3, 67);
                 const name = caption(card, 'Body', 'Name' + i, sample.text);
                 name.active = true;
                 name.getComponent(Label).horizontalAlign = Label.HorizontalAlign.CENTER;
-                place(name, x, size.height + 70, w - 3, 28);
+                place(name, x, size.height + 70, w - 3, captionHeight);
             });
-            size.height += 101;
+            size.height += 73 + captionHeight;
         }
         if (row.art) {
             imageNode(card, 'Reference', row.art, 24, size.height, 293, 146);
@@ -752,7 +754,8 @@ function detail(app: LabApp, recipe: Recipe): void {
         }
         const source = config.levelIndex.get(journal.rewardLevelId);
         rows.push({ title: received ? '已领工艺特写' : '工艺特写未领取',
-            body: '首过「' + source.name + '」领取。' + (!received && known ? (card?.feature ?? '') : ''),
+            body: phrase('首过「{0}」领取。{1}', source.name,
+                !received && known ? (card?.feature ?? '') : ''),
             art: received ? config.artKey(journal.craftArtId) : undefined,
             action: progress.isUnlocked(source.levelId) ? () => app.go('UI05', source.levelId) : undefined });
     }
@@ -763,8 +766,14 @@ function detail(app: LabApp, recipe: Recipe): void {
             body: line.alternatives ? '可替代 · ' + line.alternatives : undefined });
     } else if (!journal) rows.push({ title: '实验线索', body: recipe.hiddenHint ?? '尝试组合不同的食材。' });
     if (card && !hidden) {
-        rows.push({ title: card.setting, body: card.localVersion + '\n' + card.tableScene });
-        rows.push({ title: card.caption, body: card.feature + '\n' + card.description + '\n' + card.comparison });
+        if (language === 'en') {
+            // 许多原始题签与特色说明相同，英文详情只展示一次。
+            rows.push({ title: card.setting, body: card.feature });
+            rows.push({ title: '配方', body: card.description + '\n' + card.comparison });
+        } else {
+            rows.push({ title: card.setting, body: card.localVersion + '\n' + card.tableScene });
+            rows.push({ title: card.caption, body: card.feature + '\n' + card.description + '\n' + card.comparison });
+        }
         for (const id of card.sourceIds) {
             const source = cultureSources.get(id);
             if (source) rows.push({ title: platform.canOpenSource ? '代表资料  ›' : '代表资料',
@@ -775,7 +784,7 @@ function detail(app: LabApp, recipe: Recipe): void {
         if (related) rows.push({ title: '看相似菜  ›', body: app.hidden(related) ? '关联菜 · 寻艺盖碗' : related.name,
             action: () => app.go(progress.discovered(related.recipeId) ? 'UI19' : 'UI20', related.recipeId) });
     } else if (!hidden && dish.collection === 'PREP') {
-        rows.push({ title: '备料如何使用', body: '备齐上列用料后，在候选中确认制作。做好的' + dish.name + '留在收集槽，占用一格，可继续合成。' });
+        rows.push({ title: '备料如何使用', body: phrase('备齐上列用料后，在候选中确认制作。做好的{0}留在收集槽，占用一格，可继续合成。', dish.name) });
     } else if (!hidden && !recipe.darkGroup && (known || trialCaptions[dish.id]) && dish.visualBrief)
         rows.push({ title: '料理观察', body: trialCaptions[dish.id] ?? dish.visualBrief });
     const used = writeRows(app, 'Slots', rows);
