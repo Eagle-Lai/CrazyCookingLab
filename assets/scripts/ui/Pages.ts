@@ -811,9 +811,10 @@ function result(app: LabApp): void {
     const { screen: v, config, progress } = app;
     const { game: g, victory, discoveryCount } = app.page.result;
     const level = g.level, stars = progress.stars(g), route = config.routes.get(level.routeId);
-    const title = route ? route.name + ' · 第 ' + level.position + ' 桌' : level.name;
+    const title = route ? phrase('{0} · 第 {1} 桌', route.name, level.position) : level.name;
     v.text('Report/Stars', '★'.repeat(stars) + '☆'.repeat(3 - stars));
-    v.text('Report/Score', g.data.score + ' 分 · 用步 ' + (g.data.moves - g.data.extraMoves) + ' · 峰值 ' + g.data.peak);
+    v.text('Report/Score', phrase('{0} 分 · 用步 {1} · 峰值 {2}',
+        g.data.score, g.data.moves - g.data.extraMoves, g.data.peak));
     v.text('Report/Level', title);
     const last = config.recipes.get(g.data.discoveries[g.data.discoveries.length - 1]);
     const served = last?.outputDishId ?? g.objectives.find(goal => goal.type.startsWith('CRAFT'))?.targetId;
@@ -826,14 +827,14 @@ function result(app: LabApp): void {
         thumbnail: !final && goal.type.startsWith('CRAFT') ? config.itemArt(goal.targetId) : undefined,
         art: final && goal.type === 'CRAFT_DISH' ? config.itemArt(goal.targetId) : undefined,
     }));
-    if (g.eventGoal) rows.push({ title: '完成三同 · ' + Math.min(g.data.matchCount, g.eventGoal.groups) + '/' + g.eventGoal.groups + ' 组' });
+    if (g.eventGoal) rows.push({ title: '完成三同 · ' + Math.min(g.data.matchCount, g.eventGoal.groups) + '/' + phrase('{0} 组', g.eventGoal.groups) });
     for (const row of featured) rows.unshift({ title: row.name,
         body: '查看地方路线 · 四桌任选', action: () => app.openRouteFromResult(row.id) });
     if (journal && progress.received(journal.id)) rows.unshift({ title: victory?.journals.includes(journal.id) ?
         '本桌首过 · 已领取工艺图' : '查看已领工艺图', body: '寻艺手记  ›',
         action: () => app.go(progress.discoveredDish(journal.dishId) ? 'UI19' : 'UI20', journal.recipeId) });
     if (final) rows.unshift({ title: '正篇完成 · 八系发现', body: config.orderedCuisines.map(cuisine =>
-        cuisine.name + ' ' + progress.cuisineCounts(cuisine.id).found + '/20').join('  ') });
+        t(cuisine.name) + ' ' + progress.cuisineCounts(cuisine.id).found + '/20').join('  ') });
     const used = writeRows(app, 'Goals', rows);
     // Give a short report's spare height to the plated photograph above it.
     const list = v.at('Goals'), viewport = list.getComponent(UITransform);
@@ -850,8 +851,8 @@ function result(app: LabApp): void {
         v.list('Goals', used);
     }
     v.food('Report/Artwork', served ? config.itemArt(served) : 'homeSignature');
-    v.text('Discoveries', '本局新增 ' + discoveryCount + ' · ' + (final ?
-        '全册寻艺 ' + progress.rareCount + '/' + config.journals.size : '食单已完成'));
+    v.text('Discoveries', phrase('本局新增 {0}', discoveryCount) + ' · ' + (final ?
+        phrase('全册寻艺 {0}', progress.rareCount) + '/' + config.journals.size : '食单已完成'));
     const next = level.mode === 'MAIN' && !progress.mainComplete ? progress.current : undefined;
     const unknown = Array.from(config.journals.values()).find(row =>
         !progress.discoveredDish(row.dishId) && config.challengeByDish.has(row.dishId));

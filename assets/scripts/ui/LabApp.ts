@@ -476,7 +476,7 @@ export class LabApp extends Component {
         this.craftFeedback = craft && !recipes.length ? craft : null;
         if (craft && !recipes.length) this.notify(this.config.recipes.get(craft.recipeId).name + ' · 合成完成',
             this.settings.reducedMotion ? 1 : 2.4);
-        else if (feedback) this.notify(feedback.message, 2);
+        else if (feedback) this.notify(gameMessage(feedback.message), 2);
         if (recipes.length) {
             this.discovery.push(...recipes);
             this.play('discover');

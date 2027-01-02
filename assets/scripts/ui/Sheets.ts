@@ -1,4 +1,5 @@
-import { UITransform } from 'cc';
+import { gameMessage, language, phrase } from './Language';
+import { Label, UITransform } from 'cc';
 import type { LabApp, Overlay } from './LabApp';
 import type { Candidate } from '../domain/Recipes';
 import { categories } from './Presentation';
@@ -26,9 +27,10 @@ function choiceList(v: View, path: string, length: number) {
     return v.list(path, length);
 }
 
-function inputs(app: LabApp, view: View, ids: string[], size: number): void {
+function inputs(app: LabApp, view: View, ids: string[]): void {
     const host = view.at('Inputs'),
-        w = host.getComponent(UITransform).width;
+        { width: w, height } = host.getComponent(UITransform);
+    const size = Math.min(height, (w + 7) / ids.length - 7);
     ids.forEach((id, i) => {
         const item = app.session.data.tray.find((row) => row.instanceId === id);
         if (item)
@@ -58,7 +60,7 @@ function offers(app: LabApp, v: View): void {
     const { session: g, config } = app,
         rows = g.candidates(),
         selected = rows.find((c) => c.id === app.candidate) ?? rows[0];
-    v.text('Count', rows.length + ' 个候选 · 选择一份确认');
+    v.text('Count', phrase('{0} 个候选 · 选择一份确认', rows.length));
     const list = choiceList(v, 'Recipes', rows.length * 64);
     rows.forEach((r, i) => {
         const recipe = config.recipes.get(r.recipeId),
@@ -68,7 +70,7 @@ function offers(app: LabApp, v: View): void {
         if (hidden) card.image('Artwork', app.unknownArt(recipe.outputDishId), 'unknown');
         else card.food('Artwork', config.itemArt(recipe.outputDishId), config.item(recipe.outputDishId).iconKey);
         card.text('Name', hidden ? (config.journalsByDish.has(recipe.outputDishId) ? '寻艺盖碗' :
-            '未知' + categories[recipe.category]) : recipe.name);
+            phrase('未知{0}', categories[recipe.category])) : recipe.name);
         card.text(
             'Inputs',
             r.instanceIds
@@ -85,12 +87,12 @@ function offers(app: LabApp, v: View): void {
         v.show('Confirm', false);
         return;
     }
-    inputs(app, v, selected.instanceIds, 44);
+    inputs(app, v, selected.instanceIds);
     const hidden = app.hidden(config.recipes.get(selected.recipeId));
     v.button(
         'Confirm',
         () => (hidden ? app.open('UI09', selected.id) : craft(app, selected)),
-        hidden ? '查看线索' : '确认制作 · 腾出 ' + g.releasedSlots(selected) + ' 格',
+        hidden ? '查看线索' : phrase('确认制作 · 腾出 {0} 格', g.releasedSlots(selected)),
         hidden ? palette.vermilion : palette.cinnabar,
     );
 }
@@ -114,21 +116,20 @@ function interaction(app: LabApp, v: View): void {
     );
     if (!selected) {
         v.text('Effect', '当前实例对不可用');
+        v.show('Limit', false);
         v.show('Confirm', false);
         v.button('Cancel', () => app.close(), '返回');
         return;
     }
-    inputs(app, v, [selected.sourceId, selected.targetId], 50);
+    inputs(app, v, [selected.sourceId, selected.targetId]);
     v.text('Effect', selected.config.feedback);
     const hint = selected.config.actionType === 'HINT';
     v.text(
         'Limit',
         hint
             ? '此交互提供线索'
-            : '每对最多使用 ' +
-                  selected.config.maxUsePerPair +
-                  ' 次 · ' +
-                  (selected.config.consumesInput ? '消耗所选食材' : '保留所选食材'),
+            : phrase('每对最多使用 {0} 次 · {1}', selected.config.maxUsePerPair,
+                selected.config.consumesInput ? '消耗所选食材' : '保留所选食材'),
     );
     v.button('Cancel', () => app.close(), hint ? '我知道了' : '取消');
     v.show('Confirm', !hint);
@@ -141,14 +142,16 @@ function toolTarget(app: LabApp, v: View, id: string): void {
     const name = tool?.name ?? station.name,
         targets = tool ? g.toolTargets(id) : g.rules.stationTargets(station);
     const target = targets.find((t) => t.instanceId === app.toolTarget);
-    v.text('Title', '选择' + name + '目标');
-    const list = choiceList(v, 'Targets', Math.ceil(targets.length / 5) * 63);
+    v.text('Title', phrase('选择{0}目标', name));
+    const columns = language === 'en' ? 4 : 5;
+    const pitch = language === 'en' ? 80 : 64;
+    const list = choiceList(v, 'Targets', Math.ceil(targets.length / columns) * (pitch - 1));
     targets.forEach((item, i) => {
         const select = () => {
             app.toolTarget = item.instanceId;
             app.render();
         };
-        tile(app, list.content, item, (i % 5) * 64, Math.floor(i / 5) * 63, 60, 58, select, select, {
+        tile(app, list.content, item, (i % columns) * pitch, Math.floor(i / columns) * (pitch - 1), pitch - 4, pitch - 6, select, select, {
             selected: item === target,
         });
     });
@@ -163,10 +166,10 @@ function toolTarget(app: LabApp, v: View, id: string): void {
     v.text(
         'Effect',
         (target
-            ? g.config.item(target.configId).name + (message[effect.effectType] ?? '将从收集槽移出')
+            ? phrase('{0}{1}', g.config.item(target.configId).name,
+                message[effect.effectType] ?? '将从收集槽移出')
             : '请选择高亮的有效食材') +
-            ' · 剩余 ' +
-            stock,
+            ' · ' + phrase('剩余 {0}', stock),
     );
     v.button('Cancel', () => app.close());
     v.button(
@@ -179,7 +182,7 @@ function toolTarget(app: LabApp, v: View, id: string): void {
                           : g.useStation(id, target.instanceId, app.toolRevision),
                   )
             : undefined,
-        '确认' + name,
+        phrase('确认使用{0}', name),
         target ? palette.cinnabar : palette.tan,
     );
 }
@@ -197,7 +200,7 @@ function itemDetail(app: LabApp, v: View, id: string): void {
     const tags = Array.from(config.itemTags.get(cfg.id) ?? []).map((id) => config.tags.get(id).name);
     const facts = item.stateIds.map((id) => {
         const s = config.states.get(id);
-        if (s.exclusiveGroup === 'PREPARATION') return '食材状态　' + s.name;
+        if (s.exclusiveGroup === 'PREPARATION') return phrase('食材状态　{0}', s.name);
         const description = s.description.replace(/[A-Z_]{2,}/g, key => config.states.get(key)?.name ?? key);
         return s.name + ' · ' + description;
     });
@@ -205,10 +208,10 @@ function itemDetail(app: LabApp, v: View, id: string): void {
     if (note) facts.unshift(note.startsWith(cfg.name + '｜') ? note.slice(cfg.name.length + 1) : note);
     if (item.locked) facts.push('锁定 · 暂不可选择');
     if (g.blocked(item)) facts.push('遮挡 · 移除上层食材后可选择');
-    if (item.guard) facts.push('保鲜 · 还剩 ' + item.guard + ' 次有效点击');
-    if (item.freeze) facts.push('冰封 · 还剩 ' + item.freeze + ' 次有效取料');
+    if (item.guard) facts.push(phrase('保鲜 · 还剩 {0} 次有效点击', item.guard));
+    if (item.freeze) facts.push(phrase('冰封 · 还剩 {0} 次有效取料', item.freeze));
     if (item.protected) facts.push('受保护 · 部分效果无法移除');
-    if (tags.length) facts.push('食材标签  ' + tags.join('、'));
+    if (tags.length) facts.push(phrase('食材标签  {0}', tags.join('、')));
     const list = choiceList(v, 'Facts', facts.length * 50);
     facts.forEach((t, i) => app.kit.mount('FactRow', list.content, 0, i * 50).text('Text', t));
     const thaw = !g.toolReason('TOOL_THAW') && g.toolTargets('TOOL_THAW').some((i) => i.instanceId === id);
@@ -241,7 +244,12 @@ export function renderSheet(app: LabApp, overlay: Overlay, parent = app.kit.root
         return;
     }
     const v = new View(kit, page.at('Sheet'));
-    if (helpSheets.includes(overlay.id)) tutorialEntry(app, v.root, v.root.getComponent(UITransform).width - 52, 12);
+    if (helpSheets.includes(overlay.id)) {
+        const helpX = v.root.getComponent(UITransform).width - 52;
+        tutorialEntry(app, v.root, helpX, 12);
+        const title = v.root.getChildByName('Title');
+        if (title) title.getComponent(UITransform).width = helpX - title.position.x - 6;
+    }
     switch (overlay.id) {
         case 'UI08':
             offers(app, v);
@@ -257,8 +265,8 @@ export function renderSheet(app: LabApp, overlay: Overlay, parent = app.kit.root
                 v.image('Artwork', app.unknownArt(r.outputDishId), 'unknown');
                 v.text('Hint', journal ? (layer === 2 ? journal.reveal : layer === 1 ? journal.clue : journal.riddle) :
                     categories[r.category] + ' · ' + (r.hiddenHint ?? '需要进一步实验'));
-                inputs(app, v, row.instanceIds, 53);
-                v.button('Confirm', () => craft(app, row));
+                inputs(app, v, row.instanceIds);
+                v.button('Confirm', () => craft(app, row), language === 'en' ? '确认制作' : undefined);
             }
             break;
         }
@@ -274,6 +282,7 @@ export function renderSheet(app: LabApp, overlay: Overlay, parent = app.kit.root
                 row.image('Artwork', t.iconKey);
                 row.text('Name', t.name + ' ×' + g.data.toolStocks[t.toolId]);
                 row.text('Detail', reason || t.precondition);
+                row.at('Use/Caption').getComponent(Label).enableWrapText = false;
                 row.button(
                     'Use',
                     reason ? undefined : () => pickTool(app, t.toolId),
@@ -289,22 +298,22 @@ export function renderSheet(app: LabApp, overlay: Overlay, parent = app.kit.root
             v.button('Continue', () => {
                 app.resumeSound();
                 app.close();
-            });
+            }, language === 'en' ? '恢复实验' : undefined);
             v.button('Restart', () => app.confirm('重新开始实验？', () => app.restart()), '重新开始');
             v.button('Settings', () => app.go('UI21'));
             v.button('Exit', () => app.confirm('退出当前实验？', () => app.leave()));
             break;
         }
         case 'UI17': {
-            v.text('Reason', g.data.failReason);
+            v.text('Reason', gameMessage(g.data.failReason));
             const missing = g.objectives
                 .filter((goal) => g.data.progress[goal.objectiveId] < goal.count)
                 .map((goal) => app.objective(goal));
             if (g.eventGoal && g.data.matchCount < g.eventGoal.groups)
-                missing.push('三同 ' + g.data.matchCount + '/' + g.eventGoal.groups + ' 组');
+                missing.push(phrase('三同 {0}/{1} 组', g.data.matchCount, g.eventGoal.groups));
             v.text(
                 'Remaining',
-                missing.length ? '未完成订单  ' + missing.join('、') : '调整食材的收集顺序，再次实验。',
+                missing.length ? phrase('未完成订单  {0}', missing.join('、')) : '调整食材的收集顺序，再次实验。',
             );
             v.button('Restart', () => app.restart());
             v.button('Exit', () => app.leave());

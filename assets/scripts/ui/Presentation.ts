@@ -1,3 +1,4 @@
+import { phrase } from './Language';
 import { Label, UITransform } from 'cc';
 import type { LabApp } from './LabApp';
 export const categories = { NORMAL: '普通料理', ODD: '奇葩料理', DARK: '黑暗料理' };
@@ -5,7 +6,7 @@ export function drawFeedback(app: LabApp): void {
     if (!app.feedback || app.sheets.length) return;
     const event = app.craftFeedback,
         recipe = event && app.config.recipes.get(event.recipeId);
-    const message = recipe ? recipe.name + ' · +' + event.amount + ' 分 · 腾出 ' + event.released + ' 格' : app.feedback;
+    const message = recipe ? phrase('{0} · +{1} 分 · 腾出 {2} 格', recipe.name, event.amount, event.released) : app.feedback;
     const hint = app.page.id === 'UI07' ? app.screen.at('BoardHint') : null;
     const view = app.kit.mount('UI27', app.screen.root, hint ? hint.position.x : 16,
         hint ? -hint.position.y : 680);
