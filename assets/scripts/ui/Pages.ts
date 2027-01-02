@@ -82,7 +82,7 @@ function home(app: LabApp): void {
     const current = progress.current, saved = progress.profile.active || progress.profile.legacyActive;
     controls.button('Campaign/Enter',
         () => saved ? app.go('UI24') : progress.mainComplete ? app.go('UI04') : app.go('UI05', current.levelId),
-        saved ? '继续未完成的食单' : progress.mainComplete ? '正篇已完成 · 重玩' : '继续正篇 · 第 ' + current.position + ' 关');
+        saved ? '继续未完成的食单' : progress.mainComplete ? '正篇已完成 · 重玩' : phrase('继续正篇 · 第 {0} 关', current.position));
     const done = progress.mainLevels.filter(level => progress.profile.completedLevels[level.levelId]).length;
     for (const [path, n, total] of [
         ['CampaignProgress', done, progress.mainLevels.length], ['Collection', progress.collectionCount('FORMAL'), config.menu.size],
@@ -101,7 +101,7 @@ function home(app: LabApp): void {
     controls.food('Dark/Enter/Artwork', config.itemArt('LAB_03'));
     controls.button('Local/Enter', () => app.go('UI04', undefined, 'LOCAL'), '八系各有两路');
     controls.button('LevelSelect/Enter', () => app.go('UI04'), '全部关卡任选');
-    controls.button('Dark/Enter', () => app.go('UI25'), config.modes.get('DARK').name);
+    controls.button('Dark/Enter', () => app.go('UI25'), language === 'en' ? '挑战黑暗订单' : config.modes.get('DARK').name);
     controls.button('Modes', () => app.go('UI03'));
     controls.button('Settings', () => app.go('UI21'));
 }
@@ -124,13 +124,13 @@ function modes(app: LabApp): void {
         v.text(path + '/Title', mode.name);
         v.text(path + '/Description', mode.entry);
         v.food(path + '/Artwork', art);
-        v.button(path + '/Enter', enter, '进入' + mode.name);
+        v.button(path + '/Enter', enter, phrase('进入{0}', mode.name));
     });
 }
 
 function tabstrip(app: LabApp, v: View, path: string, names: string[], selected: number, change: (i: number) => void): void {
     const width = v.at(path).getComponent(UITransform).width;
-    const pitch = names.length <= 6 ? Math.min(114, width / names.length) : 114;
+    const pitch = language !== 'en' && names.length <= 6 ? Math.min(114, width / names.length) : 114;
     const list = v.list(path, names.length * pitch, true);
     names.forEach((name, i) => {
         const tab = app.kit.mount('ChapterTab', list.content, i * pitch, 0);
@@ -204,6 +204,7 @@ function levelCard(app: LabApp, host: Node, index: number, pitch: number, art: s
         ['Index', title, 0, 30], ['Name', info, 31, 35], ['Status', status, 69, 20],
     ] as const) {
         place(card.at(name), 12, contentTop + y, 166, h);
+        if (language === 'en' && name === 'Name') card.at(name).getComponent(Label).lineHeight = 14;
         card.text(name, value);
     }
     place(card.at('BottomRule'), 0, height - 1, width, 1);
@@ -257,7 +258,7 @@ function levels(app: LabApp, dark: boolean): void {
         rows.sort((a, b) => pairOrder(app, darkRecipe(a)) - pairOrder(app, darkRecipe(b)));
     const done = rows.filter(level => progress.profile.completedLevels[level.levelId]).length;
     v.text('Chapter/Name', dark ? (darkGroups[app.darkTab - 1] ?? '风味挑战') : route?.name ?? (cuisine?.name ?? '八系合席') + (local ? ' · 地方路线' : ''));
-    v.text('Chapter/Count', '已完成 ' + done + ' / ' + rows.length);
+    v.text('Chapter/Count', phrase('已完成 {0} / {1}', done, rows.length));
     v.bar('Chapter/Progress', done / Math.max(1, rows.length));
     const region = !dark && (route ?? Array.from(config.routes.values()).find(row => row.cuisineId === cuisine?.id));
     v.food('Chapter/LocalScene', region ? config.artKey(region.coverArtId) : dark ? 'spiceCounter' : 'homeSignature');
@@ -300,7 +301,7 @@ function levels(app: LabApp, dark: boolean): void {
     if (local && !route) {
         routes.forEach((row, i) => {
             const count = config.levelsByRoute.get(row.id).filter(level => progress.profile.completedLevels[level.levelId]).length;
-            levelCard(app, list.content, i, pitch, [config.artKey(row.coverArtId)], row.name, '四桌任选 · 已完成 ' + count + '/4',
+            levelCard(app, list.content, i, pitch, [config.artKey(row.coverArtId)], row.name, phrase('四桌任选 · 已完成 {0}/4', count),
                 '查看四桌食单', () => app.go('UI04', row.id, 'LOCAL'));
         });
         const next = rows.find(level => !progress.profile.completedLevels[level.levelId]) ?? rows[0];
@@ -312,10 +313,13 @@ function levels(app: LabApp, dark: boolean): void {
         const result = progress.profile.completedLevels[level.levelId];
         const orders = config.objectives.get(level.levelId).filter(goal => goal.type.startsWith('CRAFT'));
         const names = orders.map(goal => config.item(goal.targetId).name).join('、');
-        const title = local ? '第 ' + level.position + ' 桌' : dark ? level.name : '第 ' + level.position + ' 关 · ' + level.name;
+        const title = local ? phrase('第 {0} 桌', level.position) : dark ? level.name :
+            phrase('第 {0} 关 · {1}', level.position, level.name);
+        const info = dark ? darkRecipe(level).darkGroup + ' · ' + darkRecipe(level).originLabel :
+            phrase(orders.length === 1 ? '单道菜' : '{0} · {1} 道', names, orders.length);
         return levelCard(app, host, i, pitch, orders.map(goal => config.itemArt(goal.targetId)), title,
-            dark ? darkRecipe(level).darkGroup + ' · ' + darkRecipe(level).originLabel : names + ' · ' + orders.length + ' 道',
-            result ? '已完成 · ' + '★'.repeat(result.bestStars) + ' · ' + result.bestScore + ' 分' :
+            info,
+            result ? '已完成 · ' + '★'.repeat(result.bestStars) + ' · ' + phrase('{0} 分', result.bestScore) :
                 '可开始',
             () => app.go('UI05', level.levelId, mode));
     };
@@ -347,8 +351,15 @@ function miseEnPlace(app: LabApp, level: Level, recipe: Recipe | undefined, top:
             strip.root.addChild(name);
         }
         const x = 7 + i * (width + gap);
-        place(art, x, 24, width, height - 48);
-        place(name, x, height - 23, width, 20);
+        const twoLines = language === 'en' && ids.length >= 3;
+        const captionHeight = twoLines ? 29 : 20;
+        if (twoLines) {
+            const label = name.getComponent(Label);
+            label.enableWrapText = true;
+            label.lineHeight = 14;
+        }
+        place(art, x, 24, width, height - 28 - captionHeight);
+        place(name, x, height - captionHeight - 3, width, captionHeight);
         strip.food(art.name, config.itemArt(ids[i]));
         strip.text(name.name, config.item(ids[i]).name);
     }
@@ -359,7 +370,7 @@ function fitBriefNotes(v: View): void {
     const base = box.height;
     label.overflow = Label.Overflow.RESIZE_HEIGHT;
     label.updateRenderData(true);
-    // Measure the wrapped Chinese text at its intended font size before cropping the hero.
+    // 根据当前语言的换行高度调整主图。
     const gain = Math.max(-32, Math.min(56, Math.ceil(box.height - base)));
     label.overflow = Label.Overflow.SHRINK;
     box.height = base + gain;
@@ -387,8 +398,8 @@ function brief(app: LabApp, level: Level): void {
     const route = config.routes.get(level.routeId);
     const extra = config.cookbookChallenges.get(level.levelId);
     const selected = config.recipesByDish.get(app.page.cookbookDishId);
-    v.text('Order/Index', route ? route.name + ' · 第 ' + level.position + ' 桌' :
-        level.mode === 'MAIN' ? '正篇 · 第 ' + level.position + ' 关' : config.modes.get(level.mode).name);
+    v.text('Order/Index', route ? phrase('{0} · 第 {1} 桌', route.name, level.position) :
+        level.mode === 'MAIN' ? phrase('正篇 · 第 {0} 关', level.position) : config.modes.get(level.mode).name);
     v.text('Order/Name', level.name);
     const goalPitch = 33, totalHeight = (goals.length + Number(!!event)) * goalPitch;
     const goalHeight = Math.min(99, totalHeight);
@@ -403,7 +414,7 @@ function brief(app: LabApp, level: Level): void {
     if (event) {
         const row = app.kit.mount('OrderRow', list.content, 0, goals.length * goalPitch);
         row.text('Name', '完成三同');
-        row.text('Count', event.groups + ' 组');
+        row.text('Count', phrase('{0} 组', event.groups));
     }
     const stock = Array.from(config.tools.values()).filter(tool => level.toolStocks[tool.toolId] > 0)
         .map(tool => tool.name + ' ×' + level.toolStocks[tool.toolId]).join('、');
@@ -415,10 +426,10 @@ function brief(app: LabApp, level: Level): void {
         level.levelId === 'DARK_03' && '档案首次做出时冰封一份非订单料，两次有效取料后解冻。',
         journal && (progress.received(journal.id) ? '手记工艺图已领取' : '本桌首过获得一张寻艺工艺图'),
     ].filter(Boolean).join('\n'));
-    v.text('Conditions/Limits', level.trayCapacity + ' 格　·　' +
-        (level.boardItemCount + (extra?.ingredientIds.length ?? 0)) + ' 件　·　' +
-        (level.moveLimit ? level.moveLimit + ' 步' : '不限步') + '　·　' +
-        (level.timeLimitSeconds ? level.timeLimitSeconds + ' 秒' : '不限时'));
+    v.text('Conditions/Limits', phrase('{0} 格　·　{1} 件　·　{2}　·　{3}',
+        level.trayCapacity, level.boardItemCount + (extra?.ingredientIds.length ?? 0),
+        level.moveLimit ? phrase('{0} 步', level.moveLimit) : '不限步',
+        level.timeLimitSeconds ? phrase('{0} 秒', level.timeLimitSeconds) : '不限时'));
     fitBriefNotes(v);
     v.food('Order/Artwork', first ? config.itemArt(first.targetId) : 'homeSignature');
     v.button('Start', () => app.beginLevel(level.levelId));
