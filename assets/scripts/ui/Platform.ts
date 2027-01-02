@@ -1,3 +1,4 @@
+import { t } from './Language';
 import { game, Game as EngineGame, settings, sys, view } from 'cc';
 
 type MiniGame = {
@@ -7,6 +8,8 @@ type MiniGame = {
     onShareAppMessage?: (listener: typeof shareCard) => void;
     onShareTimeline?: (listener: typeof shareCard) => void;
     getAccountInfoSync?: () => { miniProgram?: { envVersion?: string; version?: string } };
+    getAppBaseInfo?: () => { language?: string };
+    getSystemInfoSync?: () => { language?: string };
     getWindowInfo?: () => { screenWidth: number; screenHeight: number; safeArea?: { top: number; bottom: number } };
     getMenuButtonBoundingClientRect?: () => { bottom: number };
     getStorageInfoSync?: () => { keys: string[] };
@@ -34,10 +37,17 @@ function shareCard(): { title: string; imageUrl: string } {
             localShareCover = destination;
         } catch { /* Use the package path if the host has no writable storage. */ }
     }
-    return { title: '翻翻就开席｜来翻食材牌，一起做桌好菜！', imageUrl: localShareCover || cover };
+    return { title: t('翻翻就开席｜来翻食材牌，一起做桌好菜！'), imageUrl: localShareCover || cover };
 }
 
 export const platform = {
+    get deviceLanguage(): string {
+        try {
+            const host = wx?.getAppBaseInfo?.().language || wx?.getSystemInfoSync?.().language;
+            if (host) return host;
+        } catch { /* 使用引擎提供的语言代码。 */ }
+        return sys.languageCode || sys.language;
+    },
     initSharing(): void {
         if (!wx || shareMenuInitialized) return;
         // These are game-wide handlers. They do not depend on a scene or a player profile.

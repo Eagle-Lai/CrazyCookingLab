@@ -1,3 +1,4 @@
+import { language, languageName, languages, matchesDish, phrase, t } from './Language';
 import { Color, instantiate, Label, Mask, Node, ScrollView, Slider, Sprite, UITransform, Vec2, Widget } from 'cc';
 import { darkGroups, TABLES, type Level, type Recipe } from '../domain/Config';
 import type { LabApp } from './LabApp';
@@ -174,7 +175,7 @@ function caption(v: View, source: string, name: string, value: string): Node {
     v.root.addChild(node);
     const label = node.getComponent(Label);
     label.overflow = Label.Overflow.SHRINK;
-    label.string = value;
+    label.string = t(value);
     return node;
 }
 
@@ -873,7 +874,22 @@ function settings(app: LabApp): void {
     slider.handle.node.on(Node.EventType.TOUCH_END, save);
     v.button('HelpLink', () => openTutorial(app));
     v.button('About', () => app.go('UI28'));
+    ['HelpLink', 'About'].forEach((path, i) => {
+        place(v.at(path), 16 + 175 * i, 561, 168, 48);
+        place(v.at(path + '/Caption'), 3, 0, 162, 48);
+    });
     imageNode(v, 'KitchenStillLife', 'homeSignature', 16, 696, 343, 95, true);
+    const heading = caption(v, 'Preferences/musicOnTitle', 'Language', '语言');
+    place(heading, 16, 611, 343, 32);
+    languages.forEach((id, i) => {
+        const button = app.kit.mount('LabButton', v.root, 16 + i * 117, 643);
+        button.root.name = 'Language-' + id;
+        button.root.getComponent(UITransform).setContentSize(109, 48);
+        button.at('Caption').getComponent(UITransform).setContentSize(103, 48);
+        button.button('', () => app.changeLanguage(id), undefined, language === id ? palette.vermilion : palette.tan);
+        // 各语言使用自己的名称，便于在陌生语言界面中切换回来。
+        button.at('Caption').getComponent(Label).string = languageName(id);
+    });
 }
 function tableOrder(app: LabApp): void {
     const { screen: v, session: g, config } = app;
@@ -937,7 +953,7 @@ function aboutLab(app: LabApp): void {
         node.setPosition(node.position.x, node.position.y - 43);
     }
     v.food('Lab/Logo', 'homeSignature');
-    v.text('Lab/Version', '游戏 1.1 · 配置 ' + config.contentFingerprint);
+    v.text('Lab/Version', phrase('游戏 1.1 · 配置 {0}', config.contentFingerprint));
     v.button('HelpLink', () => openTutorial(app));
     for (const [path, key] of [['Materials', 'materials'], ['Privacy', 'privacy']]) {
         const active = app.page.key === key;
@@ -950,7 +966,8 @@ function aboutLab(app: LabApp): void {
     place(card.at('Body'), 12, 43, 319, 75);
     const entry = app.page.key === 'privacy' ? ['本地数据说明', '通关成绩、已做料理和设置保存在当前设备。回到首页，可以从「继续未完成的食单」接着上次的进度。'] :
         app.page.key === 'materials' ? ['素材与鸣谢', '食材与成品特写用于辨认备料和出菜。正式菜谱详情中的「代表资料」列出了对应菜品的参考来源。音乐与操作音效由项目内合成。'] :
-        ['开席食单', config.orderedCuisines.length + ' 大菜系　·　' + config.menu.size + ' 道正式菜\n正篇与风味寻访可以任选。要找某道菜，可以从图鉴进入对应食单。'];
+        ['开席食单', phrase('{0} 大菜系　·　{1} 道正式菜\n正篇与风味寻访可以任选。要找某道菜，可以从图鉴进入对应食单。',
+            config.orderedCuisines.length, config.menu.size)];
     card.text('Title', entry[0]);
     card.text('Body', entry[1]);
 }
@@ -1071,13 +1088,13 @@ export function renderPage(app: LabApp): void {
                 v.button('Problem/Home', () => {
                     if (!app.confirmRecovery) {
                         app.confirmRecovery = true;
-                        app.errorMessage = '将保留损坏记录。再次点击以确认' + action + '。';
+                        app.errorMessage = phrase('将保留损坏记录。再次点击以确认{0}。', action);
                         app.render();
                         return;
                     }
                     try { app.progress.recover(platform.tutorialBuildId); void app.boot(); }
                     catch { app.errorMessage = '恢复未成功，请重试读取档案。'; app.render(); }
-                }, (app.confirmRecovery ? '确认' : '') + action);
+                }, app.confirmRecovery ? phrase('确认{0}', action) : action);
             } else v.button('Problem/Home', () => app.home());
             recoveryLayout(app);
             break;

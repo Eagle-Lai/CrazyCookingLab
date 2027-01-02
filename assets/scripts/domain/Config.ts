@@ -9,7 +9,7 @@ export const LEGACY_TABLES = [
     'LevelObjective', 'BoardInstance',
 ] as const;
 export const TABLES = [...LEGACY_TABLES, 'Art', 'Cuisine', 'Route', 'Journal', 'MenuCard', 'Mode',
-    'Backdrop', 'EventGoal', 'AlbumRule', 'CookbookChallenge'] as const;
+    'Backdrop', 'EventGoal', 'AlbumRule', 'CookbookChallenge', 'Localization'] as const;
 
 export type TableName = typeof TABLES[number];
 export type Category = 'NORMAL' | 'ODD' | 'DARK';

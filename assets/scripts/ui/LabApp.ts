@@ -1,3 +1,4 @@
+import { gameMessage, installLanguage, language, languageKey, phrase, selectLanguage, type Language } from './Language';
 import {
     _decorator, AudioClip, AudioSource, Component, EventKeyboard, input, Input, JsonAsset,
     KeyCode, Node, Prefab, profiler, ResolutionPolicy, resources, view,
@@ -110,6 +111,10 @@ export class LabApp extends Component {
     onLoad(): void {
         view.setDesignResolutionSize(750, 1624, ResolutionPolicy.SHOW_ALL);
         profiler.hideStats();
+        let saved: string | null = null;
+        try { saved = platform.storage.getItem(languageKey); }
+        catch { /* 存储不可用时，启动页仍可按设备语言显示。 */ }
+        selectLanguage(saved, platform.deviceLanguage);
         this.uiRoot ??= this.node.getChildByName('UIRoot');
         this.kit = new Kit(this.uiRoot, [this.loadingScreen, this.errorScreen]);
         view.on('canvas-resize', this.resize, this);
@@ -157,7 +162,9 @@ export class LabApp extends Component {
                 if (this.page.id === 'UI01') renderPage(this);
                 return [name, asset.json];
             }));
-            this.config = new Config(Object.fromEntries(tables) as Record<TableName, unknown[]>);
+            const data = Object.fromEntries(tables);
+            this.config = new Config(data as Record<TableName, unknown[]>);
+            installLanguage(data.Localization);
             for (const card of this.config.menu.values())
                 for (const id of card.sourceIds)
                     if (!cultureSources.has(id)) throw new Error('MenuCard ' + card.dishId + ' 引用了未登记的来源 ' + id);
@@ -603,6 +610,14 @@ export class LabApp extends Component {
     play(key: string): void {
         const clip = this.sfx.get(key);
         if (!this.frozen && this.settings.sfxOn && clip) this.sound.playOneShot(clip, this.settings.masterVolume * 0.5);
+    }
+
+    changeLanguage(next: Language): void {
+        try { platform.storage.setItem(languageKey, next); }
+        catch { this.notify('设置保存失败，请重试'); return; }
+        if (language === next) return;
+        selectLanguage(next);
+        this.render();
     }
 
     changeSetting<K extends keyof Progress['profile']['settings']>(key: K, value: Progress['profile']['settings'][K]): void {
