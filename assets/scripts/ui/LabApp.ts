@@ -594,6 +594,7 @@ export class LabApp extends Component {
             // The notification node removes itself without rebuilding a scroll or input field.
             this.kit.root.getChildByName('Feedback')?.destroy();
             this.screen.root.getChildByName('UI27')?.destroy();
+            if (this.page.id === 'UI07') this.screen.show('BoardHint', true);
         }, duration);
     }
 

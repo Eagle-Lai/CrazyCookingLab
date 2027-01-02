@@ -11,6 +11,7 @@ export function drawFeedback(app: LabApp): void {
     const view = app.kit.mount('UI27', app.screen.root, hint ? hint.position.x : 16,
         hint ? -hint.position.y : 680);
     if (hint) {
+        hint.active = false;
         const bounds = hint.getComponent(UITransform);
         view.root.getComponent(UITransform).setContentSize(bounds.contentSize);
         const toast = view.at('Toast');
