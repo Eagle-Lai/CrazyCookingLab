@@ -1,10 +1,11 @@
+import { language, phrase, t } from './Language';
 import { Color, instantiate, Label, Node, Sprite, UITransform } from 'cc';
 import { bindPrepGesture } from './PrepGesture';
 import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
 import { drawFeedback } from './Presentation';
 import { palette } from './Kit';
-import { servingTile } from './ServingTile';
+import { servingTile, tileCaption } from './ServingTile';
 import { servingLayout } from './ServingLayout';
 import { tutorialEntry } from './Tutorial';
 
@@ -39,11 +40,20 @@ export function tile(
     card.root.name = (state ? 'UI12 ' + state[0] + ' ' : 'FoodTile ') + item.instanceId;
     card.tint('', options.selected ? palette.gold : (state?.[1] ?? palette.porcelain));
     const cfg = app.config.item(item.configId);
+    // 槽位牌会跨语言复用，每次都重新分配图文区域。
+    const name = card.at('Name'), label = name.getComponent(Label);
+    const caption = tileCaption(cfg.name, 10);
+    const height = caption.includes('\n') ? 29 : 16;
+    card.at('Artwork').getComponent(UITransform).height = 59 - height;
+    name.setPosition(2, height - 64);
+    name.getComponent(UITransform).height = height;
+    label.overflow = Label.Overflow.SHRINK;
+    label.enableWrapText = false;
+    label.fontSize = 12;
+    label.lineHeight = 13;
     card.food('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
     card.at('Artwork').getComponent(Sprite).color = Color.WHITE;
-    card.text('Name', cfg.name);
-    const name = card.at('Name');
-    name.getComponent(Label).fontSize = 11;
+    label.string = caption;
     if (state) {
         const badge = app.kit.mount('UI12', card.at('Status'));
         badge.text('State', state[0]);
@@ -74,10 +84,23 @@ export function renderGame(app: LabApp): void {
     v.button('Back', () => app.back());
     v.button('Menu', () => app.open('UI15'));
     tutorialEntry(app, v.root, 266);
+    // 右上角有两个按钮，长标题和副标题共用按钮之间的空白。
+    for (const path of ['Title', 'Subtitle']) {
+        const node = v.at(path);
+        node.getComponent(UITransform).width = 196;
+        node.getComponent(Label).enableWrapText = false;
+    }
     const route = app.config.routes.get(g.level.routeId);
-    v.text('Title', route ? '委托 · 第 ' + g.level.position + ' 桌' :
-        g.level.mode === 'DARK' ? '黑暗挑战' : '第 ' + g.level.position + ' 关');
-    v.text('Subtitle', app.levelTitle(g.level));
+    v.text('Title', route ? phrase('委托 · 第 {0} 桌', g.level.position) :
+        g.level.mode === 'DARK' ? '黑暗挑战' : phrase('第 {0} 关', g.level.position));
+    if (route && language === 'en') {
+        v.at('Title').getComponent(UITransform).height = 30;
+        const subtitle = v.at('Subtitle');
+        subtitle.setPosition(65, -58);
+        subtitle.getComponent(UITransform).height = 25;
+        subtitle.getComponent(Label).lineHeight = 13;
+        subtitle.getComponent(Label).string = tileCaption(route.name, 31);
+    } else v.text('Subtitle', route?.name ?? app.levelTitle(g.level));
     const host = v.at('Tray/Slots'), slotBox = host.getComponent(UITransform);
     const cols = g.data.capacity > 7 ? 5 : g.data.capacity;
     const rows = Math.ceil(g.data.capacity / cols);
@@ -103,10 +126,10 @@ export function renderGame(app: LabApp): void {
     v.button(
         'Offer',
         offer,
-        candidates.length ? '发现 ' + candidates.length + ' 个可合成配方  ›' : '暂无可合成配方',
+        candidates.length ? phrase('发现 {0} 个可合成配方  ›', candidates.length) : '暂无可合成配方',
         tone,
     );
-    v.button('OfferWithPair', offer, candidates.length ? candidates.length + ' 个配方' : '暂无配方', tone);
+    v.button('OfferWithPair', offer, candidates.length ? phrase('{0} 个配方', candidates.length) : '暂无配方', tone);
     v.button(
         'Pair',
         () => {
@@ -145,7 +168,7 @@ export function renderGame(app: LabApp): void {
         v.button(
             path,
             reason ? undefined : () => pickTool(app, id),
-            g.config.tools.get(id).name + ' ' + g.data.toolStocks[id],
+            t(g.config.tools.get(id).name) + ' ' + g.data.toolStocks[id],
             reason ? palette.tan : palette.honey,
         );
     }
@@ -218,11 +241,15 @@ function showOrderIngredients(app: LabApp, top: number): number {
             const names = slot.selectorType === 'TAG' ? [config.tags.get(slot.selector).name] :
                 [slot.selector, ...slot.alternativeIds].map(itemId => config.item(itemId).name);
             const states = slot.requiredStates.map(stateId => config.states.get(stateId).name);
-            return names.join('或') + (states.length ? '（' + states.join('、') + '）' : '') + ' ×' + slot.count;
+            return names.map(t).join(language === 'en' ? ' ' + t('或') + ' ' : t('或')) +
+                (states.length ? (language === 'en' ? ' ' : '') + phrase('（{0}）', states.join('、')) : '') + ' ×' + slot.count;
         });
         const dishName = id === extraDishId && app.hidden(recipe) ? '寻艺料理' : recipe.name;
-        const title = targets.size === 1 ? '所需食材' : dishName + '用料';
-        lines.push(title + '　' + materials.join('、'));
+        const title = targets.size === 1 ? '所需食材' : phrase('{0}用料', dishName);
+        // 长的双食材说明在两项之间换行，避免把生熟状态的左括号留在上一行。
+        const splitPair = materials.length === 2 && t(title).length + materials[0].length + materials[1].length > 50;
+        const separator = language === 'en' ? (splitPair ? ',\n' : ', ') : '、';
+        lines.push(phrase('{0}　{1}', title, materials.join(separator)));
     }
     if (!lines.length) return 0;
     const node = instantiate(screen.at('Orders/Limits'));
@@ -235,9 +262,15 @@ function showOrderIngredients(app: LabApp, top: number): number {
     const label = node.getComponent(Label);
     label.horizontalAlign = Label.HorizontalAlign.LEFT;
     label.overflow = Label.Overflow.RESIZE_HEIGHT;
+    if (language === 'en') label.fontSize = 12;
     label.lineHeight = 17;
     label.string = lines.join('\n');
     label.updateRenderData(true);
+    // 长菜名每道最多占两行，避免多道订单挤占棋盘。
+    if (language === 'en' && box.height > lines.length * 34) {
+        label.overflow = Label.Overflow.SHRINK;
+        box.height = lines.length * 34;
+    }
     return Math.ceil(box.height) + 4;
 }
 
@@ -246,9 +279,9 @@ export function updateOrderLimits(app: LabApp): void {
     v.text(
         'Orders/Limits',
         [
-            Number.isFinite(g.movesLeft) ? '剩余 ' + g.movesLeft + ' 步' : '不限步',
-            Number.isFinite(g.secondsLeft) ? Math.ceil(g.secondsLeft) + ' 秒' : '不限时',
-        ].join('  ·  '),
+            Number.isFinite(g.movesLeft) ? phrase('剩余 {0} 步', g.movesLeft) : '不限步',
+            Number.isFinite(g.secondsLeft) ? phrase('{0} 秒', Math.ceil(g.secondsLeft)) : '不限时',
+        ].map(t).join('  ·  '),
     );
 }
 
@@ -261,7 +294,7 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         name: app.objective(goal), count: Math.min(goal.count, g.data.progress[goal.objectiveId]) + '/' + goal.count,
     }));
     if (g.eventGoal) goals.push({ name: '完成三同',
-        count: Math.min(g.data.matchCount, g.eventGoal.groups) + '/' + g.eventGoal.groups + ' 组' });
+        count: Math.min(g.data.matchCount, g.eventGoal.groups) + '/' + phrase('{0} 组', g.eventGoal.groups) });
     const dish = g.objectives.length === 1 && app.config.recipesByDish.get(g.objectives[0].targetId);
     if (dish && !g.eventGoal && !app.hidden(dish)) {
         v.show('Orders/Dish', true);
@@ -271,15 +304,21 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         limits.getComponent(UITransform).width = 145;
     }
     const goalBox = v.at('Orders/Goals').getComponent(UITransform);
-    const rowHeight = goalBox.height, rows = Math.ceil(goals.length / 2);
-    const extraGoalHeight = rows > 1 ? rowHeight : 0;
+    const columns = language === 'en' ? 1 : 2;
+    const rowHeight = goalBox.height, rows = Math.ceil(goals.length / columns);
+    const extraGoalHeight = Math.max(0, rows - 1) * rowHeight;
     if (extraGoalHeight) {
         goalBox.height += extraGoalHeight;
         v.at('Orders/Goals/Viewport').getComponent(UITransform).height = goalBox.height;
     }
     const list = v.list('Orders/Goals', rows * rowHeight);
     goals.forEach((goal, i) => {
-        const row = kit.mount('GoalLine', list.content, (i % 2) * (goalBox.width + 9) / 2, Math.floor(i / 2) * rowHeight);
+        const row = kit.mount('GoalLine', list.content, (i % columns) * (goalBox.width + 9) / columns, Math.floor(i / columns) * rowHeight);
+        if (columns === 1) {
+            row.root.getComponent(UITransform).width = goalBox.width;
+            row.at('Name').getComponent(UITransform).width = goalBox.width - 38;
+            row.at('Count').setPosition(goalBox.width - 38, 0);
+        }
         row.text('Name', goal.name);
         row.text('Count', goal.count);
     });
@@ -324,9 +363,9 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
         v.button(
             'Section',
             () => app.operate(() => g.selectSection((g.data.section + 1) % section.params.sections)),
-            '切换区域 ' + (g.data.section + 1),
+            phrase('切换区域 {0}', g.data.section + 1),
         );
-    v.text('Board/Remaining', '剩余 ' + g.remainingBoard.length + ' · 可选 ' + g.selectable.length);
+    v.text('Board/Remaining', phrase('剩余 {0} · 可选 {1}', g.remainingBoard.length, g.selectable.length));
     const host = v.at('Board/Tiles'),
         box = host.getComponent(UITransform);
     const layout = servingLayout(g.data.board, g.data.sessionId, box.width, box.height, g.config.gridUnitsPerTile);
@@ -343,7 +382,8 @@ function levelBoard(app: LabApp, highlight: Set<string>): void {
             if (disabled) {
                 app.notify(
                     g.blocked(item)
-                        ? '先移开盖住它的 ' + item.blockedBy.filter(id => g.remainingBoard.some(t => t.instanceId === id)).length + ' 张牌'
+                        ? phrase('先移开盖住它的 {0} 张牌',
+                            item.blockedBy.filter(id => g.remainingBoard.some(t => t.instanceId === id)).length)
                         : item.locked
                           ? '食材已锁定'
                           : item.stateIds.includes('FROZEN')

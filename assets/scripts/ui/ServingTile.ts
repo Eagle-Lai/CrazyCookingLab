@@ -1,3 +1,4 @@
+import { language, t } from './Language';
 import { Color, Graphics, Label, Node, Sprite, tween, UIOpacity, UITransform } from 'cc';
 import type { Item } from '../domain/Recipes';
 import type { LabApp } from './LabApp';
@@ -15,6 +16,25 @@ function part(parent: Node, name: string, x: number, y: number, w: number, h: nu
 }
 
 function ink(hex: string): Color { return new Color().fromHEX(hex); }
+
+// 小牌面按单词换行，避免引擎将一个英文单词的末尾挤到下一行。
+export function tileCaption(source: string, lineLength: number): string {
+    const name = t(source);
+    if (language !== 'en' || name.length <= lineLength || !name.includes(' ')) return name;
+    const words = name.split(' ');
+    const lines = Math.min(3, words.length, Math.ceil(name.length / lineLength));
+    const result: string[] = [];
+    let rest = name;
+    for (let n = lines; n > 1; n--) {
+        const middle = rest.length / n;
+        const left = rest.lastIndexOf(' ', middle), right = rest.indexOf(' ', middle);
+        const split = left < 0 || (right >= 0 && right - middle < middle - left) ? right : left;
+        if (split < 0) break;
+        result.push(rest.slice(0, split));
+        rest = rest.slice(split + 1);
+    }
+    return [...result, rest].join('\n');
+}
 
 function slab(g: Graphics, x: number, y: number, w: number, h: number, r: number, color: string): void {
     g.fillColor = ink(color);
@@ -35,7 +55,11 @@ function textOn(root: Node, name: string, value: string, x: number, y: number,
     label.lineHeight = h * 2;
     label.isBold = true;
     label.color = ink(color);
-    label.string = value;
+    if (language === 'en' && name === 'Name') {
+        label.enableWrapText = false;
+        label.lineHeight = label.fontSize + 2;
+    }
+    label.string = name === 'Name' ? value : t(value);
 }
 
 export function servingTile(app: LabApp, parent: Node, item: Item, x: number, y: number,
@@ -49,9 +73,11 @@ export function servingTile(app: LabApp, parent: Node, item: Item, x: number, y:
     slab(paint, 0, 3, side, side, 9, '#502B1A');
     slab(paint, 0, 0, side, side-1, 9, cue ? palette.cinnabar : '#C79863');
     slab(paint, 1.7, 1.7, side-3.4, side-4.6, 8, ready ? palette.porcelain : '#E2C6A7');
-    const art = part(root, 'Artwork', 6, 6, side-12, side-38).addComponent(Sprite);
-    art.sizeMode = Sprite.SizeMode.CUSTOM;
     const cfg = app.config.item(item.configId);
+    const name = tileCaption(cfg.name, side < 124 ? 10 : 12);
+    const caption = name.includes('\n') ? Math.min(side * .48, name.split('\n').length === 3 ? 56 : 45) : 28;
+    const art = part(root, 'Artwork', 6, 6, side-12, side-caption-10).addComponent(Sprite);
+    art.sizeMode = Sprite.SizeMode.CUSTOM;
     art.color = ready ? Color.WHITE : ink('#D2B7A2');
     new View(app.kit, root).food('Artwork', app.config.itemArt(cfg.id), cfg.iconKey);
     if (ready && app.kit.motion && item.blockedBy.includes(app.animateItem)) {
@@ -59,21 +85,23 @@ export function servingTile(app: LabApp, parent: Node, item: Item, x: number, y:
         reveal.opacity = 160;
         tween(reveal).to(.29, { opacity: 255 }, { easing: 'sineOut' }).start();
     }
-    textOn(root, 'Name', cfg.name, 4, side-31, side-8, 28, 20, palette.text);
+    textOn(root, 'Name', name, 4, side-caption-3, side-8, caption, 20, palette.text);
     if (!ready) {
         const shade = part(root, 'Shade', 0, 0, side, side);
         slab(shade.addComponent(Graphics), 0, 0, side, side, 9, '#4E281D62');
     }
+    const tagWidth = language === 'en' && state ? Math.min(side - 10, 10 * t(state).length + 10) : 36;
     if (state) {
-        const tag = part(root, 'StateBacking', 5, 6, 36, 20);
-        slab(tag.addComponent(Graphics), 0, 0, 36, 20, 5, state === '冰封' ? '#376C82' : '#546044');
-        textOn(root, 'State', state, 5, 6, 36, 20, 15, '#FFFFFF');
+        const tag = part(root, 'StateBacking', 5, 6, tagWidth, 22);
+        slab(tag.addComponent(Graphics), 0, 0, tagWidth, 22, 5, state === '冰封' ? '#376C82' : '#546044');
+        textOn(root, 'State', state, 5, 6, tagWidth, 22, 18, '#FFFFFF');
     }
     if (cue) {
-        const sealWidth = cue.length * 16 + 10;
-        const seal = part(root, 'Seal', side-sealWidth-5, 5, sealWidth, 23);
+        const sealWidth = Math.min(side - 10, language === 'en' ? t(cue).length * 10 + 12 : cue.length * 17 + 10);
+        const sealY = state && sealWidth + tagWidth + 15 > side ? 30 : 5;
+        const seal = part(root, 'Seal', side-sealWidth-5, sealY, sealWidth, 23);
         slab(seal.addComponent(Graphics), 0, 0, sealWidth, 23, 5, palette.vermilion);
-        textOn(root, 'Cue', cue, side-sealWidth-5, 5, sealWidth, 23, 16, '#FFF8D9');
+        textOn(root, 'Cue', cue, side-sealWidth-5, sealY, sealWidth, 23, 18, '#FFF8D9');
     }
     const light = part(root, 'Accent', 0, 0, side, side);
     const rim = light.addComponent(Graphics);

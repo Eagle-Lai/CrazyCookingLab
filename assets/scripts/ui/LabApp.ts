@@ -567,13 +567,13 @@ export class LabApp extends Component {
         const target = this.config.items.get(goal.targetId);
         const name = target?.name;
         switch (goal.type) {
-        case 'STATE_GOAL': return '使食材变为' + this.config.states.get(goal.targetId).name;
+        case 'STATE_GOAL': return phrase('使食材变为{0}', this.config.states.get(goal.targetId).name);
         case 'CLEAR_BOARD': return '清空棋盘';
         case 'CHAIN_CRAFT': return '同一连锁制作不同料理';
         case 'CRAFT_DARK_DISH':
-        case 'CRAFT_DISH': return '制作' + name;
-        case 'COLLECT_ITEM': return '收集' + name;
-        case 'CLEAR_ITEM': return '消除' + name;
+        case 'CRAFT_DISH': return phrase('制作{0}', name);
+        case 'COLLECT_ITEM': return phrase('收集{0}', name);
+        case 'CLEAR_ITEM': return phrase('消除{0}', name);
         }
     }
 

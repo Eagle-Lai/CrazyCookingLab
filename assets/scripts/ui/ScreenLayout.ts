@@ -1,4 +1,5 @@
 import { Node, screen, UITransform, view } from 'cc';
+import { language } from './Language';
 
 const width = 375;
 const designHeight = 812;
@@ -34,7 +35,9 @@ export class ScreenLayout {
         this.top = Math.max(headerInset, top);
         this.bottom = Math.max(footerInset, bottom);
         const available = Math.max(1, height - this.top - this.bottom);
-        const minimum = page === 'UI07' || page === 'UI04' || page === 'UI25' ? 640 :
+        // 英文订单的目标分行显示，短屏需要给棋盘保留更多纵向空间。
+        const minimum = page === 'UI07' && language === 'en' ? 710 :
+            page === 'UI07' || page === 'UI04' || page === 'UI25' ? 640 :
             flexibleList[page] ? 690 : contentHeight;
         this.scale = Math.min(1, available / minimum);
         this.spare = available / this.scale - contentHeight;

@@ -925,7 +925,7 @@ function tableOrder(app: LabApp): void {
         const art = recipe && !hidden ? config.itemArt(goal.targetId) : '';
         const count = Math.min(data.progress[goal.objectiveId], goal.count) + '/' + goal.count;
         const journal = config.journalsByDish.get(goal.targetId);
-        rows.push({ title: (hidden ? '制作' + (journal ? '寻艺料理' : '待发现料理') : app.objective(goal)) + ' · ' + count,
+        rows.push({ title: (hidden ? phrase('制作一份{0}', journal ? '寻艺料理' : '待发现料理') : app.objective(goal)) + ' · ' + count,
             thumbnail: g.objectives.length > 1 ? art : undefined,
             body: hidden ? journal?.riddle ?? recipe.hiddenHint ?? '从候选料理查看线索。' :
                 menu ? menu.request + '\n' + menu.feature : goal.description });
@@ -935,24 +935,25 @@ function tableOrder(app: LabApp): void {
         const shared = slots[0].forbiddenStates.filter(id => slots.every(slot => slot.forbiddenStates.includes(id)));
         const title = recipe.name + ' · 备料';
         if (slots.length <= 4 && slots.every(slot => slot.selectorType === 'ID' && !slot.alternativeIds.length)) {
-            preparations.push({ title, body: shared.length ? shared.map(id => config.states.get(id).name).join('、') + '的食材不能入菜。' : '',
+            preparations.push({ title, body: shared.length ? phrase('{0}的食材不能入菜。',
+                shared.map(id => config.states.get(id).name).join('、')) : '',
                 samples: slots.map(slot => ({
                     art: config.itemArt(slot.selector),
                     text: [config.item(slot.selector).name + ' ×' + slot.count,
-                        ...slot.requiredStates.map(id => '需' + config.states.get(id).name),
-                        ...slot.forbiddenStates.filter(id => !shared.includes(id)).map(id => '禁' + config.states.get(id).name)].join(' · '),
+                        ...slot.requiredStates.map(id => phrase('需{0}', config.states.get(id).name)),
+                        ...slot.forbiddenStates.filter(id => !shared.includes(id)).map(id => phrase('禁{0}', config.states.get(id).name))].join(' · '),
                 })) });
         } else {
             const lines = ingredients(config, recipe).lines.filter(line => !line.depth);
             preparations.push({ title, body: lines.map(line => line.text +
-                (line.alternatives ? '（可选：' + line.alternatives + '）' : '')).join('\n') });
+                (line.alternatives ? (language === 'en' ? ' ' : '') + phrase('（可选：{0}）', line.alternatives) : '')).join('\n') });
         }
     }
-    if (g.eventGoal) rows.push({ title: '完成三同 · ' + Math.min(data.matchCount, g.eventGoal.groups) + '/' + g.eventGoal.groups + ' 组' });
-    rows.push(...preparations, { title: '当前灶台', body: ['案上可取 ' + g.selectable.length + ' 件',
-        '空槽 ' + (data.capacity - data.tray.length) + ' / ' + data.capacity + ' 格',
-        Number.isFinite(g.movesLeft) && '剩余 ' + g.movesLeft + ' 步',
-        Number.isFinite(g.secondsLeft) && '剩余 ' + Math.ceil(g.secondsLeft) + ' 秒'].filter(Boolean).join('　·　') });
+    if (g.eventGoal) rows.push({ title: '完成三同 · ' + Math.min(data.matchCount, g.eventGoal.groups) + '/' + phrase('{0} 组', g.eventGoal.groups) });
+    rows.push(...preparations, { title: '当前灶台', body: [phrase('案上可取 {0} 件', g.selectable.length),
+        phrase('空槽 {0} / {1} 格', data.capacity - data.tray.length, data.capacity),
+        Number.isFinite(g.movesLeft) && phrase('剩余步数{0}', g.movesLeft),
+        Number.isFinite(g.secondsLeft) && phrase('剩余 {0} 秒', Math.ceil(g.secondsLeft))].filter(Boolean).join('　·　') });
     const used = writeRows(app, 'Topics', rows);
     const list = v.at('Topics').getComponent(ScrollView);
     const spare = list.node.getComponent(UITransform).height - used;
