@@ -4,6 +4,14 @@
 
 编辑 `Datas/*.xlsx`。每个工作簿对应一张表，前三行为 `##var`、`##type`、`##comment`，从第 4 行起填写记录。稳定 ID 不随改名、换图、调序而变。修改字段时同步更新 XML、数据字典和涉及的接口。数组列以 `#format=json` 输入，空数组填 `[]`，可空标量留空。道具库存的 Excel 单元格形如 `[["TOOL_UNDO",0]]`，导出为对象。布尔、数字和 null 均保留原类型。
 
+## 维护三语文案
+
+在 [Localization_多语言.xlsx](Datas/Localization_多语言.xlsx) 修改 `zhHans`、`zhHant` 和 `en`，然后执行下方导出和校验。新词条使用唯一的 `id`，`source` 填预制体、代码或业务表使用的匹配原文。调整译文时保持这两列不变。相同原文如果需要不同译法，调用处和表中应使用不同的匹配键。
+
+- 参数使用 `{0}`、`{1}` 等，允许调换顺序。导出时检查重复键、空白译文、占位符及英文中残留的汉字。
+- `Boot.` 开头的条目还会生成到 `BootLanguage.ts`，供首帧及加载失败时使用。其余界面加载 `Localization.json`。不要直接编辑这两个生成文件。
+- 首次启动跟随系统语言。设置页的语言选择单独保存在设备上。关卡判断、配方匹配和存档继续使用业务数据。
+
 ## 重导出与校验
 
 从项目根目录运行。源表工具使用 Python 3.12、.NET 8 和 Luban 4.12 或 5.1。将环境变量 LUBAN_DLL 指向本机 Luban.dll。导出器按 CLI 能力选择严格校验参数。
@@ -28,11 +36,11 @@ pwsh -File tools/check.ps1 -FullCoverage -Python $python
 - 正式册以 `MenuCard.dishId` 计数。菜卡的中文档次、发现方式与料理类别独立。`LevelObjective` 引用委托要做的菜。`Level.rewardJournalId` 引用领图手记，`Journal.dishId` 引用亲手发现的成品。
 - `CookbookChallenge` 为 30 个额外图鉴条目登记正篇归属与加做用料。食材放在基础棋盘之外的一排，原食单的制作目标和过关条件沿用 `LevelObjective`。
 - `ArtSource.sourcePath` 相对于 `output/八大菜系_明亮日光美术资源_V1.1`。运行图用 `tools/import-cuisine-art.py` 从带 SHA-256 的母稿生成。`Art.loadKey` 是包内加载地址，`liveKey` 登记通过引擎加载验证的业务键，`iconKey` 用于掉图时降级。改图后复跑 Creator 构建与逐图探针。
-- 启动主动加载 29 张 RUN 表。QA/DOC 放在运行时目录之外；导出从 `CultureSource` 同步客户端白名单，仅保留 ID、题名和 URI。
+- 启动主动加载 30 张 RUN 表。QA/DOC 放在运行时目录之外。导出从 `CultureSource` 同步客户端白名单，仅保留 ID、题名和 URI。
 
 ## 表清单
 
-### RUN · 客户端配置（29 张）
+### RUN · 客户端配置（30 张）
 
 | 源表 | 主键 | 行 | 用途 | 导出 |
 |---|---|---:|---|---|
@@ -65,6 +73,7 @@ pwsh -File tools/check.ps1 -FullCoverage -Python $python
 | [EventGoal · 三同组目标](Datas/EventGoal_三同组目标.xlsx) | `levelId` | 2 | 按实际三同消除事件计组的额外必选目标 | [JSON](../../assets/resources/config/EventGoal.json) |
 | [AlbumRule · 图鉴回访](Datas/AlbumRule_图鉴回访.xlsx) | `id` | 1 | 收齐24道寻艺后的八地回访入口 | [JSON](../../assets/resources/config/AlbumRule.json) |
 | [CookbookChallenge · 图鉴加做](Datas/CookbookChallenge_图鉴加做.xlsx) | `levelId` | 24 | 正篇关卡、加做料理及实发基础食材 | [JSON](../../assets/resources/config/CookbookChallenge.json) |
+| [Localization · 多语言](Datas/Localization_多语言.xlsx) | `id` | 3213 | 界面、教程、食材、菜品和动态提示的三语文案 | [JSON](../../assets/resources/config/Localization.json) |
 
 ### QA · 回放与覆盖（4 张）
 
@@ -82,7 +91,7 @@ pwsh -File tools/check.ps1 -FullCoverage -Python $python
 | [Overview · 总览](Datas/Overview_总览.xlsx) | `metric` | 8 | 内容规模与策划目标 | [JSON](json/DOC/Overview.json) |
 | [WorkbookGuide · 使用说明](Datas/WorkbookGuide_使用说明.xlsx) | `topic` | 7 | 编辑与导出流程 | [JSON](json/DOC/WorkbookGuide.json) |
 | [FieldEnum · 字段枚举](Datas/FieldEnum_字段枚举.xlsx) | `enumName+value` | 260 | 逐表逐字段允许的枚举 | [JSON](json/DOC/FieldEnum.json) |
-| [DataDictionary · 数据字典](Datas/DataDictionary_数据字典.xlsx) | `sheet+fieldName` | 369 | 字段类型、中文释义、必填性、主键、引用与枚举 | [JSON](json/DOC/DataDictionary.json) |
+| [DataDictionary · 数据字典](Datas/DataDictionary_数据字典.xlsx) | `sheet+fieldName` | 374 | 字段类型、中文释义、必填性、主键、引用与枚举 | [JSON](json/DOC/DataDictionary.json) |
 | [ArtSource · 美术源文件](Datas/ArtSource_美术源文件.xlsx) | `artId` | 653 | CSV相对原图、SHA-256、实测规格、目标位置、导入及加载状态 | [JSON](json/DOC/ArtSource.json) |
 | [MenuEvidence · 菜单逐行对照](Datas/MenuEvidence_菜单逐行对照.xlsx) | `dishId` | 160 | PDF页、表内行、原始菜名地点与逐槽代表料 | [JSON](json/DOC/MenuEvidence.json) |
 | [CultureSource · 文化出处](Datas/CultureSource_文化出处.xlsx) | `id` | 39 | PDF链接注释地址、锚文本与资料覆盖范围 | [JSON](json/DOC/CultureSource.json) |

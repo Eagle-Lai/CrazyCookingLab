@@ -10,7 +10,7 @@ Cocos Creator 3.8.8 与 TypeScript 工程。将项目根目录导入 Creator，�
 | `assets/resources/prefabs` | screens 目录存放 29 个界面、弹层与状态预制体，items 目录存放列表与槽位预制体 |
 | `assets/scripts/ui` | 界面路由、滚动列表、弹层、棋盘表现及平台适配 |
 | `assets/scripts/domain` | 配方实例分配、会话、效果、机制、订单与存档 |
-| `assets/resources/config` | 客户端启动读取并校验的 29 张八大菜系 V1.1 RUN 表 |
+| `assets/resources/config` | 客户端启动读取并校验的 30 张八大菜系 V1.1 RUN 表，含[三语文案](config/luban/README.md#维护三语文案) |
 | `assets/bundles` | 食材和成品 Asset Bundle，按配置的生效资源键加载 |
 | `tools` | Creator 构建入口和规则、可解性、资源及预览验收 |
 
@@ -36,7 +36,7 @@ pwsh -File tools/build.ps1 -Platform web-mobile
 
 `check.ps1` 编译 TypeScript，使用项目域逻辑重放 187 个盘面，并核对素材文件和加载路径。`-FullCoverage` 增加新版候选索引与小池穷举对照，并从隔离归档重放旧版机制、道具及组合回归。源表重导出、PDF 逐行对照与 Creator 预览探针的命令见 [V1.1 验收报告](config/luban/验收报告_V1.1.md)。Web Mobile 构建目录为 `build/web-mobile`。
 
-`tools/verify-preview.cjs` 对 Creator 生成的 Web Mobile 包执行 Playwright 触控测试。`tools/verify-cuisine-preview.cjs <URL>` 逐一比较 29 张 JsonAsset、653 个生效资源键与 18 个兼容键。可通过 `COOKING_PLAYWRIGHT` 指定本地 Playwright 模块，通过 `COOKING_BROWSER` 指定已有浏览器。测试使用隔离的浏览器档案，截图及逐图证据输出到 `temp`。
+`tools/verify-preview.cjs` 对 Creator 生成的 Web Mobile 包执行 Playwright 触控测试。`tools/verify-cuisine-preview.cjs <URL>` 逐一比较 30 张 JsonAsset、653 个生效资源键与 18 个兼容键。可通过 `COOKING_PLAYWRIGHT` 指定本地 Playwright 模块，通过 `COOKING_BROWSER` 指定已有浏览器。测试使用隔离的浏览器档案，截图及逐图证据输出到 `temp`。
 
 ## 素材
 
