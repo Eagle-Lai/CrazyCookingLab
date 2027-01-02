@@ -305,9 +305,14 @@ def run(args):
                 if rebuild:
                     staged[ROOT / "Datas" / table["input"]] = work / "Datas" / table["input"]
                 filename = table["output"] + ".json"
+                target = OUTPUTS[table["group"]] / filename
+                rows = exported[table["name"]]
+                # 旧版存档按 JSON 字段顺序计算兼容标识。只改译文时保留其他表的原始顺序。
+                if target.exists() and json.dumps(read_json(target), sort_keys=True) == json.dumps(rows, sort_keys=True):
+                    continue
                 source_file = work / filename
-                write_rows(source_file, exported[table["name"]])
-                staged[OUTPUTS[table["group"]] / filename] = source_file
+                write_rows(source_file, rows)
+                staged[target] = source_file
             ts = work / CULTURE_INDEX.name
             ts.write_text(content, encoding="utf-8")
             staged[CULTURE_INDEX] = ts
