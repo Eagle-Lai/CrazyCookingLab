@@ -21,6 +21,7 @@ OUTPUTS = {
     "doc": ROOT / "json" / "DOC",
 }
 CULTURE_INDEX = ROOT.parent.parent / "assets" / "scripts" / "ui" / "CultureSources.ts"
+BOOT_INDEX = CULTURE_INDEX.with_name("BootLanguage.ts")
 JSON_FIELDS = {
     "Overview": {"actual", "target"},
     "GlobalSetting": {"value"},
@@ -296,7 +297,13 @@ def run(args):
         content = ("// Generated from Luban CultureSource by config/luban/export.py.\n"
                    "export const cultureSources = new Map<string, { title: string; uri: string }>(" +
                    json.dumps(culture, ensure_ascii=False, indent=4) + ");\n")
+        # 首帧及资源加载出错时，完整语言表可能还不可用。
+        boot = [row for row in exported["Localization_多语言"] if row["id"].startswith("Boot.")]
+        boot_content = ("// 由 config/luban/export.py 从多语言表生成，请勿手改。\n"
+                        "export const bootLanguage = " + json.dumps(boot, ensure_ascii=False, indent=4) + ";\n")
         if args.check:
+            if BOOT_INDEX.read_text(encoding="utf-8") != boot_content:
+                raise ValueError("启动文案与 Luban 多语言表不一致")
             if CULTURE_INDEX.read_text(encoding="utf-8") != content:
                 raise ValueError("客户端文化来源白名单与 Luban 不一致")
         else:
@@ -314,8 +321,11 @@ def run(args):
                 write_rows(source_file, rows)
                 staged[target] = source_file
             ts = work / CULTURE_INDEX.name
-            ts.write_text(content, encoding="utf-8")
+            ts.write_text(content, encoding="utf-8", newline="\n")
             staged[CULTURE_INDEX] = ts
+            boot_ts = work / BOOT_INDEX.name
+            boot_ts.write_text(boot_content, encoding="utf-8", newline="\n")
+            staged[BOOT_INDEX] = boot_ts
             previous = {}
             try:
                 for target, source_file in staged.items():

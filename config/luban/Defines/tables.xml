@@ -503,4 +503,12 @@
     <var name="chapter" type="string!" comment="章标题" />
   </bean>
   <table name="PageNote_食单原文" value="PageNoteRow" index="page" mode="map" group="doc" input="PageNote_食单原文.xlsx" output="PageNote" comment="食单原文" />
+  <bean name="LocalizationRow" comment="多语言">
+    <var name="id" type="string!" comment="稳定条目编号，Boot. 开头的条目也用于启动和报错" />
+    <var name="source" type="string!" comment="匹配键，须与界面或配置原文一致，翻译时保持不变" />
+    <var name="zhHans" type="string!" comment="简体中文显示文本" />
+    <var name="zhHant" type="string!" comment="繁體中文顯示文字" />
+    <var name="en" type="string!" comment="英文显示文本，保留全部参数占位符" />
+  </bean>
+  <table name="Localization_多语言" value="LocalizationRow" index="id" mode="map" group="run" input="Localization_多语言.xlsx" output="Localization" comment="多语言" />
 </module>

@@ -1,6 +1,7 @@
 """V1.1 relational checks after Luban resolves field references."""
 from collections import Counter, defaultdict
 from math import comb
+import re
 from validate import require
 
 
@@ -11,6 +12,14 @@ def index(rows, key):
 
 
 def validate_cuisines(d):
+    translations = index(d['Localization'], 'source')
+    require(any(r['id'].startswith('Boot.') for r in translations.values()), '多语言', '缺少启动文案')
+    for row in translations.values():
+        for field in ('source', 'zhHans', 'zhHant', 'en'):
+            require(row[field].strip(), row['id'], f'{field} 为空')
+        require(not re.search(r'[\u3400-\u9fff]', row['en']), row['id'], '英文中含未翻译的汉字')
+        params = [Counter(re.findall(r'\{\d+\}', row[field])) for field in ('zhHans', 'zhHant', 'en')]
+        require(params[0] == params[1] == params[2], row['id'], '三种语言的占位符不一致')
     dishes = index(d['Dish'], 'id')
     items = index(d['Ingredient'] + d['Dish'], 'id')
     index(items.values(), 'name')
